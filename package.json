@@ -1,11 +1,25 @@
 {
   "name": "mcu-workbench-workflow",
   "version": "1.0.0",
-  "private": true,
+  "private": false,
+  "description": "THEM Workflow: embedded requirements, review, planning, task execution and delivery Skills.",
   "main": "index.js",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shuai-yemao/them-workflow.git"
+  },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
-    "prepare-links": "node scripts/prepare-skill-links.js",
+    "test": "jest --runInBand",
     "validate": "node scripts/validate.js",
-    "sync-skills": "node scripts/sync-skills.js"
+    "validate:manifests": "node scripts/validate-manifests.js",
+    "validate:links": "node scripts/validate-links.js",
+    "sync:skills": "node scripts/sync-skills.js"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
   }
 }

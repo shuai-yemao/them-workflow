@@ -1,8 +1,14 @@
 {
   "id": "mcu-workbench-workflow",
   "version": "1.0.0",
-  "description": "MCU Workbench requirements, review, planning and task workflow Skills.",
+  "description": "THEM Workflow plugin for embedded requirements, review, planning, task execution and delivery Skills.",
   "skills": "./skills/",
-  "hosts": ["codex", "cursor"],
-  "compatibility": { "aggregatePlugin": "mcu-workbench", "lifecycle": "explicit", "hotUnload": false }
+  "hosts": [
+    "codex",
+    "cursor"
+  ],
+  "compatibility": {
+    "lifecycle": "explicit",
+    "hotUnload": false
+  }
 }

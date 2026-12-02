@@ -302,7 +302,7 @@ python3 scripts/validate_repo.py
 
 ## 贡献
 
-参见 [CONTRIBUTING.md](./CONTRIBUTING.md)。新 skill 请基于 [templates/skill-template/](external:templates/skill-template/) 模板创建。
+参见 [CONTRIBUTING.md](./CONTRIBUTING.md)。新 skill 请基于 [templates/skill-template/](../skill-template/) 模板创建。
 
 ## 后续扩展
 

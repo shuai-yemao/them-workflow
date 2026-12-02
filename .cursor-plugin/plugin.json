@@ -1,6 +1,8 @@
 {
   "name": "mcu-workbench-workflow",
   "version": "1.0.0",
-  "description": "MCU Workbench workflow Skills.",
-  "skills": ["./skills/"]
+  "description": "THEM Workflow: embedded requirements, review, planning and task execution Skills.",
+  "skills": [
+    "./skills/"
+  ]
 }

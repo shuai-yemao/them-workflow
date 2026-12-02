@@ -3,7 +3,7 @@
   "generated_at": "2026-08-02",
   "scope": "mcu-workbench software layered architecture",
   "sources": [
-    {"id":"plugin-repository","repository":"local://mcu-workbench","branch":"codex/codex-adaptation","commit":"2657e3e0191d94a5426b6b7200515b2e3adae868","role":"catalog, loader, CLI, active skills, tests and integration contracts","paths":["skills/catalog.js","skills/loader.js","commands/mcu-new.js","skills/workflow/workflow-review-gate/references/software-layer-contract.md"]},
+    {"id":"plugin-repository","repository":"this-package","branch":null,"commit":null,"role":"package-local Workflow contracts and plugin-owned Skills","paths":["skills/workflow-review-gate/references/software-layer-contract.md","skills/workflow-requirements-router/SKILL.md"]},
     {"id":"embedded-framework-platform-mcu","repository":"local://embedded_framework","branch":"platform_common","commit":"5a4cbcdce1e91610dce82df94fb9baf84c6e6d44","role":"read-only Platform MCU and Impl MCU evidence snapshot; current worktree may contain uncommitted changes","paths":["03_Platform/platform_mcu/plat_*.h","03_Platform/platform_config/platform_mcu_config.h","04_Impl/impl_mcu/stm32f411_plat_*.c","CMakeLists.txt"]},
     {"id":"gr5526-fixture","repository":"user-provided-local-project","branch":null,"commit":null,"role":"GR5526 LVGL 8.3 project integration fixture","paths":["Src/app/main.c","manager/","task/","ux_logic/","components/graphics/lvgl_port/"]},
     {"id":"sensor-temp-humi-fixture","repository":"https://github.com/shuai-yemao/stm32f411ceu6_freertos_transplant.git","branch":"Sensor_temp_humi","commit":"eb5f38b3acb55063b6a3e2777aae2fb983cda8bf","role":"pinned Core IIC, BSP AHT21, OSAL FreeRTOS and DebugComponent architecture evidence","paths":["Bsp/Borad_drive/Sensor_temp_humi/","Bsp/Porting/drv_adapter_port_temp_humi/","Middlewares/os_adapter/","DebugComponent/"]},
@@ -114,7 +114,7 @@
     ,{"id":"mbedtls-source","kind":"source-module","label":"Mbed TLS PSA Crypto","path":"include/mbedtls/ / library/ / tf-psa-crypto/","source_id":"mbedtls","layer":"system"}
   ],
   "edges": [
-    {"id":"catalog-to-app-skill","from":"cli-project-skeleton","to":"skill-app-architecture","relation":"generates-and-routes","evidence":"commands/mcu-new.js and skills/catalog.js"},
+    {"id":"catalog-to-app-skill","from":"cli-project-skeleton","to":"skill-app-architecture","relation":"generates-and-routes","evidence":"Workflow router handoff and package-local Skill map"},
     {"id":"app-main-to-service","from":"app-main","to":"service-api","relation":"calls-contract","evidence":"software-layer-contract.md"},
     {"id":"service-to-platform-common","from":"service-api","to":"platform-common-contract","relation":"uses-contract","evidence":"software-layer-contract.md"},
     {"id":"service-to-platform-os","from":"service-api","to":"platform-os-contract","relation":"uses-contract","evidence":"software-layer-contract.md"},

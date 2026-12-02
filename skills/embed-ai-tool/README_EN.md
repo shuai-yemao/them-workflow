@@ -303,7 +303,7 @@ The validator checks that all skills have the required files, frontmatter, and s
 
 ## Contributing
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md). Use the [templates/skill-template/](external:templates/skill-template/) template when creating new skills.
+See [CONTRIBUTING.md](./CONTRIBUTING.md). Use the [templates/skill-template/](../skill-template/) template when creating new skills.
 
 ## Future Extensions
 

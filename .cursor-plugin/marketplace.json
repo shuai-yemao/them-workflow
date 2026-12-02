@@ -1,0 +1,23 @@
+{
+  "name": "them-workflow",
+  "owner": {
+    "name": "TNSH"
+  },
+  "metadata": {
+    "description": "THEM Workflow — embedded requirements, review, planning, and task execution Skills."
+  },
+  "plugins": [
+    {
+      "name": "mcu-workbench-workflow",
+      "source": ".",
+      "description": "THEM Workflow: requirements routing, review gates, integration plans, task breakdown, execution, and final review.",
+      "version": "1.0.0",
+      "author": {
+        "name": "TNSH"
+      },
+      "repository": "https://github.com/shuai-yemao/them-workflow",
+      "license": "MIT",
+      "category": "Developer Tools"
+    }
+  ]
+}
