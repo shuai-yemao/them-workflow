@@ -11,4 +11,3 @@ if (result.summary.errors) {
 } else {
   console.log(`THEM Workflow links valid across ${result.summary.files} Markdown files.`);
 }
-
