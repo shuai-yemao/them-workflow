@@ -16,10 +16,13 @@ describe('workflow execution contract', () => {
     const breakdown = readSkill('workflow-task-breakdown');
     const execution = readSkill('workflow-task-execution');
 
-    expect(integration).toContain('所有 Task 完成后统一执行最终 Verify');
+    expect(integration).toContain('所有 Task 完成并通过各自测试后统一执行最终 Verify');
     expect(breakdown).toContain('Task 级测试只证明当前任务的局部完成条件，不等同最终验收');
     expect(execution).toContain('实现当前 Task');
     expect(execution).toContain('测试当前 Task');
     expect(execution).toContain('发现偏差必须回到 Spec');
+    expect(execution).toContain('cross-plugin-capability-index.md');
+    expect(execution).toContain('workflow-acceptance-feedback');
+    expect(execution).toContain('本地精准暂存与提交');
   });
 });

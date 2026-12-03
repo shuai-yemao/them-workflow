@@ -3,10 +3,11 @@ const expected = [
   'workflow-requirements-router',
   'workflow-requirements-challenge','workflow-review-gate','workflow-integration-plan',
   'workflow-task-breakdown','workflow-task-execution','workflow-final-review',
+  'workflow-acceptance-feedback',
 ];
 
 describe('Workflow local Skill map', () => {
-  test('registers only the 7 Workflow-owned Skills from package-local paths', () => {
+  test('registers only the 8 Workflow-owned Skills from package-local paths', () => {
     expect(pluginSkills.map(skill => skill.id)).toEqual(expected);
     expect(pluginSkills.every(skill => skill.sourcePath.startsWith('skills/'))).toBe(true);
     expect(pluginSkills).not.toEqual(expect.arrayContaining([expect.objectContaining({ id: 'workflow-document-context' })]));

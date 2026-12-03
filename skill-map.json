@@ -43,6 +43,12 @@
       "kind": "canonical",
       "sourcePath": "skills/workflow-final-review",
       "projectionPath": "skills/workflow/workflow-final-review"
+    },
+    {
+      "id": "workflow-acceptance-feedback",
+      "kind": "canonical",
+      "sourcePath": "skills/workflow-acceptance-feedback",
+      "projectionPath": "skills/workflow/workflow-acceptance-feedback"
     }
   ],
   "aliases": {

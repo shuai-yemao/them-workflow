@@ -17,5 +17,6 @@ describe('workflow final review contract', () => {
     expect(text).toContain('Verify 通过后');
     expect(text).toContain('Verify 发现偏差时必须回到 Spec');
     expect(text).toContain('不生成 Final Review Markdown');
+    expect(text).toContain('workflow-acceptance-feedback');
   });
 });
