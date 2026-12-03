@@ -62,6 +62,8 @@ npm run sync:skills -- --project-root /absolute/path/to/firmware-project
 
 ## 更新记录
 
+- 2026-12-03：迁入 Workflow 输出、任务执行与最终审查契约测试，覆盖拆仓后的独立 Skill 内容。
+
 ### 1.0.0 — 2026-12-02
 
 - 基于冻结源提交 `98cbc31ce23fafe41393599cd817d0e37d325d19` 拆分 Workflow 插件并保留其 Git 历史。
