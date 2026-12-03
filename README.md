@@ -68,6 +68,7 @@ npm run sync:skills -- --project-root /absolute/path/to/firmware-project
 - 将 16 个 Skills、153 个共享上下文文件、包内契约和测试纳入单独维护。
 - 移除对根仓库 catalog 和全局共享 helper 的运行时依赖。
 - 增加显式目标路径投影、冲突/漂移保护、Codex/Cursor manifests 和 CI 校验。
+- 增补软件架构知识图谱的来源、节点、边及 App/Service/Platform/Impl 契约回归测试。
 
 ## 许可证
 
