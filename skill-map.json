@@ -49,12 +49,6 @@
       "kind": "canonical",
       "sourcePath": "skills/embed-ai-tool",
       "projectionPath": "skills/embed-ai-tool"
-    },
-    {
-      "id": "mrd-to-prd",
-      "kind": "canonical",
-      "sourcePath": "skills/mrd-to-prd",
-      "projectionPath": "skills/mrd-to-prd"
     }
   ],
   "aliases": {
