@@ -6,15 +6,15 @@ const root = path.resolve(__dirname, '..');
 const pluginRoot = root;
 
 describe('Workflow plugin package skeleton', () => {
-  test('declares the fixed set of 8 Workflow Skills', () => {
+  test('declares the fixed set of 7 Workflow Skills', () => {
     const map = JSON.parse(fs.readFileSync(path.join(pluginRoot, 'skill-map.json'), 'utf8'));
-    expect(map.skills).toHaveLength(8);
-    expect(new Set(map.skills.map(skill => skill.id)).size).toBe(8);
+    expect(map.skills).toHaveLength(7);
+    expect(new Set(map.skills.map(skill => skill.id)).size).toBe(7);
     expect(map.skills.map(skill => skill.id)).toEqual(expect.arrayContaining([
       'workflow-requirements-router',
       'workflow-requirements-challenge','workflow-review-gate','workflow-integration-plan',
       'workflow-task-breakdown','workflow-task-execution','workflow-final-review',
-      'embed-ai-tool'
+
     ]));
   });
 

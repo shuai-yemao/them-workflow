@@ -91,7 +91,7 @@ describe('Workflow protected Skill projections', () => {
     const { validateWorkflowPlugin } = require('../scripts/validate');
     const first = syncSkillProjections({ projectRoot, pluginRoot });
     expect(first.status).toBe('created');
-    expect(first.fileCount).toBeGreaterThan(200);
+    expect(first.fileCount).toBeGreaterThan(150);
     const validation = validateWorkflowPlugin({ projectRoot, pluginRoot });
     expect(validation.valid).toBe(true);
     expect(validation.projectionFileCount).toBe(first.fileCount);

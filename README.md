@@ -2,7 +2,7 @@
 
 THEM 是 **TNSH's Embedded** 的缩写。THEM Workflow 为嵌入式项目提供需求路由、需求约束、评审门禁、集成计划、任务拆解与自动执行、最终审查等 Skills。
 
-本仓库是独立维护的 Workflow 插件仓库。8 个 Skill、所需共享上下文快照、最小契约 helper、Skill map、测试和校验工具都随仓库维护，不依赖 MCU Workbench 根仓库的 Skill catalog。
+本仓库是独立维护的 Workflow 插件仓库。7 个 Skill、所需共享上下文快照、最小契约 helper、Skill map、测试和校验工具都随仓库维护，不依赖 MCU Workbench 根仓库的 Skill catalog。
 
 ## 安装与更新
 
@@ -65,7 +65,7 @@ npm run sync:skills -- --project-root /absolute/path/to/firmware-project
 ### 1.0.0 — 2026-12-02
 
 - 基于冻结源提交 `98cbc31ce23fafe41393599cd817d0e37d325d19` 拆分 Workflow 插件并保留其 Git 历史。
-- 将 8 个 Skills、153 个共享上下文文件、包内契约和测试纳入单独维护。
+- 将 7 个 Skills、153 个共享上下文文件、包内契约和测试纳入单独维护。
 - 移除对根仓库 catalog 和全局共享 helper 的运行时依赖。
 - 增加显式目标路径投影、冲突/漂移保护、Codex/Cursor manifests 和 CI 校验。
 - 增补软件架构知识图谱的来源、节点、边及 App/Service/Platform/Impl 契约回归测试。
@@ -73,3 +73,7 @@ npm run sync:skills -- --project-root /absolute/path/to/firmware-project
 ## 许可证
 
 MIT，见 [LICENSE](LICENSE)。
+
+## Skill 迁移
+
+`embed-ai-tool` 已迁入 THEM Delivery（规范插件 ID：`mcu-workbench-devops`）；安装引导与模糊工具指令从该插件获取。Workflow 保留需求、审查、计划、任务及最终复核的 7 个 Skills。
