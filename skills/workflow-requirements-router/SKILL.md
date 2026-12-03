@@ -1,17 +1,29 @@
 ---
 name: workflow-requirements-router
-description: 作为插件首个需求处理入口，编排 Agent 分析、按风险选择 Spec 力度、补齐项目约束并生成可审计的需求约束包，固定交接给 workflow-requirements-challenge 进行 RCP 澄清、目的与可行性质疑，再交给 workflow-review-gate（必经审查门禁），放行后由 workflow-integration-plan 规划与分发。
+description: 作为插件首个需求处理入口，先读取项目证据与可用 RCP，按风险选择最短充分流程；主动识别高影响缺口并交给 workflow-requirements-challenge 逐题澄清，再由 workflow-review-gate 生成带摘要的 Spec 并审查放行；极小改动可走有记录的快路径。
 ---
 
 # 嵌入式需求约束路由
 
-## 正式输出边界
+## 适用场景
 
-RCP 是内部结构化状态，不生成用户项目中的 RCP Markdown。Router 必须保留需求、证据、可信等级、未决问题、风险和下游交接信息，并写入内部 Workflow State。用户正式接收的文档只有详细 `spec.md`、`plan.md` 和 `task.md`；用户审查从 Spec 开始。
+- 用户提出新的嵌入式软件、硬件、工具链或 Workflow 需求，需要对齐目标、边界和验收。
+- 用户提供的 RCP、Spec 或方案不完整、由 AI 草拟，或与当前项目证据可能不一致。
+- 判断请求是否属于极小改动快路径，或需要 `prototype`、`lightweight`、`full` Spec 力度。
 
 ## 职责与边界
 
 `workflow-requirements-router` 是插件处理用户请求的第一个 Skill。它负责把自然语言请求变成可执行、可追溯、可交接的需求约束包；不在本 Skill 内进行架构设计、代码生成、驱动实现、构建、烧录或代码审查。
+
+## 必要输入
+
+- 用户提出的需求或希望 AI 帮助澄清的问题；
+- 已明确的目标项目绝对路径（若缺失且无法从当前会话确认，则按一次一个问题补证）；
+- 可访问的项目规则、代码/配置、既有需求资料和任意形式的 RCP（如有）。RCP 非必需固定文件。
+
+## 输出约定
+
+RCP 是内部结构化状态，不生成用户项目中的 RCP Markdown。Router 必须保留需求、证据、可信等级、未决问题、风险和下游交接信息，并写入内部 Workflow State。用户审查从带快速摘要的 Spec 开始，交付链结束时另有验收反馈文档。
 
 以下职责必须分流，不可由需求约束 Router 代办：
 
@@ -19,7 +31,9 @@ RCP 是内部结构化状态，不生成用户项目中的 RCP Markdown。Router
 - 最终代码/变更集的独立 Review 编排（输出前最后一层门禁）：`workflow-final-review`。
 - 代码注释、格式、Cppcheck/MISRA 和代码审查质量门禁：`tools-quality`；中间阶段使用 `mode: advisory`，最终审查使用 `mode: final-gate`；Map、内存/栈、Unity 和项目级验证：`tools-verification`。
 
-## 阶段一：分配 Agent 分析需求
+## 执行步骤
+
+### 阶段一：分配 Agent 分析需求
 
 先由 `embedded-lead` 作为协调 Agent 建立分析任务；根据请求中已暴露的领域和缺失证据，分配一个或多个专用 Agent：
 
@@ -39,9 +53,9 @@ RCP 是内部结构化状态，不生成用户项目中的 RCP Markdown。Router
 3. 每个 Agent 只分析自己的领域，不替其他 Agent 猜测缺失事实；`embedded-lead` 汇总冲突和证据，不直接抹平冲突。
 4. Agent 分析阶段只读项目文件和配置，不修改业务代码；输出必须包含 Summary、Evidence、Changed files、Tests、Artifacts、Blockers、Next handoff。
 
-## 阶段二：项目与约束补证
+### 阶段二：项目与约束补证
 
-先读取真实项目树、构建配置、启动文件、现有日志和架构笔记，再向用户补问无法从项目中确认的内容。必须建立以下约束域：
+先读取项目适用的 `AGENTS.md`/等效规则、项目树、相关源码/配置、构建与启动信息、已有需求资料和 RCP（如有），再向用户补问无法从证据确认的内容。必须把工程事实、用户确认和 AI 推断分开记录；以下约束域按请求相关性检查，不适用的领域无需补齐或提问：
 
 1. 项目背景：项目路径、分支/提交、芯片、板卡、当前问题和目标交付物；
 2. 硬件资源：MCU、时钟、Flash/RAM、引脚复用、总线、外设、供电、传感器/执行器和可用测量点；
@@ -54,43 +68,40 @@ RCP 是内部结构化状态，不生成用户项目中的 RCP Markdown。Router
 9. 验收标准：静态、主机测试、交叉构建、目标运行、串口/RTT 和实物证据分别如何判定；
 10. 人工确认项：任何无法由文件或工具证明、且会改变实现或验收的选择。
 
-证据优先级为：项目文件/配置与可复现命令 > Agent 读取结果 > 用户明确回答 > 推测。缺少关键事实时，必须通过**交互提问**一次只提出当前最影响路由或验收的问题——提问是补证动作，不得降级为文档字段；用户回答后回填约束包对应约束域并标记 `user-confirmed`，将人工确认项状态置为 `已回填` 后方可交接。不得猜测 HAL、RTOS、板级接口或把静态证据写成硬件结论。
+证据优先级为：项目文件/配置与可复现命令 > Agent 读取结果 > 用户明确回答 > 推测。缺少关键事实时，必须通过交互提问，默认一次只提出一个当前最影响路由或验收的问题并等待回答；收到回答后先回放理解，给用户纠正机会，再回填约束包并标记 `user-confirmed`。不得重复询问可由项目证据确认的事实，不得猜测 HAL、RTOS、板级接口或把静态证据写成硬件结论。
 
-## 阶段三：生成需求约束包
+开始完整 RCP 链路前，先判断是否为极小改动：局部、低风险、不改变既有行为或破坏接口/兼容性、不涉及跨模块或重要设计决策。若用户希望自行调整，输出最小操作指南；若用户要求 AI 实施，转入 `workflow-task-execution` 的极小改动快路径，跳过完整 Spec/Plan/Task，但要求先找到可追加记录的现有 Spec。找不到相关 Spec 时暂停询问，不生成新 Spec 文件。不可安全分类时按正常需求对齐流程处理。
 
-需求约束包（Requirement Constraint Package，RCP）先交给 `workflow-requirements-challenge` 完成补证、目的质疑和可行性质疑；完成后，带有质疑结论和证据的更新 RCP 才是交给 `workflow-review-gate` 的唯一正式输入。方案选择不属于本 Skill 链路。RCP 必须区分 `confirmed`、`user-confirmed`、`inferred` 和 `unverified`，并包含证据位置。Router 还必须依据 [`spec-rigor-by-risk.md`](./references/spec-rigor-by-risk.md) 选择 `spec_rigor` 和 `spec_overlays`，说明风险原因、最低交付物及升级触发条件。
+### 阶段三：生成需求约束包
 
-RCP 的字段语义可参考 [`references/rcp-template.md`](./references/rcp-template.md)，但该模板不是用户项目 Markdown 输出契约。Router 交付的是内部 `preliminary` RCP 状态；`workflow-requirements-challenge` 必须先读取仓库规则和项目证据，按第一版范围/非目标、业务规则、状态/权限、可验证验收四类缺口进行澄清，每轮最多提出四个高影响问题并给出推荐，完成后输出质疑结论并交给 `workflow-review-gate`，不生成方案 A/B。
+常规工作流中的需求约束状态先交给 `workflow-requirements-challenge` 做必要补证和目的/可行性质疑；完成后，带有关键结论、来源和未决项的最小充分状态才交给 `workflow-review-gate`。RCP 不强制文件形态或固定字段；不相关约束省略。方案选择不属于本 Skill 链路。RCP 必须区分 `confirmed`、`user-confirmed`、`inferred` 和 `unverified`，并为影响决策的事实保留证据位置。Router 还必须依据 [`spec-rigor-by-risk.md`](./references/spec-rigor-by-risk.md) 选择 `spec_rigor` 和 `spec_overlays`，说明风险原因、最低交付物及升级触发条件。小改动从需求提出到必要实现/验证交付的总时限为 5 分钟，大改动为 40 分钟；计入用户和外部等待。时限将至仍受阻时，在截止前交付当前结果和阻塞说明，不越过待确认项继续。
+
+RCP 的字段语义可参考 [`references/rcp-template.md`](./references/rcp-template.md)，但该模板不是固定格式或用户项目 Markdown 输出契约。Router 交付的是内部 `preliminary` 需求状态；`workflow-requirements-challenge` 必须先读取仓库规则和项目证据，只针对第一版范围/非目标、业务规则、状态/权限、可验证验收等可能影响决定的关键缺口逐题澄清，默认一次一个问题并在回答后回放确认，再输出质疑结论并交给 `workflow-review-gate`，不生成方案 A/B。
 
 ```text
-需求约束包
-├─ 元数据：request_id、生成时间、项目路径、分支/提交、状态
-├─ Agent 分析：协调 Agent、参与 Agent、各自结论、冲突与阻塞
-├─ 项目背景：芯片/板卡/目标、现状、目标交付物
-├─ 硬件资源：MCU、存储、引脚、总线、外设、供电、测量条件
-├─ 软件环境：OS/FreeRTOS、编译器、SDK/HAL、构建和调试工具
-├─ RTOS 约束：任务、优先级、栈、周期、队列、同步、ISR、实时性
-├─ 分层约束：层归属、允许依赖、Wrapper/Port、禁止调用
-├─ 功能需求：输入、触发、处理、输出、时序、错误和状态
-├─ 非功能约束：资源、实时性、功耗、可靠性、安全、兼容性、可观测性
-├─ 优先级与依赖：优先级、前置条件、外部依赖、并行关系、阻塞项
-├─ 验收标准：静态、主机、构建、目标、实物证据及判定条件
-├─ 人工确认：问题、影响、候选项、当前答案、状态（待提问/已提问/已回答/已回填）、截止时机
-├─ 质疑结论：目的质疑、可行性质疑、范围结论、验收缺口和未决风险
-└─ 下游提示词：目标 Skill、范围、输入证据、必须遵守、禁止事项、输出和验收
+最小需求状态
+├─ 请求目标与期望结果
+├─ 用户确认的范围/关键行为/验收（仅记录本请求相关项）
+├─ 项目证据、来源和事实等级
+├─ 仍影响决定的问题、风险或阻塞（无则省略）
+└─ 下游交接：Spec 力度、责任 Skill、必要验证和用户闸门
+
+按需补充：项目/硬件/OS/RTOS/分层/资源/并发/安全/时间/工具链/协作等约束。
 ```
 
-下游提示词必须明确：`workflow-requirements-challenge` 只能在 RCP 的范围和证据内澄清、质疑，不得生成代码或方案选择；RCP 完成补证和质疑结论后交给 `workflow-review-gate`。`workflow-review-gate` 只能在 RCP 范围和证据内工作；若发现新约束，先回传 Router 更新 RCP，不得静默扩大范围。审查放行后由 workflow-integration-plan 完成分层/审计/迁移设计与分发。
+RCP 可由 AI 根据项目证据整理，也可直接沿用用户提供的任意形式；只有对当前决策有影响的内容才需要记录。模板是可选参考，不是必须填满的字段清单。
 
-## 需求变化总门禁
+下游提示词必须明确：`workflow-requirements-challenge` 只能在用户意图和项目证据范围内澄清、质疑，不得生成代码或方案选择；关键决策已充分确认后将最小 RCP 状态交给 `workflow-review-gate`。`workflow-review-gate` 只能在已确认需求和项目证据范围内工作；若发现新约束，先回传 Router 更新需求状态，不得静默扩大范围。审查放行后由 workflow-integration-plan 完成分层/审计/迁移设计与分发。
+
+## 阻塞与失败处理
 
 用户提出新需求，或现有需求的范围、业务规则、状态/权限、接口约束、资源边界或验收标准发生变化时，必须先暂停代码施工。Router 将变化回传 `workflow-requirements-challenge` 和 `workflow-review-gate`，先更新 RCP、Review-Package 和正式 `spec.md`，重新审查放行后，才能更新 `plan.md`、`task.md` 并恢复实现。
 
 不得先改代码再补写 Spec，也不得通过修改任务状态、方案描述或实现注释绕过 Spec 变更门禁。只有确认需求没有变化、且当前代码不满足最新 `spec.md` 时，才可以在原范围内走“先补失败测试、再实现”的修复流程。
 
-## 必经交接与分发
+## 交接关系
 
-1. 所有请求的 RCP 一律先交接给 `workflow-requirements-challenge`；RCP 完成补证和质疑结论后，再交给 `workflow-review-gate`（必经审查门禁）。Router 不直接交接实现层 Skill；审查放行后由 `workflow-integration-plan` 完成分层/审计/迁移设计。
+1. 进入常规 Spec 工作流的请求先交接给 `workflow-requirements-challenge`；极小改动快路径按本 Skill 已定义的指南/实施流程处理，不强制进入完整质疑链。完成关键需求澄清和质疑后，再交给 `workflow-review-gate`（必经审查门禁）。Router 不直接交接实现层 Skill。
 2. `workflow-integration-plan` 在审查放行后生成阶段级 Agent/Skill 基线，`workflow-task-breakdown` 再生成任务级分配；`workflow-task-execution` 按当前任务复核一个主实现 Skill 和必要辅助 Skill。Router 不提前替下游决定任务级分配。
 3. 最终代码/变更集的独立 Review 编排由 `workflow-integration-plan` 交接给 `workflow-final-review`；中间检查调用 `tools-quality(mode: advisory)`，最终质量出口调用 `tools-quality(mode: final-gate)`，Map/内存/Unity 验证交给 `tools-verification`。
 4. 路由结论与验证结论分离：Router 只声明需要何种验证，不宣称验证已通过。
@@ -116,38 +127,41 @@ RCP 的字段语义可参考 [`references/rcp-template.md`](./references/rcp-tem
 
 上表仅声明实现层 Skill 的领域分发依据。阶段级和任务级 Agent/Skill 分配由 `workflow-integration-plan`、`workflow-task-breakdown` 和 `workflow-task-execution` 依据真实项目证据完成；辅助 Skill 不改变主实现职责，也不得并行修改同一任务代码。
 
-## 路由单（固定输出）
+## 输出约定：路由单
 
 每次分诊都输出以下字段：
 
 ```text
 状态：分析中 | 待用户确认 | 待补证 | 待用户审查 | 可交接 | 阻塞
-Spec 力度：<prototype | lightweight | full>
+Spec 力度：<micro | prototype | lightweight | full>
 Spec 叠加门禁：<none | human_review | versioned | both>
 风险依据：<命中的风险信号、证据和升级触发条件>
-最低交付物：<最小提示词 | spec.md | spec.md + plan.md + task.md + 测试>
+最低交付物：<人工操作指南 | 极小改动记录+最小实现验证 | 最小提示词 | Spec | Spec + Plan + Task + 验证>
 必经下游：workflow-review-gate
 实现 Skill：<由 workflow-integration-plan 分发的唯一 canonical ID；未完成 RCP 时为空>
 参与 Agent：<embedded-lead + 一个或多个专用 Agent>
-需求约束包：<完整包或稳定产物绝对路径；RCP 完成前标记为 preliminary>
+需求约束状态：<最小充分状态或稳定产物绝对路径；待澄清时标记 preliminary>
 质疑交接：<workflow-requirements-challenge；完成补证和质疑结论后交 workflow-review-gate>
 已读证据：<绝对路径、命令或日志位置>
 责任边界：<workflow-review-gate 负责审查与门禁，workflow-integration-plan 负责分层/审计/迁移与分发；明确不负责什么>
 交接契约：<每个交接的输入、输出、资源所有权>
 验证边界：<需要的静态/主机/构建/目标/实物证据；当前尚未通过的项>
-用户闸门：`H-01 rcp-review`，状态为 `awaiting_user_review | approved | rejected`
-下一步：<补证问题、等待 H-01、或交给 workflow-review-gate>
+用户闸门：`H-02 spec-review`，状态为 `awaiting_user_review | approved | rejected`
+计时起点/最迟交付：<需求提出时间及时区 / 5 分钟小改动或 40 分钟大改动目标>
+下一步：<补证问题、等待 Spec 审查，或进入已批准的最小快路径>
 ```
 
-## 硬约束
+## 安全与边界
 
 - Adapter 只存在于 OS 和 BSP，且由 Wrapper 与 Port 组成；Core、Middleware、Driver 不创建 Adapter。
 - BSP Wrapper 是平台无关的函数表注册与转发层；BSP Port 才可绑定具体 Driver、Handler 和平台对象。
 - 不使用 Router 实现具体 HAL、器件协议、RTOS、UI 或业务代码。
-- RCP 固定先交接给 workflow-requirements-challenge；完成补证和质疑结论后才交给 workflow-review-gate（必经审查门禁），不直接交接实现层 Skill。
+- 常规请求先交接给 workflow-requirements-challenge；极小改动可走最小快路径；常规需求完成补证和质疑结论后交给 workflow-review-gate（必经审查门禁），不直接交接实现层 Skill。
 - 质疑阶段只输出证据化的目的、可行性、范围和验收结论，不生成方案 A/B、不要求用户选择，不得用推测扩大 RCP。
 - 不引用归档 Skill 作为 active 路由目标；只输出 catalog 中的 canonical ID。
 - 需求约束包不等同于实现方案；未确认项不得伪装为约束。
-- RCP 完成补证和 Challenge 后进入 Review Gate 内部放行链；不设置 RCP Markdown 用户审查闸门，Spec 是第一个用户正式审查节点。
+- Plan/Task 和验证深度按实际范围与风险选择最短充分路径；不得为形式完整增加无必要的问题、文档、Agent/Skill 或审批。
+- 任何 `full`/`lightweight` 路径都必须守住 Spec 审查和质量门禁；不得为了 5/40 分钟目标虚报完成、跳过用户确认或削减验证。
+- 不设置 RCP 用户审查闸门；Spec 是第一个用户正式审查节点。
 
 跨层边界和源码证据见 [`workflow-review-gate`](../workflow-review-gate/SKILL.md) 及其 [`software-architecture-knowledge-graph.md`](../workflow-review-gate/references/software-architecture-knowledge-graph.md)；风险力度选择见 [`spec-rigor-by-risk.md`](./references/spec-rigor-by-risk.md)；分层审计、迁移设计与分发见 [`workflow-integration-plan`](../workflow-integration-plan/SKILL.md)。

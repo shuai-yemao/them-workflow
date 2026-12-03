@@ -1,15 +1,20 @@
 ---
 name: workflow-final-review
-description: 在最终代码、补丁或 git diff 就绪后执行 Spec 优先的独立代码审查，作为输出前的最后一层门禁；重新读取 spec.md，逐条核对范围、业务规则和验收标准，运行测试、类型检查和构建，并调用 tools-quality 的 final-gate 形成最终代码质量出口。用户要求最终审查、验收核对或交付前验证时使用。
+description: 在最终代码、补丁或 git diff 就绪后执行 Spec 优先的独立代码审查，作为输出前的最后一层门禁；重新读取 Spec 实际路径，逐条核对范围、业务规则和验收标准，运行测试、类型检查和构建，并调用 tools-quality 的 final-gate 形成最终代码质量出口。通过后交由 workflow-acceptance-feedback 形成用户验收反馈。
 ---
 
 # 最终代码 Review 编排（输出前最后一层门禁）
 
-## Final Review 与 Verify 边界
+## 适用场景
+
+- 所有 Task 已完成、Task 级测试通过，且最终 Verify 已完成，需要做交付前独立审查。
+- 用户要求审查现有代码、补丁或 diff；如无 Spec 链路需明确说明。
+
+## 职责与边界：Final Review 与 Verify
 
 Final Review 只保存内部结构化结果，不生成 Final Review Markdown。它只能在所有 Task 完成、Task 级测试通过且最终 Verify 通过后启动。Verify 对照 `spec.md` 验收标准审查整体结果；Verify 发现偏差时必须回到 Spec，不能在 Verify 阶段直接修补后放行。
 
-## 职责
+## 职责与边界
 
 编排对已产出最终代码或变更集的 Spec 优先独立审查：先重新读取放行后的 `spec.md`，把范围、非目标、业务规则、状态/权限边界和验收标准拆成可追踪条目，再逐条寻找代码与测试证据。任务勾选状态、任务数量或 `task.md` 的“可交付”标记只作为施工上下文，不能证明需求完成。必须实际运行项目测试、类型检查和构建，并最后调用 [`tools-quality`](../../references/shared/skills/tools/tools-quality/SKILL.md) 的 `mode: final-gate` 形成最终代码质量出口；发现直接对应已批准 Spec、且不需要扩大范围或改变关键设计的遗漏时，先补充能证明缺失的测试/检查，再做最小修复并重新执行全部验证。任一质量复检、需求证据或验证门禁失败时，最终结论为阻塞。本 Skill 不得自行扩展 Spec、替换用户选择的方案或把静态/主机检查表述为板级验证。
 
@@ -23,7 +28,7 @@ Final Review 只保存内部结构化结果，不生成 Final Review Markdown。
 
 若输入仍处于需求或生成阶段，先交给 `workflow-review-gate`（需求/方案阶段）或对应实现 Skill；本 Skill 不承担代码生成阶段。
 
-## 输入
+## 必要输入
 
 1. 最终代码/变更集：目标文件路径、补丁或 `git diff`；prototype 请求不进入本 Skill；
 2. 相关接口与约束：当前接口、资源所有权、错误处理与硬件约束；
@@ -33,7 +38,7 @@ Final Review 只保存内部结构化结果，不生成 Final Review Markdown。
 6. 验证入口：项目测试、类型检查和构建命令，绝对 `cwd`、产物路径和适用的目标验证入口；若没有独立类型检查命令，必须记录工程证据和获批准的等效静态检查，不能伪造类型检查通过；
 7. 代码质量门禁输入：调用 `tools-quality` 的 `mode: final-gate` 所需的最终代码/diff、Spec 逐条追踪矩阵、目标工程 `.clang-format`/`.editorconfig` 或等效配置、Cppcheck/MISRA 配置、质量报告和 `tools-verification` 适用证据；记录规则优先级、工具版本和偏差。按 RCP 的 `spec_rigor` 和 `spec_overlays` 复核是否具备对应证据；`human_review` 必须有人工审查记录，`versioned` 必须有版本/负责人/依赖/变更记录。
 
-## 审查流程
+## 执行步骤
 
 1. **范围与证据**：确认被审版本/diff、审查基线、目标工程根目录和变更范围；声明 `tool_root`、`firmware_root` 与每条命令的绝对 `cwd`。
 2. **重读 Spec 并建立追踪矩阵**：逐条提取范围、非目标、业务规则、状态/权限边界和验收标准，为每条要求生成稳定 ID；禁止用 `task.md` 勾选、状态或“所有任务完成”替代 Spec 核对。
@@ -49,7 +54,7 @@ Final Review 只保存内部结构化结果，不生成 Final Review Markdown。
 
 参与分工：`embedded-lead` 负责汇总与交接；`system-architect` 负责 Spec、接口、资源和分层核对；`verification-engineer` 负责测试、类型检查、格式/注释和并发审查；`toolchain-engineer` 负责复现测试、类型检查和构建；`hardware-integration` 负责板级、DMA 和硬件约束证据；`firmware-engineer` 仅在已批准范围内执行遗漏修复或澄清代码入口。若当前会话未分派 agent，由主会话执行相同职责，不得凭空声明已分派或已验证。
 
-## 固定输出
+## 输出约定
 
 审查报告必须包含：
 
@@ -69,7 +74,7 @@ Final Review 只保存内部结构化结果，不生成 Final Review Markdown。
 
 报告契约见 [Review 输入/输出契约](./references/prompt-contract.md)。
 
-## 修复与整改边界（硬规则）
+## 阻塞与失败处理
 
 - 本 Skill 可以修复直接对应已批准 Spec 的遗漏，但必须先补充能证明当前行为缺失的测试/检查，且修复不得扩大范围、改变用户选择的方案、改变关键接口/资源所有权或引入未确认的硬件/RTOS 前提。无法满足这些条件时必须阻塞并交回上游。
 - 不把 `task.md` 的勾选状态、`可交付` 状态、任务数量或执行记录当作需求完成证据；它们只能解释变更来源和施工上下文。
@@ -83,6 +88,16 @@ Final Review 只保存内部结构化结果，不生成 Final Review Markdown。
 - 不将静态检查、主机测试或日志推断写成目标运行或实物验证结论。
 - 不引用归档 workflow 或不存在的 agent 名称；迁移资料只见 [能力索引](./references/capability-index.md)。
 - 运行记录必须能区分工具仓库和固件仓库；命令、退出码、产物绝对路径与 SHA-256、证据等级和重试次数必须可追溯。
+
+## 交接关系
+
+- Final Review 通过后，将 Spec 路径/版本、逐项验收证据、Task 改动记录、分支/SHA/diff/提交、时间和人工验收待办交给 `workflow-acceptance-feedback`。
+- Final Review 阻塞时，反馈 Skill 只能生成阻塞状态和待补项，不得宣称交付完成。
+
+## 安全与边界
+
+- 每条验收要求必须有代码或测试证据；静态/主机证据不得表述为目标板或实物验证。
+- Final Review 通过后必须交接用户验收反馈 Skill；Review 阻塞不得写成验收通过。
 
 ## 参考
 

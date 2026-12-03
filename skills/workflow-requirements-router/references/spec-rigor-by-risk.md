@@ -41,6 +41,11 @@ Spec 的力度必须与风险匹配：低风险、短生命周期工作减少文
 
 ## 门禁与交接
 
+- 极小改动：若由用户操作，输出最小操作指南；若由 AI 实施，跳过完整 Spec/Plan/Task，在找到相关现有 Spec 后追加简短记录并递增文档版本。找不到相关 Spec 时暂停询问，不新建 Spec。
+- 正式 Spec 路径为 `<project_root>/.ai/spec-workflow-docs/SPEC-YYYYMMDD-<short-name>.md`；同一需求沿用路径并递增文档版本，保留 Git 历史。
+- Spec 首部提供目标、范围、关键行为、验收、风险和待确认项摘要，便于用户快速审查。
+- 小改动/大改动总墙钟目标分别为 5/40 分钟；计入用户和外部等待。临近时限仍受阻时先交付当前结果与阻塞，不绕过门禁。
+
 - `prototype`：RCP 记录最小提示词和临时边界后结束，不能分发实现 Skill。
 - `lightweight`：Review Gate 仍必须放行精简 `spec.md`；若发现跨模块、跨层或资源风险，
   立即升级为 `full`，再进入 `plan.md`/`task.md` 链路。

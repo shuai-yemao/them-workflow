@@ -1,24 +1,30 @@
 ---
 name: workflow-review-gate
-description: 代码前审查与门禁：依据项目证据反猜测审查既有实现方案，按风险选择 Spec 力度，将四张审查清单保留在 Review-Package 内部并按需整合生成下游 spec.md；四张清单不单独落盘到实际工程，判定放行/阻塞。
+description: 代码前审查与门禁：依据用户确认的需求和项目证据反猜测审查，按风险和规模选最短充分 Spec 力度；关键需求确认后生成带快速审查摘要的 Spec，写入项目 .ai/spec-workflow-docs 并判定放行/阻塞。
 ---
 
 # 代码前审查门禁
 
-## 正式输出边界
+## 适用场景
 
-Review-Package 是内部结构化审查状态，不生成用户项目中的 Review-Package Markdown。四张审查清单仍必须完整保留在内部状态中，并整合进详细 `spec.md`；用户正式接收的文档只有 `spec.md`、`plan.md` 和 `task.md`。
+- `workflow-requirements-challenge` 已完成关键需求澄清、回放确认和证据化质疑。
+- 需要对用户方案及项目约束执行代码前审查，并生成或更新用户可审查的 Spec。
+- 需求属于 `lightweight` 或 `full`；极小改动按 Router 定义走快路径时不进入完整 Review Gate。
 
-## 适用范围
+## 输出约定
+
+Review-Package 是内部结构化审查状态，不生成用户项目中的 Review-Package Markdown。四张审查清单仍必须完整保留在内部状态中，并整合进详细 Spec；用户正式文档按阶段生成 Spec、`plan.md`、`task.md` 和最终验收反馈。
+
+## 职责与边界
 
 本 Skill 是 Router 和 `workflow-requirements-challenge` 完成 RCP 补证与目的/可行性质疑后的唯一接收方（必经门禁）：对所有请求完成需求约束和既有实现方案的反猜测审查与代码前门禁判定。审查放行后固定交接给 `workflow-integration-plan` 完成分层/迁移设计与实现层 Skill 分发；门禁阻塞则回传 Router 或 `workflow-requirements-challenge` 补证。本 Skill 不生成实现代码、不分层迁移设计、不分发实现层 Skill。
 
-## 项目文档输出边界
+## 必要输入与 Spec 输出位置
 
-对 `lightweight` 和 `full` 请求，本流程的正式项目 Spec 交付文件是 `spec.md`，落盘到用户目标项目的文档目录：
+对 `lightweight` 和 `full` 请求，本流程生成带快速审查摘要的正式 Spec，落盘到用户目标项目的目录：
 
 ```text
-<project_root>/00_Docs/04_需求文档/
+<project_root>/.ai/spec-workflow-docs/SPEC-YYYYMMDD-<short-requirement-name>.md
 ```
 
 其中 `<project_root>` 只能取自用户明确提供或 Router 已确认的目标项目绝对路径。四张清单只作为内部 Review-Package 状态的审计章节，不生成 Review-Package Markdown 或四个独立 Markdown 文件；插件仓库、Skill 目录、`process.cwd()`、当前会话工作目录都不是项目根目录，禁止作为文档输出根。
@@ -26,21 +32,21 @@ Review-Package 是内部结构化审查状态，不生成用户项目中的 Revi
 执行前必须完成以下检查：
 
 1. RCP 的“项目路径”字段存在且为绝对路径；
-2. 输出目录解析为 `<project_root>/00_Docs/04_需求文档/`；
+2. 输出目录解析为 `<project_root>/.ai/spec-workflow-docs/`，需求名用简短 kebab-case；
 3. 输出根不等于插件仓库或其子目录；
 4. 项目路径缺失、存在歧义或无法访问时，先向用户询问项目绝对路径，不得回退到插件内部保存。
 
 Skill 内部的 `skills/**` 只能保存维护者编写的规则、模板和设计资料；当前用户项目的运行产物或审查交付物不得写入插件仓库。
 
-## 工作流
+## 执行步骤
 
 1. 固定输入为 Router/`workflow-requirements-challenge` 更新后的 RCP、目的与可行性质疑结论、既有需求实现方案（无既有方案时以 RCP 与项目证据为审查对象）与项目源码、配置、构建日志和现有运行记录。
 2. 整理工程事实：每个事实、施工建议和验收结论写入来源（`relative/path:line`、配置键或可复现命令）及可信等级（`confirmed` / `user-confirmed` / `inferred` / `unverified`）。
 3. 反猜测审查既有方案，逐项分类为"可采用 / 需修订 / 阻塞风险"。
-4. 必须在内部 Review-Package 状态中形成四个审查章节；不得将它们写成项目 Markdown 文件。`lightweight` 和 `full` 请求审查完成后，将四个章节按对应力度整合为 `spec.md`；`prototype` 只保留目标、临时边界、有效期和不承诺项，不生成正式 `spec.md`。
+4. 在内部 Review-Package 中形成审查章节；审查力度与项目风险相称。`lightweight` 使用四个章节的精简充分证据，`full` 保留完整审计证据；不得重复生成同一证据。`lightweight` 和 `full` 的关键需求确认后生成 Spec；`prototype` 只保留目标、临时边界、有效期和不承诺项，不生成完整 Spec。
 5. 门禁判定：全部实施相关事实为 `confirmed` 或 `user-confirmed` 且四张表无未关闭阻塞项，并且 Spec 力度不低于风险要求 → 放行。`prototype` 放行后结束，不得交接代码施工；`lightweight` 只能交接局部、单项施工；`full` 交接 `workflow-integration-plan`。否则保持阻塞并回传 Router。
 
-## 需求变化门禁
+## 阻塞与失败处理
 
 需求变化优先于代码变化。只要变化影响范围、非目标、业务规则、状态/权限、接口、资源/并发/ISR/DMA 边界或验收标准，必须停止下游实现，先回传 `workflow-requirements-router`/`workflow-requirements-challenge` 更新 RCP，再由本 Skill 更新四个审查章节、Review-Package 和 `spec.md`，重新完成放行判定。
 
@@ -125,17 +131,17 @@ Router 和 `workflow-requirements-challenge` 固定交付带补证记录和质�
 
 四个章节必须保留 `request_id`、项目路径与提交、审查状态、可信等级、证据来源和当前阻塞项。发现新事实或事实等级变化时，只同步更新 `Review-Package` 对应章节和 `spec.md`；不得在目标工程或插件仓库生成四个独立文件。若目标项目路径未确认，流程保持阻塞，不生成 `spec.md` 占位文件。
 
-### 下游 spec.md 输出
+### Spec 输出与版本
 
-对 `lightweight` 和 `full` 请求，四张清单审查完成后，必须将其整合为目标项目文档目录下的固定文件：
+对 `lightweight` 和 `full` 请求，关键需求均已确认且 Review Gate 放行后，将清单和已确认内容整合为：
 
 ```text
-<project_root>/00_Docs/04_需求文档/spec.md
+<project_root>/.ai/spec-workflow-docs/SPEC-YYYYMMDD-<short-requirement-name>.md
 ```
 
-`spec.md` 必须按以下顺序整合，并保留原清单 ID、证据位置和可信等级：
+Spec 文首必须含快速审查摘要，覆盖目标、范围与非目标、关键行为/决定、验收标准、风险和待确认项；摘要不得超出正文。正文保留原清单 ID、证据位置和可信等级，并按以下顺序整合：
 
-1. 元数据、RCP 状态、澄清回填和质疑结论；
+1. 元数据、Spec ID/版本/状态、RCP 状态、澄清回填和质疑结论；
 2. 工程现状与已确认事实；
 3. 文件施工范围、所属层和责任 Agent；
 4. 代码生成约束、禁止事项和资源/并发/ISR/DMA 边界；
@@ -143,13 +149,18 @@ Router 和 `workflow-requirements-challenge` 固定交付带补证记录和质�
 6. 可采用项、需修订项、阻塞风险和代码阶段判定；
 7. 下游交接契约、未验证项和回传规则。
 
-`spec.md` 只能由四张清单整合生成，不得引入清单之外的新需求或未标记的推测。`lightweight` 只保留范围、非目标、3–5 条验收标准、风险和回滚；`full` 还必须保留完整约束、计划交接和验证证据。门禁阻塞时可以生成状态为 `阻塞` 的审查草稿，但不得将其交给下游 Skill；只有门禁放行后，`spec.md` 才能作为正式施工输入。`prototype` 不生成占位 `spec.md`。
+Spec 只能由已确认的需求、项目证据和 Review-Package 整合生成，不得引入未确认的需求或推测。`lightweight` 只保留范围、非目标、验收、风险和必要约束；`full` 保留完整约束和验证证据。门禁阻塞时可以生成标记为阻塞的审查草稿，但不得交给下游 Skill。Spec 版本写入文档元数据；同一需求后续版本沿用同一日期+需求名路径、递增文档内版本并保留 Git 历史，不生成平行版本文件。未决事项如非关键可列入待确认项；关键项未确认不得放行。
 
 ## 分层证据图
 
 先读取 [`software-layer-contract.md`](./references/software-layer-contract.md) 作为当前顶层架构唯一依据，再读取 [`software-architecture-knowledge-graph.md`](./references/software-architecture-knowledge-graph.md) 和对应 JSON 作为项目证据，按 App → Service → Platform → Impl → Vendor 核对分层边界。必要时再检查 Impl 内的 OS/BSP/MCU/Driver/Handler/Port 角色；Tools 是横切质量与验证能力，不是第六个软件层。图谱中的源码仓库只作为版本化证据，不把上游实现复制进插件。分层审计、迁移设计与文件级改造顺序由 `workflow-integration-plan` 承担。
 
-## 硬边界
+## 交接关系
+
+- 关键需求确认、证据清单审查和 Spec 摘要完成后，将 Spec 实际路径/版本及放行状态交给 `workflow-integration-plan`。
+- 存在关键未决项时回交 Router/Challenge 继续补证；不把阻塞草稿交给 Plan 执行。
+
+## 安全与边界
 
 - Adapter 只属于 OS 和 BSP，且每个 Adapter 由 Wrapper 与 Port 组成。
 - Core、Middleware、Driver 不创建 Adapter；它们分别提供 MCU 能力、通用能力和厂商底层实现。

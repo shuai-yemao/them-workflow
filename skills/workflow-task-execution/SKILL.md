@@ -1,35 +1,59 @@
 ---
 name: workflow-task-execution
-description: 在 Plan 用户批准后，以 auto_until_final_check 模式按 task.md 的依赖顺序连续执行实施任务；内部每次只处理一个任务，先依据 plan.md/task.md 分配所需 Agent、主实现 Skill 和辅助 Skill，再补充证明当前行为缺失的测试，实施、AI 审查、检查、更新 task.md 状态并自动推进；发现 Spec 矛盾或关键决定缺失时立即阻塞，不自行扩展范围。
+description: 按批准的 Task 以最小充分范围连续实施；调用 Skill 前核验共享能力索引，修改代码前遵循项目风格，改动既有行为前先通知并等待，记录时间/路径/diff/版本/功能，并在批准里程碑通过 them-delivery/tools-git 本地提交。
 ---
 
 # 任务单项执行
 
-## Task 测试与最终 Verify 边界
+## 适用场景
+
+- Plan 已批准、Task 已交付，需要按依赖顺序完成 AI 实施和验证。
+- Router 明确指派极小改动 AI 快路径：直接最小实施、验证并追加现有 Spec 记录。
+- 不处理用户自行操作指南模式；该模式由 Router 输出说明后结束。
+
+## 任务测试与最终验收边界
 
 当前任务的执行顺序固定为：必要的失败测试/检查 → 实现当前 Task → 测试当前 Task → AI 审查 → 记录结果。Task 级测试不等同最终 Verify；只有全部 Task 完成并通过各自测试后，才能进入最终 Verify。Verify 对照 Spec 验收标准审查整体结果，发现偏差必须回到 Spec，不能在 Verify 阶段直接修补后放行。
 
-## 适用范围
+## 职责与边界
 
 本 Skill 位于 `workflow-task-breakdown` 与具体实现层 Skill 之间，负责读取 `plan.md` 的阶段级基线和 `task.md` 的任务级分配，为当前任务确定所需 Agent、一个主实现 Skill 和必要辅助 Skill，再逐项交给实现 Skill 执行并控制验证闭环。本 Skill 不重新拆解任务、不选择方案、不修改 `spec.md` 或 `plan.md` 的范围，不代替实现 Skill 编写业务代码。
 
-固定输入：
+## 必要输入
+
+常规输入：
 
 ```text
-<project_root>/00_Docs/04_需求文档/spec.md
+<project_root>/.ai/spec-workflow-docs/SPEC-YYYYMMDD-<short-name>.md
 <project_root>/00_Docs/04_需求文档/plan.md
 <project_root>/00_Docs/04_需求文档/task.md
+<上游交接中的 Spec 绝对路径与版本>
 ```
 
-## 前置门禁
+## 前置检查
+
+### 极小改动快路径
+
+仅当 Router 明确将请求判定为极小改动时，允许跳过常规 Plan/Task 前置门禁：
+
+1. 查找并读取相关现有 Spec；未找到时暂停询问记录位置，不自行创建 Spec 文件。
+2. 检查项目规则和代码风格，确定目标文件与最小修改范围。
+3. 若预期改变既有行为或破坏接口/兼容性，先向用户说明目标和影响并等待回复；收到回复后才修改。
+4. 直接进行最小实现与必要验证，不补造完整 Plan/Task。
+5. 将变更目标/范围、文件和代码位置、实现摘要、验证结果追加到相关 Spec；沿用路径并递增文档版本。
+6. 5 分钟总墙钟时限内交付；受用户/外部阻塞时给出当前结果和阻塞说明，不虚报完成。
+
+如果需求不满足极小改动边界，立即返回常规 Spec/Plan/Task 流程，不得借快路径扩大权限。
 
 开始任何任务前必须读取：
 
-1. 项目规则和目标工程 `AGENTS.md`/等效约束；
-2. `spec.md` 的范围、非目标、关键业务规则、权限/状态边界和验收标准；
+1. 项目规则和目标工程 `AGENTS.md`/等效约束及项目代码风格规则；
+2. 上游交接中 Spec 的实际绝对路径与版本，以及其范围、非目标、关键业务规则、权限/状态边界和验收标准；
 3. `plan.md` 的选定方案、文件范围和实施顺序；
 4. `task.md` 的任务依赖、当前状态、任务级 Agent/Skill 分配和上一次运行记录；
-5. 当前工作区 `git status`、相关源码、测试入口和构建配置。
+5. 当前工作区 `git status`、相关源码、测试入口和构建配置；
+6. [`跨插件能力索引`](../workflow-integration-plan/references/cross-plugin-capability-index.md)：核对插件版本/来源 SHA、Skill 存在且当前可用；
+7. 全流程计时起点：使用 Router 记录的需求提出时间与时区，Task 开始/结束时间单独记录。
 
 以下任一条件不满足时，状态为 `阻塞`，不得修改代码：
 
@@ -44,11 +68,26 @@ description: 在 Plan 用户批准后，以 auto_until_final_check 模式按 tas
 
 阻塞时必须指出冲突/缺口、证据位置、影响任务和需要谁作决定；不得自行选择解释、扩大范围或继续后续任务。
 
-## 需求变化硬门禁
+## 阻塞与失败处理
 
 执行期间出现新需求，或用户/项目事实改变 `spec.md` 的范围、业务规则、状态/权限、接口、资源边界或验收标准时，立即将当前任务置为 `blocked` 并停止代码修改。先回传 `workflow-requirements-challenge`/`workflow-review-gate` 更新并重新放行 Spec；如果风险使 `spec_rigor` 或 `spec_overlays` 升级，再由 `workflow-integration-plan` 更新 `plan.md`、`workflow-task-breakdown` 更新 `task.md`，最后重新分配和执行任务。
 
 不得先改代码再补写 Spec，不得通过勾选任务、修改任务描述或增加临时验收项绕过门禁。已有未提交改动只能在重新读取最新 Spec 后重新评估，未经授权不得丢弃。若需求未变化而只是实现不满足 Spec，才执行本 Skill 已规定的“先补失败测试、再实现、再验证”流程。若施工中发现局部任务实际触及跨层、公共接口、敏感/不可逆操作或关键硬件资源，必须暂停并升级 Spec 力度，不得继续按 lightweight 施工。
+
+## 项目代码风格与既有功能等待门禁
+
+### 项目代码规则
+
+修改代码前读取适用的 `AGENTS.md`/等效规则、`.ai` 文档、目标工程编码规范和格式配置（例如 `.editorconfig`、`.clang-format`、`.clang-tidy`、对应语言 formatter/linter 配置），并检查目标模块同类代码。
+
+- 仓库尚无业务代码且无编码规范配置：判定为从零开始项目，调用 `them-project-management` 的 `embedded-coding-standard` 自动初始化项目规范，再按规范实施。
+- 仓库已有业务代码或规范配置：遵循已有规范文件和工具配置；无正式规则文件时参考目标模块同类代码延续现有风格，不另建新标准。
+- `.ai` 文档若明确指定用户代码风格，新建文件遵循用户风格；修改既有文件时延续该文件/模块当前风格，避免无关重排。
+- 项目规则冲突且影响兼容性、质量或验收时暂停澄清。
+
+### 修改既有功能前等待
+
+若任务预期会改变基线中的既有功能行为、删除既有行为或破坏公开接口/兼容性，必须在开始相关代码修改前向用户说明目标、影响范围和 Spec/Task，再暂停等待回复；收到回复后才继续。纯新增功能以及不改变旧行为、保持向后兼容的增量 API/回调不触发此等待。混合任务只要会改变既有功能，就按此门禁处理。
 
 ## SOLID 硬门禁
 
@@ -57,7 +96,7 @@ description: 在 Plan 用户批准后，以 auto_until_final_check 模式按 tas
 扩展点破坏、替换契约不成立、接口过胖或高层依赖具体实现，立即置为 `blocked`，不得
 用注释、任务状态或临时测试绕过。
 
-## Agent 与 Skill 分配协议
+## 执行步骤：Agent 与 Skill 分配协议
 
 分配的目的是让当前任务拥有清晰的执行责任和所需知识边界；它不是把多个 Agent 或 Skill 并行派去修改同一份代码。
 
@@ -68,6 +107,8 @@ description: 在 Plan 用户批准后，以 auto_until_final_check 模式按 tas
 1. `task.md` 当前任务的 `owner_agent`、`support_agents`、`owner_skill`、`supporting_skills`；
 2. `plan.md` 对应阶段的 Agent/Skill 基线；
 3. 目标项目规则、真实文件、构建/测试入口和任务所属层的证据。
+
+4. [`跨插件能力索引`](../workflow-integration-plan/references/cross-plugin-capability-index.md) 中的插件来源版本和 Skill 清单；执行前必须再次核对当前插件已安装/已加载且 Skill 文件存在，索引不可代替可用性检查。
 
 如果任务级分配缺失，但阶段级基线和项目证据能够唯一确定分配，可以补齐并回写 `task.md`；如果存在多个合理主 Agent、多个主实现 Skill，或需要新增未确认的 Agent/Skill，必须阻塞并回传 `workflow-task-breakdown` 或 `workflow-integration-plan`。
 
@@ -89,22 +130,23 @@ scope_boundary: <what the assigned agents and Skills may do>
 
 可分配的 canonical Agent 必须来自当前插件已注册集合，例如 `embedded-lead`、`system-architect`、`firmware-engineer`、`hardware-integration`、`toolchain-engineer`、`verification-engineer` 和 `knowledge-engineer`；可分配 Skill 必须能在当前 catalog 中解析。不能把不存在的角色名或临时提示词写成分配结果。
 
-## 自动任务执行规则
+## 执行步骤：自动任务执行
 
 Plan 通过后，执行模式为 `auto_until_final_check`。每次内部仍只处理一个任务并完整记录，但任务通过后自动选择下一个依赖已满足的任务，不等待用户逐项审查：
 
 1. 从 `task.md` 中选择依赖已完成、状态为 `ready` 的最早任务；若存在多个可并行任务，也只能选择其中一个。
 2. 依据上述协议解析并复核该任务所需的 Agent 与 Skill，生成 `allocation_id`；分配缺失、冲突或无法由证据唯一确定时，将任务标记为 `blocked` 并停止。
-3. 将该任务标记为 `in_progress`，记录执行开始时间、当前提交和分配记录；不得同时处理其他任务或顺手修复无关问题。
+3. 将该任务标记为 `in_progress`，记录执行开始时间、当前分支与 SHA、能力来源版本和分配记录；不得同时处理其他任务或顺手修复无关问题。
 4. 再次核对 Spec/Plan/Task 是否一致；发现矛盾或关键决定缺失，立即将任务标记为 `blocked` 并停止。
 5. 明确该任务的单一目标、文件范围、主 Agent、协作 Agent、主实现 Skill、辅助 Skill、输出物和验收标准。
 6. 在实现代码前，先补充一个能够证明当前行为缺失、不满足或无法验证的测试/检查；记录测试路径、命令、绝对 `cwd`、预期失败条件和实际结果。
 7. 只将当前任务交给已分配的主实现 Skill；禁止提前修改后续任务文件、接口或业务行为。
 8. 实现当前任务后运行规定的相关检查，包括测试、静态检查、构建或目标验证；按静态、主机、构建、目标运行和实物证据分别记录。
-9. 审阅 `git diff` 和变更范围，确认没有混入其他任务或无关修复。
-10. 只有验收标准全部满足时，才将当前任务更新为 `pass`/`完成`；否则更新为 `blocked`/`fail`，保留失败证据和下一步补证动作。
-11. 输出本次任务报告并写入执行记录；若没有硬阻塞或需求变化，自动进入下一个依赖已满足的任务。
-12. 全部任务完成后先执行最终 Verify；Verify 通过后才交给 `workflow-final-review`，完成最终检查后输出通知；Verify 发现偏差时回到 Spec，不自动执行提交、推送、烧录或发布。
+9. 审阅 `git diff` 和变更范围，记录时间戳、文件及符号/行位置、实现功能摘要、Spec/Task 验收项、diff 标识和验证证据。
+10. 到达 Plan/Task 明确授权的关键或大幅修改里程碑时，调用 `them-delivery/tools-git` 做本地精准暂存与提交；仅 Plan 中列明的提交节点、文件范围和本地提交已获预授权。超出范围、其他 Git 写操作或远端操作仍按 Delivery 确认门禁处理。
+11. 只有验收标准全部满足时，才将当前任务更新为 `pass`/`完成`；否则更新为 `blocked`/`fail`，保留失败证据和下一步补证动作。
+12. 输出本次任务报告并写入执行记录；若没有硬阻塞或需求变化，自动进入下一个依赖已满足的任务。
+13. 全部任务完成后先执行最终 Verify；Verify 通过后交给 `workflow-final-review`。最终审查通过后交给 `workflow-acceptance-feedback` 生成用户反馈文档；Verify 发现偏差时回到 Spec，不自动推送、烧录或发布。
 
 “先补测试”是行为任务的硬门禁。若当前任务属于纯文档、目录登记或无法建立自动化测试的配置变更，也必须先补充能证明当前状态缺失的静态检查、配置断言或可复现检查；如果连这种检查也无法建立，先阻塞并说明原因。
 
@@ -164,7 +206,7 @@ Plan 通过后，执行模式为 `auto_until_final_check`。每次内部仍只�
 
 不得把“代码已修改”“编译通过”直接写成全部验收通过；必须按任务清单中的证据等级逐项说明。
 
-## 固定输出
+## 输出约定
 
 ```text
 状态：执行中 | 完成 | 阻塞 | 失败
@@ -181,7 +223,7 @@ task.md 回写：<status and evidence location>
 下一步：<停止等待下一次调用 / 回传上游>
 ```
 
-## 交接边界
+## 交接关系
 
 - 只向分配记录中的一个主实现 Skill 交接当前任务；可同时邀请必要的协作 Agent 和辅助 Skill 提供知识或审查，但不得分配多个主实现 Skill 修改代码；
 - 主 Agent、协作 Agent、主实现 Skill 和辅助 Skill 必须接收当前任务的范围、依赖、测试先行要求和验收标准；
@@ -190,9 +232,9 @@ task.md 回写：<status and evidence location>
 - 普通测试失败、格式失败或可由既有 Spec/Plan 解释的实现失败，必须先由 AI 自动诊断、修复和复测；不得直接等待用户。
 - 只有无法依据既有 Spec/Plan 解决、需要新增用户决策的硬阻塞，才暂停并输出一个明确问题。
 - 所有代码、测试、构建、目标运行和实物证据必须回写到当前任务；
-- 全部任务完成后，将 `spec.md`、`plan.md`、`task.md`、运行记录和最终变更集交给 `workflow-final-review`。
+- 全部任务完成后，将 Spec 实际路径/版本、`plan.md`、`task.md`、运行记录和最终变更集交给 `workflow-final-review`；Review 通过后交 `workflow-acceptance-feedback`。
 
-## 硬边界
+## 安全与边界
 
 - 不在同一任务记录中混淆多个任务；允许在 `auto_until_final_check` 模式下按依赖连续执行多个任务；
 - 不跳过前置任务；

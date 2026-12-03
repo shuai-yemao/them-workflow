@@ -11,12 +11,14 @@
 | 任务清单版本 | `<v0.1>` |
 | 状态 | `draft` / `可交付` / `阻塞` / `执行中` / `完成` |
 | 项目路径与提交 | `<absolute path @ branch/commit>` |
-| 输入 spec.md | `<absolute path>` |
+| 输入 Spec 与版本 | `<actual Spec absolute path @ Spec ID/version>` |
 | 输入 plan.md | `<absolute path>` |
 | Spec 力度 | `lightweight` / `full` |
 | 风险叠加门禁 | `none` / `human_review` / `versioned` / `both` |
 | 生成时间 | `<YYYY-MM-DDTHH:mm:ss+08:00>` |
 | 阶段级 Agent/Skill 基线 | `<plan.md 第 8A 节或对应证据>` |
+| 需求提出时间/最迟交付 | `<request timestamp @ timezone> / <deadline @ timezone>` |
+| 计划内本地提交授权 | `<plan.md 8B commit IDs / none>` |
 | 下游执行 Skill | `workflow-task-execution` |
 
 可信等级：`confirmed`、`user-confirmed`、`inferred`、`unverified`。影响任务顺序、范围或验收的 `inferred`/`unverified` 项必须标记阻塞。
@@ -56,8 +58,12 @@
 | owner_skill | `<canonical primary implementation Skill>` |
 | supporting_skills | `<canonical supporting Skills or none>` |
 | allocation_evidence | `<plan/spec/project evidence and reason>` |
+| capability_source_version | `<plugin id, source path, plugin version or commit SHA, availability check>` |
 | confidence | `<level>` |
 | status | `ready/blocked/not-run/pass/fail` |
+| planned_commit_id | `<C-## or none>` |
+| changes_existing_behavior | `no / yes / uncertain` |
+| pre_change_user_gate | `not-required / awaiting_user_reply / approved / blocked` |
 
 #### 目标
 
@@ -105,6 +111,24 @@
 | 产物位置 | `<absolute artifact path>` |
 | 当前状态 | `not-run/pass/fail/blocked` |
 
+#### 执行与代码变更记录
+
+每个任务完成或阻塞时回写本表；本表记录单个 Task 的执行起止时间，端到端总墙钟从需求提出时间开始计算（包括等待时间）。
+
+| 字段 | 内容 |
+|---|---|
+| 执行开始/结束时间 | `<ISO-8601 timestamps with timezone>` |
+| 开始/完成分支与 commit | `<branch @ SHA before> / <branch @ SHA after>` |
+| 修改文件与代码位置 | `<path : symbol/line range>` |
+| 实现功能/变更摘要 | `<what behavior/function changed>` |
+| 对应 Spec/Task 验收项 | `<stable requirement/task IDs>` |
+| Task diff 标识 | `<diff id or SHA-256; none if unavailable with reason>` |
+| 里程碑提交 | `<commit id + time + C-## or not committed>` |
+| 验证证据 | `<command, cwd, result, artifact path>` |
+| 既有功能通知 | `<not-required / user notified and waiting / approved>` |
+
+若 Task 修改既有功能行为或破坏接口/兼容性，必须在修改前通知用户并等待回复；收到回复后再实施。向后兼容的新增能力不触发该门禁。仅在 Plan/Task 已授权的本地里程碑范围内调用 `tools-git` 提交；不得自动 push。
+
 #### 失败处理与回滚
 
 - 失败现象：`<symptom>`
@@ -129,11 +153,12 @@
 
 ## 7. 下游交接
 
-- 需求/约束输入：`<absolute path>/spec.md`
+- 需求/约束输入：`<actual Spec absolute path @ ID/version>`
 - 实施路线输入：`<absolute path>/plan.md`
 - 任务清单：`<absolute path>/task.md`
 - 阶段级 Agent/Skill 基线：`<plan.md 第 8A 节>`
 - 任务级分配：`<每项任务的 owner_agent/support_agents/owner_skill/supporting_skills>`
 - 执行规则：`<依赖顺序、并行组和禁止跳过的前置任务>`
 - 代码完成后：交接 `workflow-final-review`
+- 里程碑提交授权：`<plan.md 8B commit IDs and precise task file scope>`
 - 新事实回传：`<workflow-integration-plan or workflow-review-gate>`

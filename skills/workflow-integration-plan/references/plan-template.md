@@ -1,6 +1,6 @@
 # 集成实施计划（plan.md）
 
-> 本模板由 `workflow-integration-plan` 按 `spec_rigor` 生成：`full` 模式完成两个方案比较、用户选择及选定方案审查；`lightweight` 模式只生成一个紧凑方案并记录其审查依据；`prototype` 不生成本文件。
+> 本模板由 `workflow-integration-plan` 按 `spec_rigor` 和风险生成。用户有初始方案时先优化；没有时引导用户共创。只有存在重要真实取舍时才填写备选方案，不强制 A/B；`prototype` 不生成本文件。
 >
 > `spec.md` 是需求与约束依据；本文件是用户选择并审查通过后的实施路线。不得在本文件中新增 `spec.md` 之外的需求、硬件前提或验收标准。
 
@@ -14,14 +14,19 @@
 | 计划状态 | `selected` / `reviewing` / `approved` / `blocked` |
 | 项目路径 | `<目标项目绝对路径>` |
 | 分支/提交 | `<branch or commit>` |
-| 输入 spec.md | `<absolute path>` |
+| 输入 Spec | `<actual absolute path + document version>` |
 | 输入 Review-Package | `<absolute path or artifact id>` |
 | Spec 力度 | `lightweight` / `full` |
 | 风险叠加门禁 | `none` / `human_review` / `versioned` / `both` |
-| 选定方案 | `方案 A` / `方案 B` / `紧凑方案` |
-| 方案选择人 | `<user>` |
+| 用户初始方案 | `<摘要或 none>` |
+| 优化后方案 | `<摘要>` |
+| 备选方案 | `<none 或 A/B；仅重大真实取舍填写>` |
+| 方案确认人 | `<user>` |
 | 用户审查状态 | `awaiting_user_review` / `approved` / `rejected` |
 | 方案审查结论 | `通过` / `需修订` / `阻塞` |
+| 时限目标 | `<small: 5 min / large: 40 min; wall clock>` |
+| 计时开始 | `<request received timestamp with timezone>` |
+| 最迟交付 | `<deadline timestamp with timezone>` |
 
 ## 2. 一句话说明
 
@@ -38,7 +43,9 @@
 
 `spec.md` 中的事实、清单 ID 和证据位置必须保留；新增项目事实必须经过当前工作区验证并标记可信等级。
 
-## 4. 两个候选方案与用户选择记录
+## 4. 用户方案与备选取舍
+
+默认记录一个用户方案的优化结果。只有存在会显著改变改动范围、兼容性、风险、资源、验证成本或回滚方式的真实取舍时，才填写以下备选项；否则标记 `none` 并省略空白 A/B 内容。
 
 ### 方案 A：`<name>`
 
@@ -80,10 +87,10 @@
 ### 用户选择
 
 ```text
-selected_option: A | B
+selected_option: optimized-user-plan | A | B | compact
 decision_owner: user
-decision_rationale: <用户选择理由>
-rejected_option: A | B
+decision_rationale: <用户确认/选择理由>
+rejected_option: <A | B | none>
 new_constraints: <选择引入的新约束；没有则填 none>
 ```
 
@@ -132,6 +139,16 @@ App → Service → Platform ← Impl → Vendor
 |---|---|---|---|---|---|---|
 | `<P-01>` | `<canonical agent>` | `<agents or none>` | `<canonical implementation skill>` | `<skills or none>` | `<plan/spec/project evidence>` | `ready/blocked` |
 
+来源核验：<共享能力索引路径、插件版本或 commit SHA、Skill 存在/可用核验时间>
+
+## 8B. 本地里程碑提交点
+
+仅列出单一目标、范围明确且可独立回滚的本地提交切片。用户批准 Plan 即授权这些切片在声明范围内调用 `them-delivery/tools-git` 创建本地提交；不授权 push、merge、rebase、tag 或超范围暂存/提交。
+
+| commit_id | 关联阶段/Task | 目标与实现功能 | 允许文件范围 | 触发条件 | 是否可能影响既有行为/接口 | 用户等待门禁 | 本地提交预授权 |
+|---|---|---|---|---|---|---|---|
+| C-01 | `<P-01/T-001>` | `<功能>` | `<精确路径或已批准范围>` | `<slice complete>` | `否/是` | `<not-required / wait-before-code>` | `仅本地 commit` |
+
 ## 9. 资源、并发与生命周期约束
 
 - 任务、优先级、栈和周期：`<constraints>`
@@ -158,7 +175,7 @@ App → Service → Platform ← Impl → Vendor
 
 ## 12. 方案审查记录
 
-Plan 经 H-03 用户批准后，自动进入 `workflow-task-breakdown` 和 `workflow-task-execution`。Task 生成、单项任务执行、AI 审查、测试和最终检查不设置例行用户等待；只有无法依据已批准 Spec/Plan 消除、且需要新增用户决策的硬阻塞才暂停。
+Plan 经 H-03 用户批准后，进入 `workflow-task-breakdown` 和 `workflow-task-execution`。里程碑提交按 8B 预授权范围执行。凡开始修改既有功能行为或破坏接口/兼容性，必须先通知用户并等待回复；纯新增且向后兼容的改动不触发等待。
 
 | 审查项 | 责任 Agent | 结论 | 证据 | 修订或后续动作 |
 |---|---|---|---|---|
@@ -185,7 +202,7 @@ Plan 经 H-03 用户批准后，自动进入 `workflow-task-breakdown` 和 `work
 
 ## 14. 下游交接
 
-- 正式需求/约束输入：`<absolute path>/spec.md`
+- 正式需求/约束输入：`<actual Spec absolute path + document version>`
 - 正式实施计划：`<absolute path>/plan.md`
 - 阶段级 Agent/Skill 基线：`<本文件第 8A 节>`
 - 每项任务的主 Agent、协作 Agent、主实现 Skill 和辅助 Skill：`<由 workflow-task-breakdown 回填到 task.md>`
