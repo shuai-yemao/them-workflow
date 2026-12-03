@@ -323,4 +323,3 @@ workflow-acceptance-feedback 生成验收反馈文档和用户测验步骤
 | Review 与用户验收 | 以 Spec 为可追溯基线，保持实现证据与用户验证结果可区分 | Final Review 对照 Spec 出具门禁；新增 Acceptance Feedback Skill 给出用户手测步骤并记录结果，需求变化回流下一版 Spec |
 
 参考原则不得覆盖本插件既有 RCP、Review Gate、风险等级、SOLID、硬件证据和质量门禁；不照搬与嵌入式项目约束或最小可行原则冲突的做法。借鉴的是逐步澄清、Spec 可追溯、计划颗粒度、测试先行和闭环反馈，而不是不加判断地复制外部工作流。
-
