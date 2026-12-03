@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "plugin": "mcu-workbench-workflow",
+  "plugin": "them-workflow",
   "files": [
     {
       "packagePath": "skills/app/app-architecture/SKILL.md",

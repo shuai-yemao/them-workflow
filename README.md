@@ -10,7 +10,7 @@ THEM 是 **TNSH's Embedded** 的缩写。THEM Workflow 为嵌入式项目提供�
 
 ```sh
 codex plugin marketplace add shuai-yemao/them-workflow
-codex plugin add mcu-workbench-workflow@them-workflow
+codex plugin add them-workflow@them-workflow
 ```
 
 刷新 GitHub 来源：
@@ -76,4 +76,4 @@ MIT，见 [LICENSE](LICENSE)。
 
 ## Skill 迁移
 
-`embed-ai-tool` 已迁入 THEM Delivery（规范插件 ID：`mcu-workbench-devops`）；安装引导与模糊工具指令从该插件获取。Workflow 保留需求、审查、计划、任务及最终复核的 7 个 Skills。
+`embed-ai-tool` 已迁入 THEM Delivery（规范插件 ID：`them-delivery`）；安装引导与模糊工具指令从该插件获取。Workflow 保留需求、审查、计划、任务及最终复核的 7 个 Skills。

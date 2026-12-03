@@ -5,7 +5,7 @@
   },
   "plugins": [
     {
-      "name": "mcu-workbench-workflow",
+      "name": "them-workflow",
       "source": {
         "source": "url",
         "url": "https://github.com/shuai-yemao/them-workflow"

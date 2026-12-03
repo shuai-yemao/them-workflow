@@ -19,14 +19,14 @@ describe('Workflow protected Skill projections', () => {
 
   function fixture() {
     const projectRoot = temp;
-    const pluginRoot = path.join(temp, 'plugins/mcu-workbench-workflow');
+    const pluginRoot = path.join(temp, 'plugins/them-workflow');
     const source = path.join(pluginRoot, 'skills/sample-skill');
     const target = path.join(projectRoot, 'skills/sample-skill');
     fs.mkdirSync(source, { recursive: true });
     fs.mkdirSync(target, { recursive: true });
     fs.writeFileSync(path.join(source, 'SKILL.md'), '# plugin source\n');
     fs.writeFileSync(path.join(target, 'SKILL.md'), '# original root\n');
-    return { projectRoot, pluginRoot, source, target, map: { schemaVersion: '1.0.0', plugin: 'mcu-workbench-workflow', skills: [{ id: 'sample-skill', sourcePath: 'skills/sample-skill', projectionPath: 'skills/sample-skill' }] } };
+    return { projectRoot, pluginRoot, source, target, map: { schemaVersion: '1.0.0', plugin: 'them-workflow', skills: [{ id: 'sample-skill', sourcePath: 'skills/sample-skill', projectionPath: 'skills/sample-skill' }] } };
   }
 
   test('adopts an unchanged baseline, writes marker and stays idempotent', () => {
@@ -102,7 +102,7 @@ describe('Workflow protected Skill projections', () => {
     const f = fixture();
     const marker = path.join(f.projectRoot, 'skills/.workflow-projections.json');
     fs.writeFileSync(marker, JSON.stringify({
-      schemaVersion: '1.0.0', plugin: 'mcu-workbench-workflow',
+      schemaVersion: '1.0.0', plugin: 'them-workflow',
       files: [{ path: '../outside.txt', sha256: hash('x') }]
     }));
     expect(() => syncSkillProjections(f)).toThrow(/path escape/i);
