@@ -2,7 +2,7 @@
 
 THEM 是 **TNSH's Embedded** 的缩写。THEM Workflow 为嵌入式项目提供需求路由、需求约束、评审门禁、集成计划、任务拆解与自动执行、最终审查等 Skills。
 
-本仓库是独立维护的 Workflow 插件仓库。16 个 Skill、所需共享上下文快照、最小契约 helper、Skill map、测试和校验工具都随仓库维护，不依赖 MCU Workbench 根仓库的 Skill catalog。
+本仓库是独立维护的 Workflow 插件仓库。9 个 Skill、所需共享上下文快照、最小契约 helper、Skill map、测试和校验工具都随仓库维护，不依赖 MCU Workbench 根仓库的 Skill catalog。
 
 ## 安装与更新
 
@@ -54,10 +54,8 @@ npm run sync:skills -- --project-root /absolute/path/to/firmware-project
 - `workflow-requirements-router`、`workflow-requirements-challenge`：需求约束与澄清。
 - `workflow-review-gate`、`workflow-final-review`：实现前门禁与交付前最终审查。
 - `workflow-integration-plan`、`workflow-task-breakdown`、`workflow-task-execution`：集成设计、任务分解与依赖驱动执行。
-- `workflow-claude-layering`：Claude 分层约束与工程接入。
-- `embed-ai-tool`、`embedded-change-report`、`embedded-project-intake`：工具入口、变更报告和工程接入。
-- `mrd-to-prd`、`market-mrd-analyst`：市场需求与产品需求流程。
-- `embedded-llm-guardrails`、`embedded-production-test-tool`、`your-skill-name`：工程 LLM 防护、生产测试工具流程和 Skill 模板。
+- `mrd-to-prd`：市场需求到产品需求的转换流程。
+
 - Codex 与 Cursor 单插件注册、独立 Skill map、包内共享上下文、投影同步器、校验器和回归测试。
 
 ## 更新记录
@@ -67,7 +65,7 @@ npm run sync:skills -- --project-root /absolute/path/to/firmware-project
 ### 1.0.0 — 2026-12-02
 
 - 基于冻结源提交 `98cbc31ce23fafe41393599cd817d0e37d325d19` 拆分 Workflow 插件并保留其 Git 历史。
-- 将 16 个 Skills、153 个共享上下文文件、包内契约和测试纳入单独维护。
+- 将 9 个 Skills、153 个共享上下文文件、包内契约和测试纳入单独维护。
 - 移除对根仓库 catalog 和全局共享 helper 的运行时依赖。
 - 增加显式目标路径投影、冲突/漂移保护、Codex/Cursor manifests 和 CI 校验。
 - 增补软件架构知识图谱的来源、节点、边及 App/Service/Platform/Impl 契约回归测试。

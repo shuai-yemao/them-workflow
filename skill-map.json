@@ -9,12 +9,6 @@
       "projectionPath": "skills/workflow/workflow-requirements-router"
     },
     {
-      "id": "workflow-claude-layering",
-      "kind": "canonical",
-      "sourcePath": "skills/workflow-claude-layering",
-      "projectionPath": "skills/workflow/workflow-claude-layering"
-    },
-    {
       "id": "workflow-requirements-challenge",
       "kind": "canonical",
       "sourcePath": "skills/workflow-requirements-challenge",
@@ -57,46 +51,10 @@
       "projectionPath": "skills/embed-ai-tool"
     },
     {
-      "id": "embedded-change-report",
-      "kind": "canonical",
-      "sourcePath": "skills/embedded-change-report",
-      "projectionPath": "skills/embedded-change-report"
-    },
-    {
-      "id": "embedded-project-intake",
-      "kind": "canonical",
-      "sourcePath": "skills/embedded-project-intake",
-      "projectionPath": "skills/embedded-project-intake"
-    },
-    {
       "id": "mrd-to-prd",
       "kind": "canonical",
       "sourcePath": "skills/mrd-to-prd",
       "projectionPath": "skills/mrd-to-prd"
-    },
-    {
-      "id": "embedded-llm-guardrails",
-      "kind": "canonical",
-      "sourcePath": "skills/embedded-llm-guardrails",
-      "projectionPath": "skills/embedded-llm-guardrails"
-    },
-    {
-      "id": "embedded-production-test-tool",
-      "kind": "canonical",
-      "sourcePath": "skills/embedded-production-test-tool",
-      "projectionPath": "skills/embedded-production-test-tool"
-    },
-    {
-      "id": "market-mrd-analyst",
-      "kind": "canonical",
-      "sourcePath": "skills/market-mrd-analyst",
-      "projectionPath": "skills/market-mrd-analyst"
-    },
-    {
-      "id": "your-skill-name",
-      "kind": "canonical",
-      "sourcePath": "skills/skill-template",
-      "projectionPath": "skills/skill-template"
     }
   ],
   "aliases": {

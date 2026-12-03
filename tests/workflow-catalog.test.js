@@ -1,14 +1,13 @@
 const { pluginSkills, resolveSkillId } = require('../lib/skill-map');
 const expected = [
-  'workflow-requirements-router','workflow-claude-layering',
+  'workflow-requirements-router',
   'workflow-requirements-challenge','workflow-review-gate','workflow-integration-plan',
   'workflow-task-breakdown','workflow-task-execution','workflow-final-review',
-  'embed-ai-tool','embedded-change-report','embedded-project-intake','mrd-to-prd',
-  'embedded-llm-guardrails','embedded-production-test-tool','market-mrd-analyst','your-skill-name'
+  'embed-ai-tool','mrd-to-prd'
 ];
 
 describe('Workflow local Skill map', () => {
-  test('registers only the 16 Workflow-owned Skills from package-local paths', () => {
+  test('registers only the 9 Workflow-owned Skills from package-local paths', () => {
     expect(pluginSkills.map(skill => skill.id)).toEqual(expected);
     expect(pluginSkills.every(skill => skill.sourcePath.startsWith('skills/'))).toBe(true);
     expect(pluginSkills).not.toEqual(expect.arrayContaining([expect.objectContaining({ id: 'workflow-document-context' })]));

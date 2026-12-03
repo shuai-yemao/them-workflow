@@ -269,7 +269,7 @@ python3 scripts/em_config.py path
 │   ├── project_detect.py       # 统一项目探测模块
 │   └── references/
 ├── templates/                  # Skill 模板
-│   └── skill-template/
+│   └── templates/skill-template/
 └── scripts/
     ├── install.py              # 安装 / 卸载 / 状态检查
     ├── validate_repo.py        # 结构校验
@@ -302,7 +302,7 @@ python3 scripts/validate_repo.py
 
 ## 贡献
 
-参见 [CONTRIBUTING.md](./CONTRIBUTING.md)。新 skill 请基于 [templates/skill-template/](../skill-template/) 模板创建。
+参见 [CONTRIBUTING.md](./CONTRIBUTING.md)。新 skill 请基于 [templates/skill-template/](templates/skill-template/) 模板创建。
 
 ## 后续扩展
 

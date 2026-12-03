@@ -270,7 +270,7 @@ After installing skills, trigger them with natural language or direct skill comm
 │   ├── project_detect.py       # Unified project detection module
 │   └── references/
 ├── templates/                  # Skill templates
-│   └── skill-template/
+│   └── templates/skill-template/
 └── scripts/
     ├── install.py              # Install / uninstall / status check
     ├── validate_repo.py        # Structure validation
@@ -303,7 +303,7 @@ The validator checks that all skills have the required files, frontmatter, and s
 
 ## Contributing
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md). Use the [templates/skill-template/](../skill-template/) template when creating new skills.
+See [CONTRIBUTING.md](./CONTRIBUTING.md). Use the [templates/skill-template/](templates/skill-template/) template when creating new skills.
 
 ## Future Extensions
 
