@@ -2,7 +2,7 @@
 
 > 维护在 THEM Workflow 插件内，供多轮对话复用。此索引是发现入口，不是运行时可用性证明。每次 Plan/Task 实际分配前，检查插件已安装/加载、Skill 路径存在且可读取；发现版本变化时先刷新本索引或记录当前来源。
 
-索引核对日期：`2026-12-03`。来源版本需在下次实际分配时重新核验。
+索引核对日期：`2026-12-04`。them-delivery Skill 清单已按该插件当前 Skill map 同步（47 项）。来源版本需在下次实际分配时重新核验。
 
 ## 来源插件
 
@@ -53,36 +53,53 @@
 | `vendor_rtos` | Vendor RTOS 能力底座：完整保留项目选定的 FreeRTOS、RT-Thread 等 RTOS 源码、移植层、配置和版本证据。 | `them-architecture/skills/vendor_rtos/SKILL.md` | `1.0.0` | `them-architecture` |
 | `vendor_stack` | Vendor 底座登记：MQTT、BLE、CAN、Modbus、WiFi、蜂窝、LoRa、GPS 和 USB 等通信协议栈源码与知识。 | `them-architecture/skills/vendor_stack/SKILL.md` | `1.0.0` | `them-architecture` |
 | `vendor-minimal-firmware` | Create minimal MCU firmware projects only by copying and trimming official vendor example projects, SDK demos, EVTs, or bundled chip... | `them-architecture/skills/vendor-minimal-firmware/SKILL.md` | `1.0.0` | `them-architecture` |
+| `git-repository-audit` | 识别仓库根、分支、worktree、工作区状态和子模块。 用户请求仓库状态审计时使用。 | `them-delivery/skills/git-repository-audit/SKILL.md` | `1.0.0` | `them-delivery` |
+| `git-branch-worktree` | 检查和规划分支及 worktree 生命周期。 用户请求分支与 worktree 管理时使用。 | `them-delivery/skills/git-branch-worktree/SKILL.md` | `1.0.0` | `them-delivery` |
+| `git-change-commit` | 审阅差异、精确选择暂存范围并准备提交。 用户请求变更审阅与提交时使用。 | `them-delivery/skills/git-change-commit/SKILL.md` | `1.0.0` | `them-delivery` |
+| `git-integration` | 检查分支分叉、合并/变基风险和冲突线索。 用户请求分支集成时使用。 | `them-delivery/skills/git-integration/SKILL.md` | `1.0.0` | `them-delivery` |
+| `git-remote-sync` | 检查远端配置、跟踪分支和本地已知同步差异。 用户请求远端同步时使用。 | `them-delivery/skills/git-remote-sync/SKILL.md` | `1.0.0` | `them-delivery` |
+| `git-tags` | 审阅版本标签及其目标提交。 用户请求版本标签管理时使用。 | `them-delivery/skills/git-tags/SKILL.md` | `1.0.0` | `them-delivery` |
+| `git-recovery` | 从 reflog 和仓库状态识别候选恢复点。 用户请求受控恢复时使用。 | `them-delivery/skills/git-recovery/SKILL.md` | `1.0.0` | `them-delivery` |
+| `linker-layout-analysis` | 对照芯片内存、链接脚本与 map 分析区域和段布局。 用户请求内存布局分析时使用。 | `them-delivery/skills/linker-layout-analysis/SKILL.md` | `1.0.0` | `them-delivery` |
+| `linker-script-authoring` | 依据明确约束设计或修改 GCC .ld、Keil .sct、IAR .icf。 用户请求链接脚本编写时使用。 | `them-delivery/skills/linker-script-authoring/SKILL.md` | `1.0.0` | `them-delivery` |
+| `linker-error-diagnosis` | 分析链接日志及 map 线索，定位溢出、符号及段冲突。 用户请求链接错误诊断时使用。 | `them-delivery/skills/linker-error-diagnosis/SKILL.md` | `1.0.0` | `them-delivery` |
+| `release-ota-package` | 从已验证固件生成或检查完整、差分及分片升级包。 用户请求OTA 包生成时使用。 | `them-delivery/skills/release-ota-package/SKILL.md` | `1.0.0` | `them-delivery` |
+| `release-version-management` | 检查版本元数据、硬件兼容约束和升级/回退路径。 用户请求版本兼容管理时使用。 | `them-delivery/skills/release-version-management/SKILL.md` | `1.0.0` | `them-delivery` |
+| `release-ota-architecture` | 设计下载、校验、切换、确认和回滚状态机。 用户请求OTA 架构设计时使用。 | `them-delivery/skills/release-ota-architecture/SKILL.md` | `1.0.0` | `them-delivery` |
+| `release-ota-deployment` | 规划分组、灰度比例、健康门槛和暂停条件。 用户请求灰度部署计划时使用。 | `them-delivery/skills/release-ota-deployment/SKILL.md` | `1.0.0` | `them-delivery` |
+| `release-ota-recovery` | 定义回滚路径并检查 OTA 故障恢复测试覆盖。 用户请求失败恢复验收时使用。 | `them-delivery/skills/release-ota-recovery/SKILL.md` | `1.0.0` | `them-delivery` |
+| `build-preflight` | 在执行嵌入式构建前识别工程类型、工具链、配置入口和缺失前置条件，并选择合适的构建 Skill 时使用。 | `them-delivery/skills/build-preflight/SKILL.md` | `1.0.0` | `them-delivery` |
+| `build-failure-diagnosis` | 分析嵌入式工程配置、编译或链接失败，定位首个有效根因并形成可复现诊断记录时使用。 | `them-delivery/skills/build-failure-diagnosis/SKILL.md` | `1.0.0` | `them-delivery` |
 | `build-cmake` | 当需要配置或构建基于 CMake 的嵌入式固件工程，调用自带脚本执行构建并定位固件产物时使用。 | `them-delivery/skills/build-cmake/SKILL.md` | `1.0.0` | `them-delivery` |
 | `build-iar` | 当需要通过 IAR Embedded Workbench 命令行编译嵌入式工程，调用自带脚本解析工程文件、执行构建并定位固件产物时使用。 | `them-delivery/skills/build-iar/SKILL.md` | `1.0.0` | `them-delivery` |
 | `build-idf` | 当需要配置或构建基于 ESP-IDF 的固件工程，调用自带脚本执行 idf.py build 并定位固件产物时使用。 | `them-delivery/skills/build-idf/SKILL.md` | `1.0.0` | `them-delivery` |
 | `build-keil` | 当需要通过 Keil MDK 命令行编译嵌入式工程，调用自带脚本解析工程文件、执行构建并定位固件产物时使用。 | `them-delivery/skills/build-keil/SKILL.md` | `1.0.0` | `them-delivery` |
 | `build-makefile` | 当需要编译基于裸 Makefile 的嵌入式固件工程（无 CMake/IDE），调用自带脚本解析 Makefile、执行 make 并定位固件产物时使用。 | `them-delivery/skills/build-makefile/SKILL.md` | `1.0.0` | `them-delivery` |
 | `build-platformio` | 当需要通过 PlatformIO 命令行编译嵌入式工程，调用自带脚本解析环境配置、执行构建并定位固件产物时使用。 | `them-delivery/skills/build-platformio/SKILL.md` | `1.0.0` | `them-delivery` |
-| `can-debug` | 当需要调试 CAN 总线通信时使用，支持通过 USB-CAN 适配器监听、发送 CAN 帧和扫描节点。 | `them-delivery/skills/can-debug/SKILL.md` | `1.0.0` | `them-delivery` |
-| `debug-gdb-openocd` | 当需要通过 OpenOCD 启动或附着 GDB 会话，调用自带脚本完成固件下载、在线调试或崩溃现场检查时使用。 | `them-delivery/skills/debug-gdb-openocd/SKILL.md` | `1.0.0` | `them-delivery` |
-| `debug-jlink` | 当需要通过 J-Link GDB Server 启动或附着 GDB 会话，完成固件下载、在线调试或崩溃现场检查时使用。 | `them-delivery/skills/debug-jlink/SKILL.md` | `1.0.0` | `them-delivery` |
-| `debug-platformio` | 当需要通过 PlatformIO 内置调试功能对目标板进行 GDB 调试时使用，支持下载暂停、附加和崩溃现场分析。 | `them-delivery/skills/debug-platformio/SKILL.md` | `1.0.0` | `them-delivery` |
-| `embed-ai-tool` | 嵌入式开发技能集的总控入口。负责两类任务：(1) 用户请求安装本仓库 skill 时，引导选择全部或按需安装；(2) 用户发出模糊指令（如"烧录"、"编译"、"调试"）且无法自动判断应使用哪个具体 skill 时，列出同分类下的候选 skill 供用户选择。 | `them-delivery/skills/embed-ai-tool/SKILL.md` | `1.0.0` | `them-delivery` |
-| `embedded-build-flash-debug` | >- | `them-delivery/skills/embedded-build-flash-debug/SKILL.md` | `1.0.0` | `them-delivery` |
+| `flash-preflight` | 在固件烧录前核对目标芯片、固件格式、探针、接口、供电和写入参数，并判断是否具备安全执行条件时使用。 | `them-delivery/skills/flash-preflight/SKILL.md` | `1.0.0` | `them-delivery` |
+| `flash-batch` | 规划或执行多台设备的批量/量产烧录，管理设备队列、单台结果、失败重试和汇总记录时使用。 | `them-delivery/skills/flash-batch/SKILL.md` | `1.0.0` | `them-delivery` |
+| `flash-algorithm` | 为外部 Flash 或特殊存储器准备、审查和验证下载算法及器件/目标配置时使用。 | `them-delivery/skills/flash-algorithm/SKILL.md` | `1.0.0` | `them-delivery` |
 | `flash-idf` | 当需要通过 ESP-IDF 工具链烧录固件到 ESP32 系列芯片，或启动调试会话时使用。 | `them-delivery/skills/flash-idf/SKILL.md` | `1.0.0` | `them-delivery` |
 | `flash-jlink` | 当需要使用 SEGGER J-Link 探针烧录固件，或启动 RTT 日志捕获时使用。 | `them-delivery/skills/flash-jlink/SKILL.md` | `1.0.0` | `them-delivery` |
 | `flash-keil` | 当需要通过 Keil MDK 内置调试器烧录固件到目标板时使用，利用工程中已配置的调试器和 Flash 算法执行下载。 | `them-delivery/skills/flash-keil/SKILL.md` | `1.0.0` | `them-delivery` |
 | `flash-openocd` | 当需要使用已探测或显式指定的产物与探针配置，调用自带脚本通过 OpenOCD 烧录嵌入式固件时使用。 | `them-delivery/skills/flash-openocd/SKILL.md` | `1.0.0` | `them-delivery` |
 | `flash-platformio` | 当需要通过 PlatformIO 烧录固件到目标板时使用，利用 platformio.ini 中的上传配置自动完成烧录。 | `them-delivery/skills/flash-platformio/SKILL.md` | `1.0.0` | `them-delivery` |
+| `embedded-build-flash-debug` | Build, flash, and debug an embedded firmware project through local entry scripts (build.ps1/.sh, flash.ps1/.sh, debug.ps1/.sh, plus OpenOCD/J-Link/ST-LINK/pyOCD/GDB command files). Two modes: (1) Quick Run — when the user says 编译/build/编一下, 烧录/flash/下载/烧一下, 调试/debug/调一下, or invokes the skill with such a keyword, find and execute the matching script in scripts/ immediately; if no script exists, fall through to (2) Generate — create new build/flash/debug entry scripts for an existing project. Use when creating, reviewing, repairing, or running local build/flash/debug entry scripts. Not for pure toolchain/MCU selection advice, and not for generating a complete project scaffold. | `them-delivery/skills/embedded-build-flash-debug/SKILL.md` | `1.0.0` | `them-delivery` |
+| `debug-triage` | 根据嵌入式故障现象和现有证据，选择日志观测、在线调试、静态质量检查或项目验证路径时使用。 | `them-delivery/skills/debug-triage/SKILL.md` | `1.0.0` | `them-delivery` |
+| `debug-evidence-diagnosis` | 汇集并分析嵌入式崩溃、HardFault、死锁或栈异常的符号、寄存器、栈和运行日志证据，建立可复现根因结论时使用。 | `them-delivery/skills/debug-evidence-diagnosis/SKILL.md` | `1.0.0` | `them-delivery` |
+| `runtime-log-integrity` | 配置并审查嵌入式运行日志的时间戳、采集过滤、缓冲容量、丢包和溢出证据，确保日志可用于时序分析时使用。 | `them-delivery/skills/runtime-log-integrity/SKILL.md` | `1.0.0` | `them-delivery` |
+| `runtime-task-tracing` | 配置或分析嵌入式 RTOS 任务、中断和调度时序追踪，定位阻塞、抢占、延迟及实时性问题时使用。 | `them-delivery/skills/runtime-task-tracing/SKILL.md` | `1.0.0` | `them-delivery` |
+| `debug-gdb-openocd` | 当需要通过 OpenOCD 启动或附着 GDB 会话，调用自带脚本完成固件下载、在线调试或崩溃现场检查时使用。 | `them-delivery/skills/debug-gdb-openocd/SKILL.md` | `1.0.0` | `them-delivery` |
+| `debug-jlink` | 当需要通过 J-Link GDB Server 启动或附着 GDB 会话，完成固件下载、在线调试或崩溃现场检查时使用。 | `them-delivery/skills/debug-jlink/SKILL.md` | `1.0.0` | `them-delivery` |
+| `debug-platformio` | 当需要通过 PlatformIO 内置调试功能对目标板进行 GDB 调试时使用，支持下载暂停、附加和崩溃现场分析。 | `them-delivery/skills/debug-platformio/SKILL.md` | `1.0.0` | `them-delivery` |
 | `logic-analyzer` | 当需要用 Saleae 逻辑分析仪在线采集数字波形并解码 I2C/SPI/UART/CAN 时使用，通过 Logic 2 自动化服务驱动硬件采集、添加协议解码器并导出数据。 | `them-delivery/skills/logic-analyzer/SKILL.md` | `1.0.0` | `them-delivery` |
-| `modbus-debug` | 当需要调试 Modbus RTU（串口）或 Modbus TCP（网络）设备通信时使用，支持寄存器读写、从站扫描和持续监控。 | `them-delivery/skills/modbus-debug/SKILL.md` | `1.0.0` | `them-delivery` |
 | `rtos-debug` | 当需要进行 FreeRTOS/RT-Thread/Zephyr 的线程感知调试，查看任务列表、栈水位或死锁检测时使用。 | `them-delivery/skills/rtos-debug/SKILL.md` | `1.0.0` | `them-delivery` |
 | `serial-monitor` | 当需要识别正确串口、调用自带脚本抓取日志，并分析嵌入式固件运行状态时使用。 | `them-delivery/skills/serial-monitor/SKILL.md` | `1.0.0` | `them-delivery` |
 | `serial-shell` | 当需要通过串口与嵌入式设备建立交互式 Shell 会话、执行单条命令或批量脚本时使用。 | `them-delivery/skills/serial-shell/SKILL.md` | `1.0.0` | `them-delivery` |
-| `tools-build` | 负责嵌入式工程配置、编译、构建产物定位和构建错误诊断；当用户提到 CMake、Keil、IAR、ESP-IDF、PlatformIO 构建时使用。 | `them-delivery/skills/tools-build/SKILL.md` | `1.0.0` | `them-delivery` |
-| `tools-debug` | 负责 GDB/OpenOCD、Ozone、PlatformIO、RTOS、HardFault 和崩溃现场诊断；当用户提到断点、单步、core dump、死锁、栈溢出或 HardFault 时使用。 | `them-delivery/skills/tools-debug/SKILL.md` | `1.0.0` | `them-delivery` |
-| `tools-flash` | 负责 MCU 固件烧录、批量烧录、探针连接和烧录后校验；当用户提到 J-Link、OpenOCD、ESP-IDF、Keil 或量产烧录时使用。 | `them-delivery/skills/tools-flash/SKILL.md` | `1.0.0` | `them-delivery` |
-| `tools-git` | 负责嵌入式项目的 Git 仓库识别、分支、精准暂存、提交、合并、变基、标签、远端同步、冲突处理和受控恢复；当用户提到 Git 状态、分支、提交、暂存、同步或回退时使用。任何 Git 写操作默认须逐项确认；若经批准的 Plan/Task 明确列出本地里程碑提交及精确... | `them-delivery/skills/tools-git/SKILL.md` | `1.0.0` | `them-delivery` |
-| `tools-linker` | 负责 Keil scatter、GCC linker script、IAR icf、内存布局和链接错误；当用户提到 ROM/RAM 溢出、region overflow 或链接脚本时使用。 | `them-delivery/skills/tools-linker/SKILL.md` | `1.0.0` | `them-delivery` |
-| `tools-observability` | 负责 ELOG、SEGGER RTT、串口监控、SystemView 和运行时日志追踪；当用户需要抓取、过滤、记录或分析嵌入式运行时数据时使用。 | `them-delivery/skills/tools-observability/SKILL.md` | `1.0.0` | `them-delivery` |
-| `tools-release` | 负责 OTA 固件打包、升级流程、回滚和发布验证；当用户提到 OTA、A/B 分区、差分包、签名发布或升级失败恢复时使用。 | `them-delivery/skills/tools-release/SKILL.md` | `1.0.0` | `them-delivery` |
+| `can-debug` | 当需要调试 CAN 总线通信时使用，支持通过 USB-CAN 适配器监听、发送 CAN 帧和扫描节点。 | `them-delivery/skills/can-debug/SKILL.md` | `1.0.0` | `them-delivery` |
+| `modbus-debug` | 当需要调试 Modbus RTU（串口）或 Modbus TCP（网络）设备通信时使用，支持寄存器读写、从站扫描和持续监控。 | `them-delivery/skills/modbus-debug/SKILL.md` | `1.0.0` | `them-delivery` |
 | `visa-debug` | 当需要调试 GPIB/USB/TCP/Serial VISA 仪器通信时使用，支持 SCPI 命令收发、波形捕获、截图和持续监控。 | `them-delivery/skills/visa-debug/SKILL.md` | `1.0.0` | `them-delivery` |
+| `embed-ai-tool` | 嵌入式开发技能集的总控入口。负责两类任务：(1) 用户请求安装本仓库 skill 时，引导选择全部或按需安装；(2) 用户发出模糊指令（如"烧录"、"编译"、"调试"）且无法自动判断应使用哪个具体 skill 时，列出同分类下的候选 skill 供用户选择。 | `them-delivery/skills/embed-ai-tool/SKILL.md` | `1.0.0` | `them-delivery` |
 | `chip-driver-manual` | >- | `them-hardware/skills/chip-driver-manual/SKILL.md` | `1.0.0` | `them-hardware` |
 | `chip-resource-finder` | Find, verify, and organize embedded chip development resources from a chip model or chip family. Use when the user asks for datashee... | `them-hardware/skills/chip-resource-finder/SKILL.md` | `1.0.0` | `them-hardware` |
 | `parsed-chip-datasheet` | >- | `them-hardware/skills/parsed-chip-datasheet/SKILL.md` | `1.0.0` | `them-hardware` |
