@@ -4,5 +4,6 @@
   "description": "THEM Workflow: embedded requirements, review, planning and task execution Skills.",
   "skills": [
     "./skills/"
-  ]
+  ],
+  "commands": "./commands/"
 }

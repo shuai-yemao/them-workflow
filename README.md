@@ -79,3 +79,9 @@ MIT，见 [LICENSE](LICENSE)。
 ## Skill 迁移
 
 `embed-ai-tool` 已迁入 THEM Delivery（规范插件 ID：`them-delivery`）；安装引导与模糊工具指令从该插件获取。Workflow 保留原有 7 个需求、审查、计划、任务及最终复核 Skills，并新增验收反馈 Skill。
+
+## Core Skill commands
+
+Cursor: /use-workflow-requirements-router, /use-workflow-final-review, /use-workflow-acceptance-feedback
+
+Codex: invoke $workflow-requirements-router, $workflow-final-review, $workflow-acceptance-feedback
