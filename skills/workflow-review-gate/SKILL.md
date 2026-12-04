@@ -3,6 +3,10 @@ name: workflow-review-gate
 description: 代码前审查与门禁：依据用户确认的需求和项目证据反猜测审查，按风险和规模选最短充分 Spec 力度；关键需求确认后生成带快速审查摘要的 Spec，写入项目 .ai/spec-workflow-docs 并判定放行/阻塞。
 ---
 
+## 使用说明
+
+调用输入准备、结果判读、失败处理和适用边界见 [references/usage.md](references/usage.md)。该说明不替代本文件中的职责、流程和输出约定。
+
 # 代码前审查门禁
 
 ## 适用场景

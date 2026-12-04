@@ -3,6 +3,10 @@ name: workflow-task-execution
 description: 按批准的 Task 以最小充分范围连续实施；调用 Skill 前核验共享能力索引，修改代码前遵循项目风格，改动既有行为前先通知并等待，记录时间/路径/diff/版本/功能，并在批准里程碑通过 them-delivery/tools-git 本地提交。
 ---
 
+## 使用说明
+
+调用输入准备、结果判读、失败处理和适用边界见 [references/usage.md](references/usage.md)。该说明不替代本文件中的职责、流程和输出约定。
+
 # 任务单项执行
 
 ## 适用场景

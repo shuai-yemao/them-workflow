@@ -1,0 +1,4 @@
+interface:
+  display_name: "代码前审查门禁"
+  short_description: "依据确认需求和项目证据生成或更新 Spec 并判定门禁。"
+  default_prompt: "使用 workflow-review-gate skill。根据当前需求和项目证据执行对应流程，并按 Skill 的输出约定报告结论。"

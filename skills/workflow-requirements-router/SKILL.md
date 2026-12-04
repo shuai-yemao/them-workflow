@@ -3,6 +3,10 @@ name: workflow-requirements-router
 description: 作为插件首个需求处理入口，先读取项目证据与可用 RCP，按风险选择最短充分流程；主动识别高影响缺口并交给 workflow-requirements-challenge 逐题澄清，再由 workflow-review-gate 生成带摘要的 Spec 并审查放行；极小改动可走有记录的快路径。
 ---
 
+## 使用说明
+
+调用输入准备、结果判读、失败处理和适用边界见 [references/usage.md](references/usage.md)。该说明不替代本文件中的职责、流程和输出约定。
+
 # 嵌入式需求约束路由
 
 ## 适用场景

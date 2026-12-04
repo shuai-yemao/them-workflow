@@ -3,6 +3,10 @@ name: workflow-integration-plan
 description: Spec 放行后的协作规划与分发：先读取用户初始方案（如有）并优化；否则引导用户梳理方案。只在存在重要真实取舍时给出备选。按最小充分流程审查 Plan，分配能力并声明里程碑后交给 Task Breakdown 和 Task Execution。
 ---
 
+## 使用说明
+
+调用输入准备、结果判读、失败处理和适用边界见 [references/usage.md](references/usage.md)。该说明不替代本文件中的职责、流程和输出约定。
+
 # 集成规划与分发
 
 ## 适用场景

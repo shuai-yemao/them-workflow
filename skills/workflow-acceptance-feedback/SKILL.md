@@ -3,6 +3,10 @@ name: workflow-acceptance-feedback
 description: 在最终 Verify 与 Review 通过后生成与 Spec 同目录的任务反馈文档，汇总实际修改、Spec 验收证据、用户手工测验步骤和结果，并将反馈回流到当前 Spec 或下一轮需求。
 ---
 
+## 使用说明
+
+调用输入准备、结果判读、失败处理和适用边界见 [references/usage.md](references/usage.md)。该说明不替代本文件中的职责、流程和输出约定。
+
 # 任务验收反馈
 
 ## 适用场景

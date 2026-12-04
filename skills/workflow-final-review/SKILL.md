@@ -3,6 +3,10 @@ name: workflow-final-review
 description: 在最终代码、补丁或 git diff 就绪后执行 Spec 优先的独立代码审查，作为输出前的最后一层门禁；重新读取 Spec 实际路径，逐条核对范围、业务规则和验收标准，运行测试、类型检查和构建，并调用 tools-quality 的 final-gate 形成最终代码质量出口。通过后交由 workflow-acceptance-feedback 形成用户验收反馈。
 ---
 
+## 使用说明
+
+调用输入准备、结果判读、失败处理和适用边界见 [references/usage.md](references/usage.md)。该说明不替代本文件中的职责、流程和输出约定。
+
 # 最终代码 Review 编排（输出前最后一层门禁）
 
 ## 适用场景

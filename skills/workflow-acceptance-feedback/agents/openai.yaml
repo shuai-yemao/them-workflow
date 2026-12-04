@@ -1,0 +1,4 @@
+interface:
+  display_name: "任务验收反馈"
+  short_description: "汇总交付与验收证据，并提供用户手工验收指引。"
+  default_prompt: "使用 workflow-acceptance-feedback skill。根据当前需求和项目证据执行对应流程，并按 Skill 的输出约定报告结论。"

@@ -3,6 +3,10 @@ name: workflow-requirements-challenge
 description: 需求约束后的澄清、目的与可行性质疑：先读取仓库规则、项目证据和已有 RCP，每次只问一个高影响问题，收到回答后回放并确认理解，再继续；输出可审查的需求约束交给 workflow-review-gate。不得生成代码或直接分发实现 Skill。
 ---
 
+## 使用说明
+
+调用输入准备、结果判读、失败处理和适用边界见 [references/usage.md](references/usage.md)。该说明不替代本文件中的职责、流程和输出约定。
+
 # 需求澄清与质疑
 
 ## 适用场景

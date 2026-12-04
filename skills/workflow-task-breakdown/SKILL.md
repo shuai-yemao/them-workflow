@@ -3,6 +3,10 @@ name: workflow-task-breakdown
 description: 将已审查通过的 Plan 结合真实项目文件拆成最小充分、依赖清晰且可验证的任务；依据共享能力索引核对任务执行 Skill，生成 task.md 和计划内提交切片，不新增范围。
 ---
 
+## 使用说明
+
+调用输入准备、结果判读、失败处理和适用边界见 [references/usage.md](references/usage.md)。该说明不替代本文件中的职责、流程和输出约定。
+
 # 实施任务拆解
 
 ## 适用场景
