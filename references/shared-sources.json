@@ -20,7 +20,7 @@
     {
       "packagePath": "skills/bsp/references/bsp-architecture-contract.md",
       "projectionPath": "skills/workflow/shared/skills/bsp/references/bsp-architecture-contract.md",
-      "sha256": "db07b50ab5e01322d02f30991f13adbfbad55347632a5ceddcd24a5cfb20ebb9"
+      "sha256": "58445a2b251998568834994f5840f3e54e88fe720b00bc78230425ad5063a4c6"
     },
     {
       "packagePath": "skills/bsp/references/common-error-patterns.md",
@@ -45,7 +45,7 @@
     {
       "packagePath": "skills/impl/impl_board/references/capabilities/bsp-device-adaptation/GUIDE.md",
       "projectionPath": "skills/workflow/shared/skills/impl/impl_board/references/capabilities/bsp-device-adaptation/GUIDE.md",
-      "sha256": "0c7a6653bd9345fb54e8d320a59d37d4e161d6dd025ef805f9c3c4636684281d"
+      "sha256": "321a174061b171499332650bd6787bc00cf191b46a6f832d4edbfcd36886da11"
     },
     {
       "packagePath": "skills/impl/impl_board/references/capabilities/bsp-platform-adapter/GUIDE.md",
@@ -75,7 +75,7 @@
     {
       "packagePath": "skills/impl/impl_bsp/SKILL.md",
       "projectionPath": "skills/workflow/shared/skills/impl/impl_bsp/SKILL.md",
-      "sha256": "4cdb6943a076d6419b94d67fd59146c423a67c6dde2e33829ca8cb7f8d05146c"
+      "sha256": "c07c64f34fd24be8f8b2a150e969d6e082b9be8bcb975029c8494dfdb333d60a"
     },
     {
       "packagePath": "skills/impl/impl_bsp/references/api-policy.md",
@@ -165,7 +165,7 @@
     {
       "packagePath": "skills/platform/platform_bsp/SKILL.md",
       "projectionPath": "skills/workflow/shared/skills/platform/platform_bsp/SKILL.md",
-      "sha256": "4ade45f0dc5dbc72ce8bc0013df59a507102436d9db9c740c489675a654439f4"
+      "sha256": "1a22b673613f24ecd0e97d9340c0fd5a1d1659c383340ad3e9ceeab748064900"
     },
     {
       "packagePath": "skills/platform/platform_bsp/references/device-model-example.md",
@@ -195,12 +195,12 @@
     {
       "packagePath": "skills/platform/platform_middleware/SKILL.md",
       "projectionPath": "skills/workflow/shared/skills/platform/platform_middleware/SKILL.md",
-      "sha256": "88f96f6269831ac55adbed4098989b0591cbdf93020db1f7e5a202f10e13c23d"
+      "sha256": "ff0fb00611f0a68ffe4d8eac83b7d2d46309b607d2fb2e74d3802e6634dff36e"
     },
     {
       "packagePath": "skills/platform/platform_os/SKILL.md",
       "projectionPath": "skills/workflow/shared/skills/platform/platform_os/SKILL.md",
-      "sha256": "931fed903dc5170abba6ead55467c8e0b143b79974f47fbbb6ff3910bef0e581"
+      "sha256": "04f4bee51043331746ff5d586993cae6218f65ea6ab2e0eaab03e1abd88fc0ae"
     },
     {
       "packagePath": "skills/platform/platform_os/references/platform-os-contract.md",
@@ -380,12 +380,12 @@
     {
       "packagePath": "skills/tools/tools-debug/SKILL.md",
       "projectionPath": "skills/workflow/shared/skills/tools/tools-debug/SKILL.md",
-      "sha256": "b2b9d4ec637acdb76d97940b569925553d95aea3bb72572e66cb2d5cb1007eb7"
+      "sha256": "3f9371c652a376bca3b8aee73313a206c9b37cf5c52428626511e172947b34e5"
     },
     {
       "packagePath": "skills/tools/tools-debug/references/capabilities/debug-crash-backtrace/GUIDE.md",
       "projectionPath": "skills/workflow/shared/skills/tools/tools-debug/references/capabilities/debug-crash-backtrace/GUIDE.md",
-      "sha256": "9ab71f3b42259246bb997f1bc4cd983faa2b40ce68324139d8faa2737277695f"
+      "sha256": "15afca3a67f192ec287ab49c7411e24be0a0973e88641201639e7da91b1e3a09"
     },
     {
       "packagePath": "skills/tools/tools-debug/references/capabilities/debug-diagnostic-framework/GUIDE.md",
@@ -445,7 +445,7 @@
     {
       "packagePath": "skills/tools/tools-debug/references/debug-crash-backtrace/GUIDE.md",
       "projectionPath": "skills/workflow/shared/skills/tools/tools-debug/references/debug-crash-backtrace/GUIDE.md",
-      "sha256": "9ab71f3b42259246bb997f1bc4cd983faa2b40ce68324139d8faa2737277695f"
+      "sha256": "15afca3a67f192ec287ab49c7411e24be0a0973e88641201639e7da91b1e3a09"
     },
     {
       "packagePath": "skills/tools/tools-debug/references/debug-diagnostic-framework/GUIDE.md",
@@ -485,7 +485,7 @@
     {
       "packagePath": "skills/tools/tools-observability/SKILL.md",
       "projectionPath": "skills/workflow/shared/skills/tools/tools-observability/SKILL.md",
-      "sha256": "ba798cf71101cb831b9dabc3ed9ed47583e3c3f8dc3973b75ea6a34be8d55981"
+      "sha256": "91c5298ed3806edc340ade21ed66f4eaae739b1db615d7e035d6a1531ac96bef"
     },
     {
       "packagePath": "skills/tools/tools-observability/references/capabilities/observability-breadcrumb/GUIDE.md",
@@ -550,7 +550,7 @@
     {
       "packagePath": "skills/tools/tools-quality/SKILL.md",
       "projectionPath": "skills/workflow/shared/skills/tools/tools-quality/SKILL.md",
-      "sha256": "87385e6f5519adcfa52d9f3799490170230754bcd32250f46cd30a038114d3f7"
+      "sha256": "9d5ec687c847f7c042503f854d6670e22406eea272ad4205834be15fad7af16b"
     },
     {
       "packagePath": "skills/tools/tools-quality/references/capabilities/quality-code-review/GUIDE.md",
@@ -585,7 +585,7 @@
     {
       "packagePath": "skills/tools/tools-quality/references/capability-index.md",
       "projectionPath": "skills/workflow/shared/skills/tools/tools-quality/references/capability-index.md",
-      "sha256": "eb7eb229b572b45250a94cc6d59cdfef201a6dd202063794a70118ce96ddf2f2"
+      "sha256": "62dbb0158215c86492f352e7f0511c3bfcfa1a2f098a0d5f929a8fa8e69145bf"
     },
     {
       "packagePath": "skills/tools/tools-quality/references/quality-mode-contract.md",
@@ -650,7 +650,7 @@
     {
       "packagePath": "skills/tools/tools-verification/SKILL.md",
       "projectionPath": "skills/workflow/shared/skills/tools/tools-verification/SKILL.md",
-      "sha256": "073ab708da4b9fe46f5de2abf735dbbbc0e0fdc1b5ac5150eabba3f0b9eee3c6"
+      "sha256": "8ecee9fcb3ffd4e65fa1d155731de08d7e8434db60322910e6ac532742daa336"
     },
     {
       "packagePath": "skills/tools/tools-verification/references/capability-index.md",
@@ -670,7 +670,7 @@
     {
       "packagePath": "skills/vendor/vendor_lvgl/SKILL.md",
       "projectionPath": "skills/workflow/shared/skills/vendor/vendor_lvgl/SKILL.md",
-      "sha256": "48df60a9ca4f0dc138d7c83ef68a9d403140c288db454957eab7b32e8c798fac"
+      "sha256": "d22cf74727c2b080a8ac39406749f2360b8291697e8c468570400a2ddc6255f9"
     },
     {
       "packagePath": "skills/vendor/vendor_lvgl/references/config-build-validation.md",
@@ -750,7 +750,7 @@
     {
       "packagePath": "skills/vendor/vendor_mcu/references/capabilities/platform-stm32-spl/GUIDE.md",
       "projectionPath": "skills/workflow/shared/skills/vendor/vendor_mcu/references/capabilities/platform-stm32-spl/GUIDE.md",
-      "sha256": "c6b3b931925da32d64b511706a30c4114a01f76fd0d5823be04d3e828e3df668"
+      "sha256": "9a9bfb84c6c403759b0f5f18d37d0722d25f801cf85a0630152cc08073cd7bce"
     },
     {
       "packagePath": "skills/vendor/vendor_mcu/references/capability-index.md",

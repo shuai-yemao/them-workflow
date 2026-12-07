@@ -122,8 +122,7 @@
 | `embedded-unit-test-generator` | >- | `them-verification/skills/embedded-unit-test-generator/SKILL.md` | `1.0.0` | `them-verification` |
 | `memory-analysis` | 当需要解析 .map 文件或 ELF 获取固件内存使用报告、符号大小排名或版本对比时使用。 | `them-verification/skills/memory-analysis/SKILL.md` | `1.0.0` | `them-verification` |
 | `static-analysis` | 当需要对嵌入式 C/C++ 代码运行 cppcheck、clang-tidy 或 GCC analyzer 静态分析，或进行 MISRA-C 合规检查时使用。 | `them-verification/skills/static-analysis/SKILL.md` | `1.0.0` | `them-verification` |
-| `tools-quality` | 负责嵌入式项目的代码质量检查与最终质量出口：必要注释、公开 API Doxygen、格式检查、代码审查、Cppcheck、MISRA 和静态质量报告。支持 advisory 阶段检查与 final-gate 最终门禁；项目级验证、Map/RAM/ROM/栈分析与 ... | `them-verification/skills/tools-quality/SKILL.md` | `1.0.0` | `them-verification` |
-| `tools-verification` | 负责嵌入式项目级验证：链接 Map 文件、Flash/RAM/ROM/栈占用分析、Unity/Fake 主机测试、测试矩阵和静态/构建/目标板证据编排。代码注释、格式、Cppcheck、MISRA 和代码审查交给 tools-quality。 | `them-verification/skills/tools-verification/SKILL.md` | `1.0.0` | `them-verification` |
+
 
 ## 执行前核验与分配记录
 

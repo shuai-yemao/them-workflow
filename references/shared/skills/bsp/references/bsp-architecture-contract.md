@@ -2,8 +2,7 @@
 
 > 本文件不再定义项目顶层架构，也不作为 App、Service、Platform、Impl、Vendor 的总规则。
 > 项目顶层唯一架构来源是 [`software-layer-contract.md`](../../../../../skills/workflow-review-gate/references/software-layer-contract.md)，
-> 代码格式、注释和通用审查唯一来源是 [`style-profile.md`](../../tools/tools-quality/references/style-profile.md)
-> 与 [`review-gates.md`](../../tools/tools-quality/references/review-gates.md)。本文件只补充 BSP/Impl 内部的器件装配和运行机制约束。
+> 项目级代码规则由 Project Management `embedded-coding-standard` 提供；静态分析由 Verification `static-analysis` 执行，一般缺陷审查由 `embedded-bug-hunter` 执行。本文件只补充 BSP/Impl 内部的器件装配和运行机制约束。
 
 ## 当前边界
 

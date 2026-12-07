@@ -49,7 +49,6 @@
     {"id":"skill-tools-debug","kind":"skill","label":"tools-debug","path":"skills/tools/tools-debug/SKILL.md","source_id":"plugin-repository","layer":"tools"},
     {"id":"skill-tools-flash","kind":"skill","label":"tools-flash","path":"skills/tools/tools-flash/SKILL.md","source_id":"plugin-repository","layer":"tools"},
     {"id":"skill-tools-observability","kind":"skill","label":"tools-observability","path":"skills/tools/tools-observability/SKILL.md","source_id":"plugin-repository","layer":"tools"},
-    {"id":"skill-tools-quality","kind":"skill","label":"tools-quality","path":"skills/tools/tools-quality/SKILL.md","source_id":"plugin-repository","layer":"tools"},
     {"id":"skill-software-system","kind":"skill","label":"service_system","path":"skills/service/service_system/SKILL.md","source_id":"plugin-repository","layer":"service"},
     {"id":"app-main","kind":"project-component","label":"APP main","path":"App/main.c or Src/app/main.c","source_id":"gr5526-fixture","layer":"app"},
     {"id":"app-manager","kind":"project-component","label":"APP Manager","path":"manager/","source_id":"gr5526-fixture","layer":"app"},
@@ -177,7 +176,6 @@
     {"id":"easyflash-to-storage","from":"easyflash-source","to":"skill-middleware-storage","relation":"evidence-for","evidence":"KV/IAP/LOG storage"},
     {"id":"flashdb-to-storage","from":"flashdb-source","to":"skill-middleware-storage","relation":"evidence-for","evidence":"KV and time-series storage"},
     {"id":"openocd-to-debug","from":"openocd-source","to":"skill-tools-debug","relation":"evidence-for","evidence":"GDB server and target configuration"},
-    {"id":"unity-to-quality","from":"unity-source","to":"skill-tools-quality","relation":"evidence-for","evidence":"C unit test runner and assertions"}
     ,{"id":"mbedtls-to-system","from":"mbedtls-source","to":"skill-software-system","relation":"evidence-for","evidence":"PSA Crypto and AES source"}
   ]
 }

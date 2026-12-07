@@ -129,14 +129,17 @@ task.md：<absolute path>
 
 ### 选定方案审查
 
-用户选择后，`embedded-lead` 汇总以下审查：
+用户选择后，先依据方案复杂度、Spec 力度、风险和实际证据缺口确定审查范围。低风险、范围单一且证据充分的方案可由 `embedded-lead` 直接审查，不要求固定 Agent 团队。存在跨领域依赖、关键证据缺口或需要并行专业复核时，才调用相关 Agent，并把参与范围控制在解决这些问题所需的最小集合：
 
-- `system-architect`：分层边界、调用链、接口和迁移影响；
-- `firmware-engineer`：真实代码入口、文件范围、数据流、并发和生命周期；
-- `verification-engineer`：验收条件、测试顺序和证据等级；
-- 涉及硬件时加入 `hardware-integration`；涉及构建、工具链或观测时加入 `toolchain-engineer`。
+- `system-architect`：存在分层边界、调用链、接口或迁移影响需要专业复核时；
+- `firmware-engineer`：需要核对真实代码入口、文件范围、数据流、并发或生命周期时；
+- `verification-engineer`：验收条件、测试顺序或证据等级存在复杂度/缺口时；
+- `hardware-integration`：方案涉及硬件资源或板级连接时；
+- `toolchain-engineer`：方案依赖构建、工具链或观测入口的专业核实时。
 
-审查结果逐项标记为 `可采用`、`需修订` 或 `阻塞`，保留文件/配置/命令证据。只有不存在未关闭阻塞项、且修订不改变用户已选目标和 `spec.md` 范围时，才能生成 `plan.md`。如果修订会扩大范围、改变层归属、增加新的硬件/OS 前提或改变验收标准，必须回传 `workflow-review-gate` 更新 `spec.md`，不得在本 Skill 内静默改写。
+调用 Agent 与否不改变方案审查要求。审查结果必须逐项标记为 `可采用`、`需修订` 或 `阻塞`，并保留文件/配置/命令证据。
+
+只有不存在未关闭阻塞项、且修订不改变用户已选目标和 `spec.md` 范围时，才能生成 `plan.md`。如果修订会扩大范围、改变层归属、增加新的硬件/OS 前提或改变验收标准，必须回传 `workflow-review-gate` 更新 `spec.md`，不得在本 Skill 内静默改写。
 
 ## 分层审计与迁移设计
 

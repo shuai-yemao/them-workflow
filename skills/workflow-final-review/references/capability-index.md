@@ -4,7 +4,7 @@
 
 | 能力主题 | 详细资料 |
 | --- | --- |
-| 注释、格式和静态/MISRA 质量门禁 | [tools-quality](../../../references/shared/skills/tools/tools-quality/SKILL.md) |
-| 项目风格编码规范 | [style-profile 编码规范](../../../references/shared/skills/tools/tools-quality/references/style-profile.md) |
-| 项目代码审查门禁 | [review-gates](../../../references/shared/skills/tools/tools-quality/references/review-gates.md) |
-| 九层代码审查清单 | [quality-code-review](../../../references/shared/skills/tools/tools-quality/references/capabilities/quality-code-review/GUIDE.md) |
+| 必要注释、公开 API Doxygen、格式检查 | Project Management `embedded-coding-standard`（`them-project-management/skills/embedded-coding-standard/SKILL.md`） |
+| Cppcheck、MISRA 等静态分析 | Verification `static-analysis`（外部专职 Skill） |
+| 一般缺陷与风险审查 | Verification `embedded-bug-hunter`（外部专职 Skill） |
+| 最终 Spec 追踪与结论 | 本 Skill；逐项汇总适用报告并判定通过/阻塞 |

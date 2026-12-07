@@ -33,31 +33,11 @@ RCP 是内部结构化状态，不生成用户项目中的 RCP Markdown。Router
 
 - RCP 澄清、需求目的与可行性质疑：`workflow-requirements-challenge`；代码前审查与门禁判定：`workflow-review-gate`；放行后的跨层审计、分层设计、迁移顺序、文件级改造顺序与分发：`workflow-integration-plan`。
 - 最终代码/变更集的独立 Review 编排（输出前最后一层门禁）：`workflow-final-review`。
-- 代码注释、格式、Cppcheck/MISRA 和代码审查质量门禁：`tools-quality`；中间阶段使用 `mode: advisory`，最终审查使用 `mode: final-gate`；Map、内存/栈、Unity 和项目级验证：`tools-verification`。
+- 必要注释、公开 API Doxygen 与格式检查：Project Management `embedded-coding-standard`；Cppcheck/MISRA：Verification `static-analysis`；一般缺陷审查：`embedded-bug-hunter`；Map/内存分析：`memory-analysis`；单元测试：`embedded-unit-test-generator`；构建和目标板运行按需调用对应工具链 Skills。
 
 ## 执行步骤
 
-### 阶段一：分配 Agent 分析需求
-
-先由 `embedded-lead` 作为协调 Agent 建立分析任务；根据请求中已暴露的领域和缺失证据，分配一个或多个专用 Agent：
-
-| 需求信号 | 分析 Agent | 需要回答的问题 |
-|---|---|---|
-| 分层、接口、模块依赖、迁移影响 | `system-architect` | App → Service → Platform ← Impl → Vendor 的边界和调用关系是什么？必要时再核对 Impl 内的 OS/BSP/MCU/Driver/Handler/Port 角色。 |
-| 芯片、板卡、引脚、供电、外设连接 | `hardware-integration` | MCU/板级资源、引脚复用、电气和测量条件是否满足？ |
-| C/固件、Driver、Handler、任务实现 | `firmware-engineer` | 现有代码入口、数据流、并发访问和可修改范围是什么？ |
-| 编译器、构建、烧录、调试、观测 | `toolchain-engineer` | 构建命令、工具链、目标配置和可复现验证入口是什么？ |
-| 测试、质量门禁、回归和验收 | `verification-engineer` | 哪些条件可自动验证，哪些必须目标板或人工确认？ |
-| 需求记录、决策和交接文档 | `knowledge-engineer` | 如何把已确认事实、未决项和决策写入稳定产物？ |
-
-分配规则：
-
-1. 单层、证据完整且验收单一的请求，可由 `embedded-lead` 加一个最相关 Agent 分析。
-2. 同时涉及硬件、RTOS/固件和分层的请求，至少并行分配 `system-architect`、`hardware-integration` 和 `firmware-engineer`；需要构建或验收时再加入对应 Agent。
-3. 每个 Agent 只分析自己的领域，不替其他 Agent 猜测缺失事实；`embedded-lead` 汇总冲突和证据，不直接抹平冲突。
-4. Agent 分析阶段只读项目文件和配置，不修改业务代码；输出必须包含 Summary、Evidence、Changed files、Tests、Artifacts、Blockers、Next handoff。
-
-### 阶段二：项目与约束补证
+### 阶段一：项目与约束补证
 
 先读取项目适用的 `AGENTS.md`/等效规则、项目树、相关源码/配置、构建与启动信息、已有需求资料和 RCP（如有），再向用户补问无法从证据确认的内容。必须把工程事实、用户确认和 AI 推断分开记录；以下约束域按请求相关性检查，不适用的领域无需补齐或提问：
 
@@ -74,9 +54,11 @@ RCP 是内部结构化状态，不生成用户项目中的 RCP Markdown。Router
 
 证据优先级为：项目文件/配置与可复现命令 > Agent 读取结果 > 用户明确回答 > 推测。缺少关键事实时，必须通过交互提问，默认一次只提出一个当前最影响路由或验收的问题并等待回答；收到回答后先回放理解，给用户纠正机会，再回填约束包并标记 `user-confirmed`。不得重复询问可由项目证据确认的事实，不得猜测 HAL、RTOS、板级接口或把静态证据写成硬件结论。
 
+完成相关项目证据检查后，再判断是否需要专用 Agent 补充分析。单层、低风险、证据充分且验收清晰的请求由当前流程直接处理，不要求建立 Agent 团队。只有存在跨领域依赖、重要证据缺口、复杂风险或确需并行专业审查时，才调用对应领域 Agent；参与范围以解决该缺口所需的最小集合为准。需要协作时，由 `embedded-lead` 汇总结论；按需使用 `system-architect`、`hardware-integration`、`firmware-engineer`、`toolchain-engineer`、`verification-engineer` 或 `knowledge-engineer`。每个 Agent 只分析自身领域，不替其他领域猜测；冲突和证据来源必须保留。Agent 分析阶段只读项目文件和配置，不修改业务代码。未调用 Agent 时，不生成占位分析或虚构 Agent 输出。
+
 开始完整 RCP 链路前，先判断是否为极小改动：局部、低风险、不改变既有行为或破坏接口/兼容性、不涉及跨模块或重要设计决策。若用户希望自行调整，输出最小操作指南；若用户要求 AI 实施，转入 `workflow-task-execution` 的极小改动快路径，跳过完整 Spec/Plan/Task，但要求先找到可追加记录的现有 Spec。找不到相关 Spec 时暂停询问，不生成新 Spec 文件。不可安全分类时按正常需求对齐流程处理。
 
-### 阶段三：生成需求约束包
+### 阶段二：生成需求约束包
 
 常规工作流中的需求约束状态先交给 `workflow-requirements-challenge` 做必要补证和目的/可行性质疑；完成后，带有关键结论、来源和未决项的最小充分状态才交给 `workflow-review-gate`。RCP 不强制文件形态或固定字段；不相关约束省略。方案选择不属于本 Skill 链路。RCP 必须区分 `confirmed`、`user-confirmed`、`inferred` 和 `unverified`，并为影响决策的事实保留证据位置。Router 还必须依据 [`spec-rigor-by-risk.md`](./references/spec-rigor-by-risk.md) 选择 `spec_rigor` 和 `spec_overlays`，说明风险原因、最低交付物及升级触发条件。小改动从需求提出到必要实现/验证交付的总时限为 5 分钟，大改动为 40 分钟；计入用户和外部等待。时限将至仍受阻时，在截止前交付当前结果和阻塞说明，不越过待确认项继续。
 
@@ -107,7 +89,7 @@ RCP 可由 AI 根据项目证据整理，也可直接沿用用户提供的任意
 
 1. 进入常规 Spec 工作流的请求先交接给 `workflow-requirements-challenge`；极小改动快路径按本 Skill 已定义的指南/实施流程处理，不强制进入完整质疑链。完成关键需求澄清和质疑后，再交给 `workflow-review-gate`（必经审查门禁）。Router 不直接交接实现层 Skill。
 2. `workflow-integration-plan` 在审查放行后生成阶段级 Agent/Skill 基线，`workflow-task-breakdown` 再生成任务级分配；`workflow-task-execution` 按当前任务复核一个主实现 Skill 和必要辅助 Skill。Router 不提前替下游决定任务级分配。
-3. 最终代码/变更集的独立 Review 编排由 `workflow-integration-plan` 交接给 `workflow-final-review`；中间检查调用 `tools-quality(mode: advisory)`，最终质量出口调用 `tools-quality(mode: final-gate)`，Map/内存/Unity 验证交给 `tools-verification`。
+3. 最终代码/变更集的独立 Review 编排由 `workflow-integration-plan` 交接给 `workflow-final-review`；注释/Doxygen/格式检查调用 `embedded-coding-standard`，静态分析调用 `static-analysis`，一般缺陷审查调用 `embedded-bug-hunter`，最终结论由 `workflow-final-review` 汇总并输出，Map/内存分析交给 `memory-analysis`，单元测试交给 `embedded-unit-test-generator`，构建和目标运行按项目现有流程验证。
 4. 路由结论与验证结论分离：Router 只声明需要何种验证，不宣称验证已通过。
 
 | 请求事实 | 实现层 Skill（由 workflow-integration-plan 分发） |
@@ -143,7 +125,7 @@ Spec 叠加门禁：<none | human_review | versioned | both>
 最低交付物：<人工操作指南 | 极小改动记录+最小实现验证 | 最小提示词 | Spec | Spec + Plan + Task + 验证>
 必经下游：workflow-review-gate
 实现 Skill：<由 workflow-integration-plan 分发的唯一 canonical ID；未完成 RCP 时为空>
-参与 Agent：<embedded-lead + 一个或多个专用 Agent>
+参与 Agent：<实际参与者；不需要协作时为 none>
 需求约束状态：<最小充分状态或稳定产物绝对路径；待澄清时标记 preliminary>
 质疑交接：<workflow-requirements-challenge；完成补证和质疑结论后交 workflow-review-gate>
 已读证据：<绝对路径、命令或日志位置>

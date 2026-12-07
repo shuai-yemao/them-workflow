@@ -47,7 +47,7 @@ LVGL 不直接调用 FreeRTOS、Core、Driver 或具体器件实现，APP 业务
 - 设备能力由 Impl 通过 [`platform_bsp`](../../platform/platform_bsp/SKILL.md) 接入；器件协议交给 [`impl_bsp`](../../impl/impl_bsp/SKILL.md)。
 - 任务、Tick、互斥和等待由 Impl 通过 [`platform_os`](../../platform/platform_os/SKILL.md) 接入（legacy Skill alias：`os-adapter`），不得把原生 RTOS 类型放进 `platform_gui.h`。
 - 业务页面和业务状态交给 [`app-architecture`](../../app/app-architecture/SKILL.md)。
-- 构建、日志、性能和回归证据交给 [`tools-quality`](../../tools/tools-quality/SKILL.md) 或 [`tools-observability`](../../tools/tools-observability/SKILL.md)。
+- 构建交给对应 `build-*` Skill；日志与性能观测交给 `tools-observability`；必要注释、公开 API Doxygen、格式检查交给 Project Management `embedded-coding-standard`；静态分析和一般缺陷审查分别交给 Verification `static-analysis` 与 `embedded-bug-hunter`。
 
 验收必须能追溯到：锁定的版本、有效的初始化顺序、Flush/Input 完成信号、配置项、测试结果和变更文件。
 

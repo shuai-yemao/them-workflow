@@ -5,6 +5,8 @@ description: 负责嵌入式项目的代码质量检查与最终质量出口：�
 
 # 代码质量工具
 
+> 历史只读快照：Verification 的 `tools-quality` 已退役。本目录仅用于追溯旧资料，不是已注册或可调用的 Skill；活动责任现由 Project Management `embedded-coding-standard`、Verification `static-analysis` 与 `embedded-bug-hunter` 分别承担。不得按本快照执行活动路由。
+
 ## 职责
 
 统一执行和记录嵌入式 C/C++ 的代码质量检查，覆盖 AI 生成代码、代码生成器产物、人工新增/修改代码和已有代码重审。检查范围包括：

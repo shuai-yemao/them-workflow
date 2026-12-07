@@ -46,8 +46,8 @@ Platform `.c` 是否直接 include RTOS 原生头文件，必须由目标工程�
 
 ## 必须读取（生成或审查前）
 
-- `../../tools/tools-quality/references/style-profile.md`
-- `../../tools/tools-quality/references/review-gates.md`
+- Project Management `embedded-coding-standard` for local comments, public API Doxygen, and formatting checks.
+- Verification `embedded-bug-hunter` for general defect review; `static-analysis` for Cppcheck/MISRA.
 - `../../workflow/workflow-review-gate/references/software-layer-contract.md`
 - 目标工程的 Platform 公共头、对应 `.c`、internal 头（如有）、Impl 文件、
   RTOS 配置、构建入口和已有测试

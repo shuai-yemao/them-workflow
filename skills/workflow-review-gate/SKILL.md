@@ -91,13 +91,9 @@ Router 和 `workflow-requirements-challenge` 固定交付带补证记录和质�
 
 ### 审查 Agent 团队
 
-`embedded-lead` 负责汇总结论。基础审查团队固定包含 `system-architect`（层边界和接口）、`firmware-engineer`（代码入口、数据流和可修改范围）及 `verification-engineer`（验收证据和回归路径）。
+审查前先依据 Spec 力度、实际风险和未解决的证据缺口判断是否需要专用 Agent。简单、低风险且证据充分的请求可由 Review Gate 直接完成，不要求固定团队。需要跨领域审查时，由 `embedded-lead` 汇总结论，并只调用与缺口对应的 Agent：`system-architect` 检查层边界和接口，`firmware-engineer` 检查代码入口、数据流和修改范围，`verification-engineer` 检查验收证据和回归路径；RCP 涉及芯片/板卡/外设时按需加入 `hardware-integration`，涉及构建/链接/烧录/调试/观测时按需加入 `toolchain-engineer`。需要整理稳定审查材料时才调用 `knowledge-engineer`。
 
-- RCP 涉及芯片、板卡、引脚、外设或 CubeMX 时，加入 `hardware-integration` 审查配置、生成边界与板级证据；
-- RCP 涉及构建、链接、烧录、调试或观测入口时，加入 `toolchain-engineer` 审查命令、工具链和产物路径；
-- `knowledge-engineer` 负责把已确认事实、冲突、风险和交接材料整理为稳定审查包，不得补写未获证实的结论。
-
-每个 Agent 只审查本领域的证据。输出必须含 Summary、Evidence、Changed files、Tests、Artifacts、Blockers 和 Next handoff；`embedded-lead` 保留冲突，不能以汇总名义把推测改写为事实。
+每个实际参与的 Agent 只审查本领域证据，并报告 Summary、Evidence、Changed files、Tests、Artifacts、Blockers 和 Next handoff。`embedded-lead` 保留证据冲突，不能以汇总名义把推测改写为事实。未调用 Agent 时直接记录由 Review Gate 完成的审查，不生成占位输出。
 
 ### 工程事实与反猜测审查
 
@@ -173,7 +169,7 @@ Spec 只能由已确认的需求、项目证据和 Review-Package 整合生成�
   公共 API；Platform Middleware `.c` 不得 include Vendor/HAL/RTOS；Wrapper/Port 只在 OS/BSP 内部承担适配职责，
   Middleware Vendor Port 仍属于 Impl 边界。
 - 本 skill 只输出工程事实、反猜测审查结论、含四个清单章节的 Review-Package、spec.md 和放行/阻塞判定，不直接执行代码移植、分层迁移设计、实现层 Skill 分发或最终代码审查。
-- 最终代码/变更集的独立 Review 编排交给 [`workflow-final-review`](../workflow-final-review/SKILL.md)；代码注释、格式、Cppcheck/MISRA 和代码审查质量门禁交给 [`tools-quality`](../../references/shared/skills/tools/tools-quality/SKILL.md)，Map/内存/Unity 与项目验证交给 [`tools-verification`](../../references/shared/skills/tools/tools-verification/SKILL.md)。
+- 最终代码/变更集的独立 Review 编排交给 [`workflow-final-review`](../workflow-final-review/SKILL.md)；必要注释、公开 API Doxygen 与格式检查交给 Project Management `embedded-coding-standard`；Cppcheck/MISRA 交给 `static-analysis`；一般缺陷审查交给 `embedded-bug-hunter`；Map/内存分析、单元测试与项目验证分别按需调用 `memory-analysis`、`embedded-unit-test-generator` 及项目现有构建/目标验证入口。
 - 分层审计、迁移路线、文件级改造顺序与实现层分发交给 [`workflow-integration-plan`](../workflow-integration-plan/SKILL.md)。
 - H-02 是 Spec 级用户审查闸门；Spec 未记录 `用户审查状态: approved` 前不得进入 Plan。
 - Plan 之后不设置例行用户审查；Task、执行、AI 审查、测试和最终检查由下游自动完成。

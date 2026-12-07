@@ -24,8 +24,8 @@ Platform BSP 定义平台无关的板级器件能力接口与设备模型协议�
 - 对象四元组模板：`../platform_common/references/object-four-tuple-template.md`（base + cfg/ctx/data/ops 判定标准）
 - 设备模型样例：`references/device-model-example.md`；仓库中仍存在的历史 BSP Wrapper 架构文档不作为当前 Model 产出依据。
 - GPIO 输出外设检查表：`../../bsp/references/gpio-output-peripheral-checklist.md`
-- 生成代码格式、命名和注释统一遵循：`../../tools/tools-quality/references/style-profile.md`
-- 生成代码审查门禁：`../../tools/tools-quality/references/review-gates.md`
+- 生成代码必要注释、公开 API Doxygen 和格式检查由 Project Management `embedded-coding-standard` 负责。
+- Cppcheck/MISRA 由 Verification `static-analysis` 负责；一般缺陷与设计风险由 `embedded-bug-hunter` 审查。
 - 软件层契约：`../../workflow/workflow-review-gate/references/software-layer-contract.md`
 
 ## 公共定义来源

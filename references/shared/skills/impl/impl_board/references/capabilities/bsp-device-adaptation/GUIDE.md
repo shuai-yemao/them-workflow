@@ -5,7 +5,7 @@ description: 为传感器、显示器、存储器等外部器件选择、评估�
 
 # BSP 外部器件适配
 
-> 本指南只提供器件适配的领域补充。生成、修改和重审的格式、中文注释、80/60/40 列分区、代码块对齐、已有文件重生成以及审查分类，统一遵循 [`tools-quality`](../../../../../tools/tools-quality/SKILL.md) 与 [`style-profile.md`](../../../../../tools/tools-quality/references/style-profile.md)，不得在 BSP 内另建一套代码质量规则。顶层架构遵循 `App → Service → Platform ← Impl → Vendor`；BSP 是 Impl 内的具体角色。
+> 本指南只提供器件适配的领域补充。生成、修改和重审的必要注释、公开 API Doxygen 与格式检查依据 Project Management `embedded-coding-standard`；Cppcheck/MISRA 由 `static-analysis` 负责，一般缺陷审查交给 `embedded-bug-hunter`。不得在 BSP 内另建一套代码质量规则。顶层架构遵循 `App → Service → Platform ← Impl → Vendor`；BSP 是 Impl 内的具体角色。
 
 ## 负责什么
 

@@ -485,7 +485,7 @@ CmBacktrace 正常运行后会输出以下信息（通过 cmb_println 配置的�
 - **故障类型无法解析** → 使用 `platform-cortex-registers` skill 手动解码 CFSR/HFSR 寄存器
 - **FreeRTOS 集成问题** → 使用 `rtos-freertos` skill 检查任务栈配置
 - **需要更深入的低级调试** → 使用 `debug-diagnostic-framework` skill 的五层诊断模型
-- **HardFault 反复出现但无规律** → 使用 `quality-code-review` skill 做代码安全审查（ISR/竞态/栈溢出）
+- **HardFault 反复出现但无规律** → 使用 Verification `embedded-bug-hunter` 做代码安全审查（ISR/竞态/栈溢出）
 
 ## 参考资料
 
