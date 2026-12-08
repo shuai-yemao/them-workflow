@@ -104,6 +104,7 @@
 | `chip-resource-finder` | Find, verify, and organize embedded chip development resources from a chip model or chip family. Use when the user asks for datashee... | `them-hardware/skills/chip-resource-finder/SKILL.md` | `1.0.0` | `them-hardware` |
 | `parsed-chip-datasheet` | >- | `them-hardware/skills/parsed-chip-datasheet/SKILL.md` | `1.0.0` | `them-hardware` |
 | `prd-to-hardware-solution` | >- | `them-hardware/skills/prd-to-hardware-solution/SKILL.md` | `1.0.0` | `them-hardware` |
+| `hardware-solution` | 设计嵌入式硬件架构、器件选型、电源与接口规划，并形成验证计划。 | `them-hardware/skills/hardware-solution/SKILL.md` | `1.0.0` | `them-hardware` |
 | `schematic-pinmap-analyzer` | 分析嵌入式硬件原理图 PDF、原理图截图、图片或导出的电路图，并输出用于嵌入式软件开发的功能引脚文件。适用于需要从原理图中提取电源架构、MCU 型号与资源、时钟/复位/启动/下载调试电路、完整 MCU IO 分配、外设驱动逻辑、输入输出电平、默认状态、驱动方式和写... | `them-hardware/skills/schematic-pinmap-analyzer/SKILL.md` | `1.0.0` | `them-hardware` |
 | `embedded-architecture-planner` | / | `them-project-management/skills/embedded-architecture-planner/SKILL.md` | `1.0.0` | `them-project-management` |
 | `embedded-change-report` | >- | `them-project-management/skills/embedded-change-report/SKILL.md` | `1.0.0` | `them-project-management` |
