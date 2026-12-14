@@ -26,7 +26,7 @@ description: 将已审查通过的 Plan 结合真实项目文件拆成最小充�
 固定输出路径：
 
 ```text
-<project_root>/00_Docs/04_需求文档/task.md
+<project_root>/.ai/task-workflow-docs/TASK-YYYYMMDD-<short-name>.md
 ```
 
 ## 必要输入与前置检查
@@ -68,7 +68,7 @@ description: 将已审查通过的 Plan 结合真实项目文件拆成最小充�
 6. 所分配的 Skill 必须在执行前从来源位置核实存在、可用且匹配；记录来源版本/commit SHA。失效或不匹配时刷新索引或选替代，不得仅凭名称分配。
 7. 将 Plan 中已批准的本地里程碑提交切片映射到具体 Task 和文件范围；不得新增未授权提交范围。可能影响既有行为/兼容性的 Task 必须标注“开始修改前通知并等待回复”。
 8. 按依赖关系拓扑排序形成最短安全执行顺序；发现循环依赖时阻塞并回传。
-9. 生成 `task.md`，保留 Spec/Plan 的实际路径和版本、来源 ID、证据路径、可信等级和未验证项。
+9. 按 [`task-template.md`](./references/task-template.md) 在 `<project_root>/.ai/task-workflow-docs/TASK-YYYYMMDD-<short-name>.md` 生成 Task；日期和短需求名沿用关联 Spec 文件名中的日期和短名称，同一需求的任务清单更新沿用原路径。保留 Spec/Plan 的实际路径和版本、来源 ID、证据路径、可信等级和未验证项。
 10. 将 Task、Spec 和 Plan 交给 Task Execution 连续执行；全部任务完成后交给 Final Review 审查。
 
 ## 任务拆解规则

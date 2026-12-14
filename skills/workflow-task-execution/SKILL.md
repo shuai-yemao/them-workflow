@@ -29,8 +29,8 @@ description: 按批准的 Task 以最小充分范围连续实施；调用 Skill 
 
 ```text
 <project_root>/.ai/spec-workflow-docs/SPEC-YYYYMMDD-<short-name>.md
-<project_root>/00_Docs/04_需求文档/plan.md
-<project_root>/00_Docs/04_需求文档/task.md
+<project_root>/.ai/plan-workflow-docs/PLAN-YYYYMMDD-<short-name>.md
+<project_root>/.ai/task-workflow-docs/TASK-YYYYMMDD-<short-name>.md
 <上游交接中的 Spec 绝对路径与版本>
 ```
 

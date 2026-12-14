@@ -38,7 +38,7 @@ description: Spec 放行后的协作规划与分发：先读取用户初始方�
 5. 按风险和真实取舍形成一个最优可行方案。只有备选路线在范围、兼容性、风险、资源、验证成本或回滚等方面存在实质差异时才提供备选；不能为了 `full` 模式强制生成 A/B。任何模式都不能超出已批准 Spec，扩展建议须先经用户确认。
 6. 输出方案供用户审查（H-03）；收到修改意见后按意见优化。随后审查分层、接口、文件范围、资源并发、生成边界、验证路径和提交里程碑；发现事实缺口或越出 `spec.md` 时阻塞并回传对应 Skill。
 7. 读取 [`references/capability-index.md`](./references/capability-index.md) 和 [`references/cross-plugin-capability-index.md`](./references/cross-plugin-capability-index.md)，为各阶段选择执行 Skill。调用前核验来源路径、插件版本和当前可用性；失效或不匹配时刷新索引/改选，不凭名称分配。
-8. 按 [`plan-template.md`](./references/plan-template.md) 生成 `<project_root>/00_Docs/04_需求文档/plan.md`，使用上游 Spec 的实际路径和版本，声明最小时间目标、阶段 Agent/Skill、预期文件范围、里程碑提交点及修改既有行为前的用户等待门禁。
+8. 按 [`plan-template.md`](./references/plan-template.md) 生成 `<project_root>/.ai/plan-workflow-docs/PLAN-YYYYMMDD-<short-name>.md`。日期和短需求名沿用上游 Spec 文件名中的日期与短名称；同一需求的 Plan 版本更新沿用原路径。使用上游 Spec 的实际路径和版本，声明最小时间目标、阶段 Agent/Skill、预期文件范围、里程碑提交点及修改既有行为前的用户等待门禁。
 9. 将 Spec 和已审查 Plan 交给 `workflow-task-breakdown` 生成有序、可验证的 Task，并按依赖交给 Task Execution。逐 Task 记录实际时间和代码变更；关键节点按已批准计划交 `them-delivery/tools-git` 本地提交。
 10. 全部任务完成且代码产物就绪后，先对照 Spec 执行最终 Verify，再交给 Final Review；Review 通过后生成验收反馈文档。Verify 偏差回到 Spec。不得因时限目标跳过必要的用户决策或质量门禁。
 
@@ -178,7 +178,7 @@ LVGL 采用单一 GUI 契约时，计划必须明确 `03_Platform/platform_middl
 
 ## 计划范围、时间与提交授权
 
-`spec.md` 定义需求、工程约束、施工边界和验收要求；`plan.md` 记录用户方案/共同设计结论、审查通过的实施路线、阶段级 Agent/Skill 基线、时间目标和本地提交里程碑；`task.md` 记录有序任务、任务级分配、精确范围和任务提交切片。三者不得互相新增未确认范围。`plan.md` 的固定路径为 `<project_root>/00_Docs/04_需求文档/plan.md`，模板见 [`plan-template.md`](./references/plan-template.md)；Task Execution 负责按依赖实施。
+`spec.md` 定义需求、工程约束、施工边界和验收要求；`plan.md` 记录用户方案/共同设计结论、审查通过的实施路线、阶段级 Agent/Skill 基线、时间目标和本地提交里程碑；`task.md` 记录有序任务、任务级分配、精确范围和任务提交切片。三者不得互相新增未确认范围。Plan 固定写入 `<project_root>/.ai/plan-workflow-docs/PLAN-YYYYMMDD-<short-name>.md`，日期和短名称沿用关联 Spec，模板见 [`plan-template.md`](./references/plan-template.md)；Task Execution 负责按依赖实施。
 
 Plan 依据 Spec 中确认的小改动 5 分钟/大改动 40 分钟总墙钟目标安排最短充分路线。用户批准 Plan 后，对其中明确列出的本地里程碑提交范围形成预授权；实际 diff 超出批准文件/目标范围、修改既有功能且未完成用户等待门禁，或拟执行 push/merge/rebase/tag 等非本地写操作时不得继续。Plan 必须提供每个提交切片的目标和候选文件范围，Task Breakdown 再细化准确文件边界。
 

@@ -2,6 +2,7 @@
 
 > 本文件由 `workflow-task-breakdown` 根据已审查通过的 `spec.md` 和 `plan.md` 生成。`lightweight` 只能生成一个局部、可独立验证的任务；`prototype` 不生成本文件。
 > `spec.md` 定义需求与约束，`plan.md` 定义选定并审查通过的实施路线，本文件只定义可执行任务，不新增范围。
+> 正式文件路径：`<project_root>/.ai/task-workflow-docs/TASK-YYYYMMDD-<short-name>.md`；日期和短需求名沿用关联 Spec，版本更新沿用原路径。
 
 ## 1. 元数据
 
@@ -11,6 +12,7 @@
 | 任务清单版本 | `<v0.1>` |
 | 状态 | `draft` / `可交付` / `阻塞` / `执行中` / `完成` |
 | 项目路径与提交 | `<absolute path @ branch/commit>` |
+| 正式 Task 路径 | `<project_root>/.ai/task-workflow-docs/TASK-YYYYMMDD-<short-name>.md` |
 | 输入 Spec 与版本 | `<actual Spec absolute path @ Spec ID/version>` |
 | 输入 plan.md | `<absolute path>` |
 | Spec 力度 | `lightweight` / `full` |
@@ -155,7 +157,7 @@
 
 - 需求/约束输入：`<actual Spec absolute path @ ID/version>`
 - 实施路线输入：`<absolute path>/plan.md`
-- 任务清单：`<absolute path>/task.md`
+- 任务清单：`<absolute path>/.ai/task-workflow-docs/TASK-YYYYMMDD-<short-name>.md`
 - 阶段级 Agent/Skill 基线：`<plan.md 第 8A 节>`
 - 任务级分配：`<每项任务的 owner_agent/support_agents/owner_skill/supporting_skills>`
 - 执行规则：`<依赖顺序、并行组和禁止跳过的前置任务>`
