@@ -3,7 +3,7 @@
 > 本模板由 `workflow-integration-plan` 按 `spec_rigor` 和风险生成。用户有初始方案时先优化；没有时引导用户共创。只有存在重要真实取舍时才填写备选方案，不强制 A/B；`prototype` 不生成本文件。
 >
 > `spec.md` 是需求与约束依据；本文件是用户选择并审查通过后的实施路线。不得在本文件中新增 `spec.md` 之外的需求、硬件前提或验收标准。
-> 正式文件路径：`<project_root>/.ai/plan-workflow-docs/PLAN-YYYYMMDD-<short-name>.md`；日期和短需求名沿用关联 Spec，版本更新沿用原路径。
+> 正式文件路径：`<project_root>/.ai/spec-workflow-docs/PLAN-YYYYMMDD-<short-name>.md`；Spec、Plan、Task 和相关工作流交付物统一存放于 `.ai/spec-workflow-docs/`；日期和短需求名沿用关联 Spec，版本更新沿用原路径。
 
 ## 1. 元数据与状态
 
@@ -14,7 +14,7 @@
 | 计划版本 | `<v0.1>` |
 | 计划状态 | `selected` / `reviewing` / `approved` / `blocked` |
 | 项目路径 | `<目标项目绝对路径>` |
-| 正式 Plan 路径 | `<project_root>/.ai/plan-workflow-docs/PLAN-YYYYMMDD-<short-name>.md` |
+| 正式 Plan 路径 | `<project_root>/.ai/spec-workflow-docs/PLAN-YYYYMMDD-<short-name>.md` |
 | 分支/提交 | `<branch or commit>` |
 | 输入 Spec | `<actual absolute path + document version>` |
 | 输入 Review-Package | `<absolute path or artifact id>` |
@@ -205,7 +205,7 @@ Plan 经 H-03 用户批准后，进入 `workflow-task-breakdown` 和 `workflow-t
 ## 14. 下游交接
 
 - 正式需求/约束输入：`<actual Spec absolute path + document version>`
-- 正式实施计划：`<absolute path>/.ai/plan-workflow-docs/PLAN-YYYYMMDD-<short-name>.md`
+- 正式实施计划：`<absolute path>/.ai/spec-workflow-docs/PLAN-YYYYMMDD-<short-name>.md`
 - 阶段级 Agent/Skill 基线：`<本文件第 8A 节>`
 - 每项任务的主 Agent、协作 Agent、主实现 Skill 和辅助 Skill：`<由 workflow-task-breakdown 回填到 task.md>`
 - 执行分配规则：`workflow-task-execution` 在同一时刻只修改一个任务的范围，先复核分配，再交给一个主实现 Skill；任务通过后在 `auto_until_final_check` 模式自动继续，辅助 Skill 不直接并行改代码

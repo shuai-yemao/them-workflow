@@ -5,7 +5,7 @@
 ## 文档落盘前置条件
 
 - `项目路径与提交` 必须记录用户明确提供或 Router 已确认的目标项目绝对路径。
-- 正式 Spec 输出目录固定为 `<project_root>/.ai/spec-workflow-docs/`，文件名为 `SPEC-YYYYMMDD-<short-name>.md`；日期和短需求名在同一需求的版本更新中保持不变。Plan 固定写入 `<project_root>/.ai/plan-workflow-docs/PLAN-YYYYMMDD-<short-name>.md`，Task 固定写入 `<project_root>/.ai/task-workflow-docs/TASK-YYYYMMDD-<short-name>.md`；两者沿用关联 Spec 的日期和短需求名，同一需求更新时沿用原路径。四张清单只存在于 `Review-Package` 章节中，不生成独立项目文件。
+- Spec、Plan、Task 和相关工作流交付物统一存放于 `<project_root>/.ai/spec-workflow-docs/`。文件名分别为 `SPEC-YYYYMMDD-<short-name>.md`、`PLAN-YYYYMMDD-<short-name>.md`、`TASK-YYYYMMDD-<short-name>.md`；日期和短需求名沿用关联 Spec，同一需求更新时沿用原路径。四张清单只存在于 `Review-Package` 章节中，不生成独立项目文件。
 - 不得使用 Skill 目录、插件仓库、`process.cwd()` 或当前会话目录替代 `<project_root>`。
 - 项目路径缺失、歧义或不可访问时，状态为 `待补证/阻塞`，一次只向用户询问项目绝对路径，不生成插件内占位文件。
 
