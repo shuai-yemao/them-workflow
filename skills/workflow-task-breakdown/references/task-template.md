@@ -51,8 +51,18 @@
 
 | 字段 | 内容 |
 |---|---|
+| task_id | `T-001` |
 | order | `<topological order>` |
 | parallel_group | `<group or none>` |
+| depends_on | 直接前置 ID 列表，无依赖填 [] |
+| read_set | 读取的相对路径及输入版本 |
+| write_set | 允许写入的相对路径，含生成物和临时输出 |
+| exclusive_resources | 独占设备、锁、共享缓存等资源 ID 列表 |
+| owner | 实际主写者 ID，分配前 pending |
+| base_sha | 核对后的基线提交，未知时 pending |
+| workspace | 主工作区或独立目录的绝对路径，分配前 pending |
+| isolation | shared / detached-worktree / serial |
+| result_version | 验证后的提交或差异摘要及证据引用，未验证时 pending |
 | source_plan_ids | `<plan IDs>` |
 | source_spec_ids | `<spec/checklist IDs>` |
 | owner_agent | `<canonical primary agent>` |
@@ -80,7 +90,7 @@
 
 #### 前置条件与依赖
 
-- 前置任务：`<task IDs>`
+- 前置任务：引用本项 depends_on，核对所需 result_version 是否实际可见。
 - 外部前提：`<confirmed configuration/resource>`
 - 依赖证据：`<source paths or commands>`
 

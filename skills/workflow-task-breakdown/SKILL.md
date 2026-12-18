@@ -147,6 +147,15 @@ Spec 力度：<prototype | lightweight | full>
 task_id: T-###
 order: <topological order>
 parallel_group: <group or none>
+depends_on: <直接前置 ID 列表，无依赖填 []>
+read_set: <读取的相对路径及输入版本>
+write_set: <允许写入的相对路径，含生成物和临时输出>
+exclusive_resources: <独占设备、锁、共享缓存等资源 ID 列表>
+owner: <实际主写者 ID，分配前 pending>
+base_sha: <核对后的基线提交，未知时 pending>
+workspace: <主工作区或独立目录的绝对路径，分配前 pending>
+isolation: <shared / detached-worktree / serial>
+result_version: <验证后的提交或差异摘要及证据引用，未验证时 pending>
 title: <one-line result>
 objective: <single observable outcome>
 source_plan_ids: <plan IDs>
@@ -172,10 +181,17 @@ status: ready | blocked | not-run | pass | fail
 blockers: <none or blockers>
 ```
 
+## 并行资格与就绪判定
+
+1. 对照批准范围解析依赖。旧任务沿用前置任务、dependencies、owner_agent 和文件清单；缺并行字段或未明确分组时按原顺序串行，不强制重写。缺少必要依赖证据、ID 重复、循环、字段互相矛盾或审批过期时阻塞相关任务并回传。空集合表示已核实为空，缺失和 pending 不能当作空集合。
+2. 仅当前置均通过验证且对应 result_version 对下游实际可见、其余前提满足时才能标记 ready。失败、取消、未验证、失效或不可见的结果不得释放下游。parallel_group 仅用于标记可重叠机会。例如 A、B 均就绪且互不依赖，可列为并行候选；C 依赖 A，A 通过且结果可见前 C 不得派发。A 满足条件后重评 C，无需等无关的 B 完成。
+3. 派发前核对实际 owner 与 owner_agent 角色、工作区和基线。将路径规范化后检查写写、读写、目录覆盖及生成物冲突，核对独占资源。无冲突可共享目录；可隔离的路径冲突采用各自的 Git worktree（detached HEAD），不得创建任务分支。真实数据依赖和独占资源仍须排序。无法核实隔离、能力或收益则安全串行，无法安全执行则阻塞。
+4. 主编排者可并行派发互不冲突的就绪任务。每个执行者同时只主写一个任务，每个任务同时只有一个主写者。交接须先确认旧执行者停写并复核差异，再更新 owner。子任务仅返回本项差异和证据；主编排者独占共享状态写入，核实结果归属与可见性后再更新下游。
+
 ## 交接关系
 
 - 只有 `task.md` 状态为 `可交付`，且所有 ready 任务都能追溯到 `spec.md`、`plan.md` 及阶段级 Agent/Skill 基线时，才交给 `workflow-task-execution`；
-- `workflow-task-execution` 必须按任务顺序或明确的并行组执行，内部一次只修改一个任务的范围，不得跳过前置任务；在 `auto_until_final_check` 模式下，当前任务通过 AI 审查和验证后自动继续下一项，无需用户逐项确认；
+- `workflow-task-execution` 遵循上述就绪判定与主写边界，不得跳过前置任务；在 `auto_until_final_check` 模式下，当前任务通过 AI 审查和验证后重新评估就绪集，无需用户逐项确认；
 - 新事实不改变范围时，回填对应任务和 `task.md` 并保留证据；
 - 新事实改变范围、接口、层归属、用户选择或验收标准时，停止执行并回传上游；
 - 代码、补丁或 diff 完成后，交接 Spec 实际路径/版本、`plan.md`、`task.md`、运行记录和最终变更集给 `workflow-final-review`；Review 通过后由其交接 `workflow-acceptance-feedback`。
