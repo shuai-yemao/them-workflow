@@ -2,7 +2,7 @@
 
 > 用途：将自然语言需求整理为可审计、可补证、可交接的 Requirement Constraint Package。
 >
-> 使用方式：复制本模板到目标项目的 `<project_root>/00_Docs/04_需求文档/`，替换所有 `<...>` 占位符。Router 和 Challenge 完成补证前，状态为 `preliminary`；补证和质疑结论完成后，才形成可交给 `workflow-review-gate` 的正式 RCP。本模板不包含方案选择字段。
+> 使用方式：本模板只定义内部状态字段，按需使用，不生成独立 RCP 文档。Router 和 Challenge 完成补证前，状态为 `preliminary`；补证、质疑与用户整体确认完成后，才形成可交给 `workflow-review-gate` 的正式 RCP。本模板不包含方案选择字段。
 
 ## 1. 元数据
 
@@ -11,7 +11,7 @@
 | request_id | `<REQ-...>` |
 | 生成时间 | `<YYYY-MM-DDTHH:mm:ss+08:00>` |
 | RCP 版本 | `<v0.1>` |
-| RCP 状态 | `preliminary` / `challenged` / `blocked` |
+| RCP 状态 | `preliminary` / `awaiting_confirmation` / `challenge-complete` / `blocked` |
 | 工作流状态 | `分析中` / `待补证` / `可交接` / `阻塞` |
 | 项目路径 | `<目标项目绝对路径>` |
 | 分支/提交 | `<branch or commit>` |
@@ -25,7 +25,9 @@
 | `spec_overlays` | `[]` / `[human_review]` / `[versioned]` / `[human_review, versioned]` |
 | 风险原因 | `<影响范围、敏感性、不可逆性、协作复杂度、验证难度、嵌入式资源风险及证据>` |
 | 最低交付物 | `<提示词 / spec.md / spec.md + plan.md + task.md + 测试等>` |
-| 用户闸门 | `H-01 rcp-review: awaiting_user_review / approved / rejected` |
+| 提问预算 | `risk_level / rationale / soft_limit / asked_count / question_ids / approved_extra`，按 request_id 跨会话延续 |
+| 需求整体确认 | `requirements_revision / confirmed_revision / user_reply`，当前版本必须匹配 |
+| 原始输入与补全 | 原话、必要补充、潜在遗漏及异常、可选扩展；逐项附理由、来源与可信等级 |
 | 执行模式 | `auto_until_final_check`（H-03 通过后生效） |
 | 升级触发条件 | `<跨模块、公共接口、生产化、敏感数据、关键资源等>` |
 | 审批要求 | `none` / `review-gate` / `human-review` |
@@ -139,11 +141,15 @@ App → Service → Platform ← Impl → Vendor
 
 ## 10. 人工补证记录
 
-Challenge 阶段先读取仓库规则和项目证据，再按范围/非目标、业务规则、状态/权限、验收标准四类缺口进行分轮澄清。每轮最多提出 4 个真正影响实现的问题；每个问题必须给出推荐、说明影响，并在回答后回填本节和对应约束域。
+Challenge 阶段先读取仓库规则和项目证据，再按范围/非目标、业务规则、状态/权限、验收标准四类缺口进行分轮澄清。按 [Router 共享预算](../SKILL.md) 逐题提问，记录选项与推荐理由，回答后简短回放，再回填对应约束域。未答不视为已确认。
 
 | ID | 类别 | 问题 | 为什么需要 | 推荐 | 用户回答 | 可信等级 | 回填字段 | 状态 |
 |---|---|---|---|---|---|---|---|---|
-| Q-01 | `scope/business-rule/state-permission/acceptance` | `<question>` | `<scope/acceptance impact>` | `<recommended answer or stance>` | `<answer>` | `user-confirmed` | `<RCP field>` | `待提问/已提问/已回答/已回填` |
+| Q-01 | `scope/business-rule/state-permission/acceptance` | `<question>` | `<scope/acceptance impact>` | `<recommended answer or stance>` | `<answer>` | `unverified/user-confirmed` | `<RCP field>` | `待提问/已提问/已回答/已回填` |
+
+### 核心项检查记录
+
+每个需求 ID 按 [Challenge](../../workflow-requirements-challenge/SKILL.md) 的八项检查记录 `字段 / 值 / 状态 / 依据或不适用理由`。从同一版本生成提示词与摘要；两份表述随原始字段一起更新，不独立维护。
 
 ## 11. 验收标准与验证边界
 
@@ -175,7 +181,7 @@ Challenge 阶段先读取仓库规则和项目证据，再按范围/非目标、
 
 Challenge 只输出基于证据的目的、可行性、范围和验收结论，不生成方案 A/B、不提供方案推荐、不要求用户选择。
 
-H-01 通过后才能进入正式 Review Gate；H-02 Spec 审查和 H-03 Plan/方案选择通过后，Task 生成、任务执行、AI 审查、测试和最终检查自动连续推进。只有需要新增用户决策的硬阻塞才暂停。
+在对话中整体确认需求后才能进入正式 Review Gate；H-02 Spec 审查和 H-03 Plan/方案选择通过后，Task 生成、任务执行、AI 审查、测试和最终检查自动连续推进。原有行为变更、授权和证据缺口仍按对应门禁暂停。
 
 ```text
 purpose_conclusion: confirmed | user-confirmed | inferred | unverified

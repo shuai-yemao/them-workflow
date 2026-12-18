@@ -17,15 +17,24 @@ description: 代码前审查与门禁：依据用户确认的需求和项目证�
 
 ## 输出约定
 
-Review-Package 是内部结构化审查状态，不生成用户项目中的 Review-Package Markdown。四张审查清单仍必须完整保留在内部状态中，并整合进详细 Spec；用户正式文档按阶段生成 Spec、`plan.md`、`task.md` 和最终验收反馈。
+Review-Package 是内部结构化审查状态，不生成用户项目中的 Review-Package Markdown。四张审查清单仍必须完整保留在内部状态中，并整合进详细 Spec；标准模式正式文档按阶段生成 Spec、`plan.md`、`task.md` 和最终验收反馈。
 
 ## 职责与边界
 
 本 Skill 是 Router 和 `workflow-requirements-challenge` 完成 RCP 补证与目的/可行性质疑后的唯一接收方（必经门禁）：对所有请求完成需求约束和既有实现方案的反猜测审查与代码前门禁判定。审查放行后固定交接给 `workflow-integration-plan` 完成分层/迁移设计与实现层 Skill 分发；门禁阻塞则回传 Router 或 `workflow-requirements-challenge` 补证。本 Skill 不生成实现代码、不分层迁移设计、不分发实现层 Skill。
 
+## FAST 同页审查
+
+按[风险分级](../workflow-requirements-router/references/spec-rigor-by-risk.md)复核 delivery_mode、力度、叠加项和用户选择。仅合格的 lightweight 单项交付可用 FAST。prototype 在最小记录后结束。显式 FAST 不走极小改动快路径；命中 full 或 human_review 时转标准模式，风险未明时阻塞。
+
+- 下文的路径和分阶段独立文件约定适用于标准模式。FAST 使用同一已确认的项目根和 `.ai/spec-workflow-docs/FAST-YYYYMMDD-<short-name>.md`，Spec、Plan、Task、反馈分别指同页对应部分。不得再建平行正文。
+- 整体复述获确认后，按[审查模板](./references/implementation-plan-review-package.md)保留四表、3–5 条验收标准及回滚。四表缺项、证据不足或存在阻塞时不放行。允许同页展示规格与最小方案草案，草案不等于批准或开始实施。
+- H-02 审规格，H-03 审最小方案。可接受一次明确覆盖两者的回复，按先后分别登记版本、范围和结论。仅确认需求、只批规格、只批方案、沉默或批准过期均不得启动任务。规格实质变化时重核相关方案，既有行为、设备和 Git 权限仍独立核验。
+- 升级沿用需求 ID 与有效证据，原页标记已转交。未通过核心验证和独立终审时不得宣称完成。仅在同页记录审查结论与证据引用。
+
 ## 必要输入与 Spec 输出位置
 
-对 `lightweight` 和 `full` 请求，本流程生成带快速审查摘要的正式 Spec，落盘到用户目标项目的目录：
+标准模式下对 `lightweight` 和 `full` 请求，本流程生成带快速审查摘要的正式 Spec，落盘到用户目标项目的目录：
 
 ```text
 <project_root>/.ai/spec-workflow-docs/SPEC-YYYYMMDD-<short-requirement-name>.md
@@ -108,7 +117,7 @@ Router 和 `workflow-requirements-challenge` 固定交付带补证记录和质�
 
 ### 固定审查包与代码阶段门禁
 
-审查结果必须按 [`implementation-plan-review-package.md`](./references/implementation-plan-review-package.md) 输出。审查包**必选**包含工程现状表、文件施工清单、代码生成约束清单和验收测试清单四个章节，并在结尾列出可采用部分、需修订项、阻塞风险和下一轮交接；四个章节只在 `Review-Package` 内维护，不生成四个独立 Markdown 文件，审查完成后整合为 `spec.md`。`Review-Package` 是审计记录，`spec.md` 是下游 Skill 的正式需求/约束输入；放行后的 `workflow-integration-plan` 另行生成经过用户选择和方案审查的 `plan.md` 作为实施计划输入。
+审查结果必须按 [`implementation-plan-review-package.md`](./references/implementation-plan-review-package.md) 输出。审查包**必选**包含工程现状表、文件施工清单、代码生成约束清单和验收测试清单四个章节，并在结尾列出可采用部分、需修订项、阻塞风险和下一轮交接；四个章节只在 `Review-Package` 内维护，不生成四个独立 Markdown 文件，审查完成后整合为 `spec.md`。`Review-Package` 是审计记录，`spec.md` 是下游 Skill 的正式需求/约束输入；标准模式放行后的 `workflow-integration-plan` 另行生成经过用户选择和方案审查的 `plan.md` 作为实施计划输入。
 
 只要任一会影响施工范围、代码生成约束或验收结论的事实仍是 `inferred` 或 `unverified`，就必须记录补证问题、保持阻塞状态，**不得进入代码阶段**。仅当这些实施相关事实全部为 `confirmed` 或 `user-confirmed`，四张表不存在未关闭阻塞项，且力度满足风险要求时，才能放行：`prototype` 结束于最小记录；`lightweight` 生成精简 `spec.md` 并仅允许局部施工；`full` 生成可交接的 `spec.md`，再交接 `workflow-integration-plan` 规划与分发。代码产物就绪后，由 `workflow-integration-plan` 把最终代码/变更集、适用的 Spec 与验收清单交接给 [`workflow-final-review`](../workflow-final-review/SKILL.md) 做最终代码审查；`workflow-final-review` 不承担代码生成阶段。下游只能在已放行 Spec 的施工边界、生成约束和验收测试范围内工作；发现新事实必须回传本 Skill 更新四张清单、Review-Package 和 Spec。
 
@@ -133,7 +142,7 @@ Router 和 `workflow-requirements-challenge` 固定交付带补证记录和质�
 
 ### Spec 输出与版本
 
-对 `lightweight` 和 `full` 请求，关键需求均已确认且 Review Gate 放行后，将清单和已确认内容整合为：
+标准模式下对 `lightweight` 和 `full` 请求，关键需求均已确认且 Review Gate 放行后，将清单和已确认内容整合为：
 
 ```text
 <project_root>/.ai/spec-workflow-docs/SPEC-YYYYMMDD-<short-requirement-name>.md
@@ -172,7 +181,7 @@ Spec 只能由已确认的需求、项目证据和 Review-Package 整合生成�
 - 最终代码/变更集的独立 Review 编排交给 [`workflow-final-review`](../workflow-final-review/SKILL.md)；必要注释、公开 API Doxygen 与格式检查交给 Project Management `embedded-coding-standard`；Cppcheck/MISRA 交给 `static-analysis`；一般缺陷审查交给 `embedded-bug-hunter`；Map/内存分析、单元测试与项目验证分别按需调用 `memory-analysis`、`embedded-unit-test-generator` 及项目现有构建/目标验证入口。
 - 分层审计、迁移路线、文件级改造顺序与实现层分发交给 [`workflow-integration-plan`](../workflow-integration-plan/SKILL.md)。
 - H-02 是 Spec 级用户审查闸门；Spec 未记录 `用户审查状态: approved` 前不得进入 Plan。
-- Plan 之后不设置例行用户审查；Task、执行、AI 审查、测试和最终检查由下游自动完成。
+- H-03 方案批准后不设置例行用户审查；Task、执行、AI 审查、测试和最终检查由下游自动完成。
 
 ## 参考
 

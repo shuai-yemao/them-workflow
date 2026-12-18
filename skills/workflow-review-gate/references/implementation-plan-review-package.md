@@ -1,11 +1,11 @@
 # 实现方案审查包
 
-> 本包由 `workflow-review-gate` 在代码前审查阶段产出，是 `lightweight/full` 请求的四张清单审计记录；审查放行后，按风险力度整合出的 `spec.md` 是下游 Skill 的正式需求/约束输入。`workflow-integration-plan` 后续生成的 `plan.md` 是经过方案审查的实施计划输入。四张清单（工程现状表、文件施工清单、代码生成约束清单、验收测试清单）只保留在本包内，不分别输出到实际工程。`prototype` 只在 RCP 中记录目标、临时边界、有效期和不承诺项，不生成本包和正式 `spec.md`。不得以未引用工程证据的方案文字代替本包，也不得写入插件仓库内部。
+> 标准模式下，本包由 `workflow-review-gate` 在代码前审查阶段产出，是 `lightweight/full` 请求的四张清单审计记录；审查放行后，按风险力度整合出的 `spec.md` 是下游 Skill 的正式需求/约束输入。`workflow-integration-plan` 后续生成的 `plan.md` 是经过方案审查的实施计划输入。四张清单（工程现状表、文件施工清单、代码生成约束清单、验收测试清单）只保留在本包内，不分别输出到实际工程。`prototype` 只在 RCP 中记录目标、临时边界、有效期和不承诺项，不生成本包和正式 `spec.md`。不得以未引用工程证据的方案文字代替本包，也不得写入插件仓库内部。
 
 ## 文档落盘前置条件
 
 - `项目路径与提交` 必须记录用户明确提供或 Router 已确认的目标项目绝对路径。
-- Spec、Plan、Task 和相关工作流交付物统一存放于 `<project_root>/.ai/spec-workflow-docs/`。文件名分别为 `SPEC-YYYYMMDD-<short-name>.md`、`PLAN-YYYYMMDD-<short-name>.md`、`TASK-YYYYMMDD-<short-name>.md`；日期和短需求名沿用关联 Spec，同一需求更新时沿用原路径。四张清单只存在于 `Review-Package` 章节中，不生成独立项目文件。
+- 标准模式的 Spec、Plan、Task 和相关工作流交付物统一存放于 `<project_root>/.ai/spec-workflow-docs/`。文件名分别为 `SPEC-YYYYMMDD-<short-name>.md`、`PLAN-YYYYMMDD-<short-name>.md`、`TASK-YYYYMMDD-<short-name>.md`；日期和短需求名沿用关联 Spec，同一需求更新时沿用原路径。四张清单只存在于 `Review-Package` 章节中，不生成独立项目文件。
 - 不得使用 Skill 目录、插件仓库、`process.cwd()` 或当前会话目录替代 `<project_root>`。
 - 项目路径缺失、歧义或不可访问时，状态为 `待补证/阻塞`，一次只向用户询问项目绝对路径，不生成插件内占位文件。
 
@@ -73,9 +73,22 @@
 | 需修订 | `<proposal item>` | `<required correction>` | `<conflicting or incomplete evidence>` | `<revision>` |
 | 阻塞风险 | `<proposal item>` | `<why code generation is prohibited>` | `<inferred/unverified fact>` | `<specific evidence question>` |
 
-**代码阶段判定：** `可交给 workflow-final-review` / `不得进入代码阶段`。
+**规格门禁判定：** `可提交 H-02 用户审查` / `阻塞补证`。不得直接分发实施或终审。
 
 只有实施相关事实均为 `confirmed` 或 `user-confirmed`，且四张表没有未关闭阻塞项时，才能选择前者。若发现新事实，退回 `workflow-review-gate` 更新本审查包。
+
+### FAST 单页记录
+
+仅在 [风险分级](../../workflow-requirements-router/references/spec-rigor-by-risk.md) 允许且用户明确选择时使用。以下 spec.md、plan.md、task.md 及反馈均映射至同一 FAST 正文。下文单独 Spec 落盘路径仅适用于标准模式。
+
+1. 保留需求 ID、原话、提示词、摘要与整体确认、范围和非目标。按上文 1–4 顺序精简四表，稳定 ID、证据引用和阻塞项不可删；不适用项写明理由。保留 3–5 条验收标准、风险及回滚。
+2. 展示最小方案、文件边界、单项任务依赖和状态。分别填写下表。仅明确批准对应范围与版本才可填 approved，任一缺失或失效不得施工。
+3. 记录验收实验、实际证据、独立审查结论、人工反馈与下一步。复用已有条目，不重复抄写。升级时保留原 ID 和转交位置，不继续双写。
+
+| 门禁 | 对象与版本 | 授权范围与回复依据 | 状态 |
+|---|---|---|---|
+| H-02 | 规格版本 | 待用户确认 | pending |
+| H-03 | 最小方案版本及关联规格版本 | 待用户确认 | pending |
 
 ## 5. 四份清单审计章节（不单独落盘）
 
@@ -103,7 +116,7 @@ request_id:
 
 ## 6. 下游 `spec.md` 整合输出
 
-对 `lightweight/full` 请求，关键需求确认、四张清单审查完成后必须将其整合为目标项目 `.ai` 下的 Spec 文件：
+标准模式下对 `lightweight/full` 请求，关键需求确认、四张清单审查完成后必须将其整合为目标项目 `.ai` 下的 Spec 文件：
 
 ```text
 <project_root>/.ai/spec-workflow-docs/SPEC-YYYYMMDD-<short-name>.md

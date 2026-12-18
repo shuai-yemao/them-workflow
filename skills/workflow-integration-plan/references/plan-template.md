@@ -3,7 +3,15 @@
 > 本模板由 `workflow-integration-plan` 按 `spec_rigor` 和风险生成。用户有初始方案时先优化；没有时引导用户共创。只有存在重要真实取舍时才填写备选方案，不强制 A/B；`prototype` 不生成本文件。
 >
 > `spec.md` 是需求与约束依据；本文件是用户选择并审查通过后的实施路线。不得在本文件中新增 `spec.md` 之外的需求、硬件前提或验收标准。
-> 正式文件路径：`<project_root>/.ai/spec-workflow-docs/PLAN-YYYYMMDD-<short-name>.md`；Spec、Plan、Task 和相关工作流交付物统一存放于 `.ai/spec-workflow-docs/`；日期和短需求名沿用关联 Spec，版本更新沿用原路径。
+> 标准模式正式文件路径：`<project_root>/.ai/spec-workflow-docs/PLAN-YYYYMMDD-<short-name>.md`；Spec、Plan、Task 和相关工作流交付物统一存放于 `.ai/spec-workflow-docs/`；日期和短需求名沿用关联 Spec，版本更新沿用原路径。
+
+## FAST 单页适配
+
+仅在上游已选择 FAST 并满足轻量单项条件时使用。沿用实际 FAST 文件和四表。将下列最小内容写进原页，复用证据 ID，后续标准模式章节不重复落盘。
+
+- 目标、边界、用户原方案与 AI 优化差异、回滚、唯一任务依赖和责任、验证实验与独立审查入口。
+- 复用 Review Gate 的同页审批表。H-02 记录规格版本、范围、结论和回复依据；H-03 记录方案版本、关联规格版本、范围、结论和回复依据。任一缺失、仅部分批准或版本不匹配均不得派发。仅一条回复明确同时批准两部分时，允许引用同一回复。
+- 计划内本地提交范围若无则写 none。保留既有行为通知门禁和独立授权，禁止把“使用快速模式”记为批准。
 
 ## 1. 元数据与状态
 
@@ -47,21 +55,15 @@
 
 ## 4. 用户方案与备选取舍
 
-默认记录一个用户方案的优化结果。只有存在会显著改变改动范围、兼容性、风险、资源、验证成本或回滚方式的真实取舍时，才填写以下备选项；否则标记 `none` 并省略空白 A/B 内容。
+先记录原始决定，再记录 AI 的提议。没有方案时写明主动调研的来源，部分方案保留不足之处，不替用户填入假想参数。
 
-### 方案 A：`<name>`
+| 用户目标、做法与约束 | AI 保留点、补充或修改 | 通俗解释及证据 | 收益、代价和风险 | 实验 ID 与待确认项 |
+|---|---|---|---|---|
+| `<原意与来源>` | `<具体差异>` | `<原理和直观例子>` | `<用户可观察的影响>` | `<关联 §11>` |
 
-- 适用场景：`<when to use>`
-- 做什么：`<plain-language summary>`
-- 主要改动：`<layers/directories/file types>`
-- 优点：`<pros>`
-- 缺点：`<cons>`
-- 成本：`<implementation and verification cost>`
-- 风险：`<risks>`
-- 验收方式：`<verification levels and conditions>`
-- 回滚方式：`<rollback>`
+默认只写一条优化路线。只有存在会显著改变改动范围、兼容性、风险、资源、验证成本或回滚方式的真实取舍时，才填写以下备选项；否则标记 `none` 并省略空白 A/B 内容。
 
-### 方案 B：`<name>`
+### 有真实取舍时的方案 A：`<name>`
 
 - 适用场景：`<when to use>`
 - 做什么：`<plain-language summary>`
@@ -73,7 +75,19 @@
 - 验收方式：`<verification levels and conditions>`
 - 回滚方式：`<rollback>`
 
-### 方案对比
+### 有真实取舍时的方案 B：`<name>`
+
+- 适用场景：`<when to use>`
+- 做什么：`<plain-language summary>`
+- 主要改动：`<layers/directories/file types>`
+- 优点：`<pros>`
+- 缺点：`<cons>`
+- 成本：`<implementation and verification cost>`
+- 风险：`<risks>`
+- 验收方式：`<verification levels and conditions>`
+- 回滚方式：`<rollback>`
+
+### 方案对比（可选，注明未采用原因）
 
 | 维度 | 方案 A | 方案 B | 结论依据 |
 |---|---|---|---|
@@ -98,7 +112,7 @@ new_constraints: <选择引入的新约束；没有则填 none>
 
 ## 5. 选定方案概览
 
-- 选定方案：`<A or B>`
+- 选定方案：`<优化方案 / 共同设计 / 真实备选 ID>`
 - 选定原因：`<plain-language rationale>`
 - 与 `spec.md` 的一致性：`<how scope and constraints are preserved>`
 - 施工边界：`<in-scope>`
@@ -168,6 +182,8 @@ App → Service → Platform ← Impl → Vendor
 | G-01 | `<layer/interface/concurrency/generation>` | `<constraint>` | `<forbidden change>` | `<spec/checklist evidence>` | `ready/blocked` |
 
 ## 11. 验收与验证计划
+
+按核心需求 ID 记录初始条件与基线、输入及操作位置、受控变量、观测量和单位、阈值依据、通过与拒绝样例、停止条件、回退动作及最小回传数据。缺少关键判据时回审。可安全构造时用已知错误样例检验判据；若错误也通过则须修订实验。
 
 | ID | 证据等级 | 验收项 | 命令/条件 | 预期结果 | 责任 Skill | 产物 | 状态 |
 |---|---|---|---|---|---|---|---|

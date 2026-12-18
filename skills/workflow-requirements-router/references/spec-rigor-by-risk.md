@@ -39,10 +39,24 @@ Spec 的力度必须与风险匹配：低风险、短生命周期工作减少文
 4. 将 `spec_rigor`、`spec_overlays`、升级原因、最小交付物和降级/升级触发条件写入 RCP。
 5. `workflow-review-gate` 复核选择；任何下游 Skill 不得自行降低力度。
 
+## 交付模式与风险复核
+
+先判力度和全部叠加项，再选交付模式。默认 standard。AI 可建议 FAST，只有用户明确选择且下列条件满足才启用。显式 FAST 不走极小改动快路径。风险不明时暂停相关写入、补证后重判。
+
+| 已核实条件 | 结果与停止点 |
+|---|---|
+| 仅临时探索，无生产交付和升级风险 | prototype，仅 RCP/会话记录后结束，不生成四表或 FAST 文件，不施工 |
+| 局部、单层、低耦合、可快速回退，单任务足以独立验收，无升级风险 | lightweight，允许 FAST。独立 MVP 也必须满足全部条件 |
+| 跨模块、跨层、多任务交付、持久化、长期维护、并发、共享 RTOS 资源、ISR/DMA、实时性或硬件边界 | full，切回标准模式，按风险追加人工与实物核验 |
+| 公共 API、破坏兼容、不可逆、安全、权限、支付、隐私、密钥、身份、审计或合规 | full + human_review，标准模式，保留失败场景和审计证据 |
+| 多人或多 Agent、跨仓库或团队依赖、长期维护 | 追加 versioned。并行开发另命中 full，不得在 FAST 内拆为多任务 |
+
+正式 FAST 仅维护 `<project_root>/.ai/spec-workflow-docs/FAST-YYYYMMDD-<short-name>.md`。按 [审查入口](../../workflow-review-gate/SKILL.md) 执行同页双审批；后文的精简 Spec 指该页的规格部分。执行中命中升级条件，先停受影响写入并保存差异、说明原因。沿用需求 ID，标准文档引用仍有效的证据，原 FAST 标为已转交。重新核对审批版本，失效部分重审后再继续。用户取消升级时只保留原边界。
+
 ## 门禁与交接
 
-- 极小改动：若由用户操作，输出最小操作指南；若由 AI 实施，跳过完整 Spec/Plan/Task，在找到相关现有 Spec 后追加简短记录并递增文档版本。找不到相关 Spec 时暂停询问，不新建 Spec。
-- 正式 Spec 路径为 `<project_root>/.ai/spec-workflow-docs/SPEC-YYYYMMDD-<short-name>.md`；同一需求沿用路径并递增文档版本，保留 Git 历史。
+- 非显式 FAST 的极小改动（满足 Router 快路径且排除升级风险）：若由用户操作，输出最小操作指南；若由 AI 实施，跳过完整 Spec/Plan/Task，在找到相关现有 Spec 后追加简短记录并递增文档版本。找不到相关 Spec 时暂停询问，不新建 Spec。
+- 标准模式正式 Spec 路径为 `<project_root>/.ai/spec-workflow-docs/SPEC-YYYYMMDD-<short-name>.md`；同一需求沿用路径并递增文档版本，保留 Git 历史。
 - Spec 首部提供目标、范围、关键行为、验收、风险和待确认项摘要，便于用户快速审查。
 - 小改动/大改动总墙钟目标分别为 5/40 分钟；计入用户和外部等待。临近时限仍受阻时先交付当前结果与阻塞，不绕过门禁。
 
@@ -56,6 +70,7 @@ Spec 的力度必须与风险匹配：低风险、短生命周期工作减少文
 ## 固定字段
 
 ```text
+delivery_mode: standard | FAST
 spec_rigor: prototype | lightweight | full
 spec_overlays: [] | [human_review] | [versioned] | [human_review, versioned]
 risk_reasons: <命中的风险信号及证据>
