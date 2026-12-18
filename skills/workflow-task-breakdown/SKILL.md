@@ -56,7 +56,7 @@ description: 将已审查通过的 Plan 结合真实项目文件拆成最小充�
 
 ## 阻塞与失败处理
 
-用户提出需求变化时，先停止生成或更新 `task.md`。如果变化影响 `spec.md`，必须回传 `workflow-requirements-challenge`/`workflow-review-gate`，等待最新 Spec 放行，再由 `workflow-integration-plan` 更新并审查 `plan.md`；只有新的计划通过后才能重新拆解任务。不得先修改任务清单或代码来适应尚未放行的需求。
+需求实质变化时，仅暂停受影响的任务及其依赖链，已核实不受影响的独立任务继续。无法界定影响时先冻结可能受影响范围并补证。停止改写受影响任务的施工范围。如果变化影响 `spec.md`，必须回传 `workflow-requirements-challenge`/`workflow-review-gate`，等待最新 Spec 放行，再由 `workflow-integration-plan` 更新并审查 `plan.md`；只有新的计划通过后才能重新拆解任务。不得先修改任务清单或代码来适应尚未放行的需求。
 
 任务拆解必须继承 [SOLID 代码施工硬门禁](../workflow-review-gate/references/solid-code-gate.md)，为每个涉及代码的任务
 标注适用原则、独立验证方式和证据位置。无法拆成可验证的 SOLID 检查点时，任务保持阻塞，
@@ -150,6 +150,8 @@ Spec 力度：<prototype | lightweight | full>
 ```text
 task_id: T-###
 order: <topological order>
+priority: P0 | P1 | P2 | P3
+work_mode: AI | AI_PARALLEL | MANUAL | HYBRID
 parallel_group: <group or none>
 depends_on: <直接前置 ID 列表，无依赖填 []>
 read_set: <读取的相对路径及输入版本>
@@ -181,7 +183,7 @@ expected_result: <observable pass condition>
 failure_handling: <diagnosis/retry/degrade/return path>
 rollback: <reversible action>
 confidence: confirmed | user-confirmed | inferred | unverified
-status: ready | blocked | not-run | pass | fail
+status: ready | in_progress | waiting_human | stopping | cancelled | pending_integration | blocked | not-run | pass | fail
 blockers: <none or blockers>
 ```
 
@@ -191,6 +193,10 @@ blockers: <none or blockers>
 
 - 主编排者通过现有独占锁或原子条件更新取得唯一写入权，复核审批、owner 和输入版本后再写入认领标识、工作区及新版本。两个会话同时看到相同旧版本时，至多一个会话可以认领；另一方重读最新状态，仅暂停冲突范围。普通文件读后再写不保证互斥，无法证明独占时停止竞争写入，等明确交接。
 - 切换负责人前核对已保存的变更、证据和待办，未确认停写时不得因超时或目录丢失重派。每次回写核对认领标识和记录版本，过期回报隔离复核，不覆盖他人结果。完成交接后复查差异与可见性，再释放依赖。
+
+## 交付优先级与实验准备
+
+P0 对应核心目标，P1 只用于必要正确性、安全和回归，必须标明依据的批准需求或验收 ID。P2、P3 只登记建议，确认实施后按新范围单独安排，不占用核心资源或延迟本轮交付。旧任务缺优先级时沿批准范围和原顺序执行，不擅自扩展。每个实验任务准备可复现的激励、采集信号与采样配置、参考结果、判定和停止条件、产物位置、执行主体及最小回传数据。先检查实际可用性，按需给出人工操作步骤。
 
 ## 并行资格与就绪判定
 

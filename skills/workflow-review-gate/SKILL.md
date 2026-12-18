@@ -61,9 +61,9 @@ Skill 内部的 `skills/**` 只能保存维护者编写的规则、模板和设�
 
 ## 阻塞与失败处理
 
-需求变化优先于代码变化。只要变化影响范围、非目标、业务规则、状态/权限、接口、资源/并发/ISR/DMA 边界或验收标准，必须停止下游实现，先回传 `workflow-requirements-router`/`workflow-requirements-challenge` 更新 RCP，再由本 Skill 更新四个审查章节、Review-Package 和 `spec.md`，重新完成放行判定。
+需求变化优先于代码变化。只要变化影响范围、非目标、业务规则、状态/权限、接口、资源/并发/ISR/DMA 边界或验收标准，仅暂停受影响的任务及其依赖链，已核实不受影响的独立任务继续。无法界定影响时先冻结可能受影响范围并补证。先回传 `workflow-requirements-router`/`workflow-requirements-challenge` 更新 RCP，再由本 Skill 更新四个审查章节、Review-Package 和 `spec.md`，重新完成放行判定。
 
-在最新 `spec.md` 放行前：
+在最新 `spec.md` 放行前，以下限制适用于上述受影响范围：
 
 - 不得修改实现代码、`plan.md` 或 `task.md` 的施工范围；
 - 不得用任务状态、方案说明、注释或临时测试替代 Spec 变更；
@@ -180,7 +180,7 @@ Spec 只能由已确认的需求、项目证据和 Review-Package 整合生成�
 - 本 skill 只输出工程事实、反猜测审查结论、含四个清单章节的 Review-Package、spec.md 和放行/阻塞判定，不直接执行代码移植、分层迁移设计、实现层 Skill 分发或最终代码审查。
 - 最终代码/变更集的独立 Review 编排交给 [`workflow-final-review`](../workflow-final-review/SKILL.md)；必要注释、公开 API Doxygen 与格式检查交给 Project Management `embedded-coding-standard`；Cppcheck/MISRA 交给 `static-analysis`；一般缺陷审查交给 `embedded-bug-hunter`；Map/内存分析、单元测试与项目验证分别按需调用 `memory-analysis`、`embedded-unit-test-generator` 及项目现有构建/目标验证入口。
 - 分层审计、迁移路线、文件级改造顺序与实现层分发交给 [`workflow-integration-plan`](../workflow-integration-plan/SKILL.md)。
-- H-02 是 Spec 级用户审查闸门；Spec 未记录 `用户审查状态: approved` 前不得进入 Plan。
+- H-02 是 Spec 级用户审查闸门。FAST 同页 H-02 记录为 approved 且版本与范围匹配时等同规格已批。Spec 未记录 `用户审查状态: approved` 前不得进入 Plan。
 - H-03 方案批准后不设置例行用户审查；Task、执行、AI 审查、测试和最终检查由下游自动完成。
 
 ## 参考

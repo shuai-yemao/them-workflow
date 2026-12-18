@@ -28,6 +28,8 @@
 | 提问预算 | `risk_level / rationale / soft_limit / asked_count / question_ids / approved_extra`，按 request_id 跨会话延续 |
 | 需求整体确认 | `requirements_revision / confirmed_revision / user_reply`，当前版本必须匹配 |
 | 原始输入与补全 | 原话、必要补充、潜在遗漏及异常、可选扩展；逐项附理由、来源与可信等级 |
+| delivery_mode | standard 或 FAST，记录风险依据与用户选择 |
+| 操作分工 work_mode | AI、AI_PARALLEL、MANUAL 或 HYBRID，按任务复核 |
 | 执行模式 | `auto_until_final_check`（H-03 通过后生效） |
 | 升级触发条件 | `<跨模块、公共接口、生产化、敏感数据、关键资源等>` |
 | 审批要求 | `none` / `review-gate` / `human-review` |

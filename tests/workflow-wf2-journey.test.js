@@ -106,3 +106,30 @@ describe('WF2 source contracts from intake to feedback and resumption', () => {
     expect(errors[0].startsWith(id + ':' + key + ':')).toBe(true);
   });
 });
+
+describe('review regression: scope and responsibility survive each handoff', () => {
+  test.each(['requirements-router', 'requirements-challenge', 'review-gate', 'integration-plan', 'task-breakdown', 'task-execution'])('%s keeps independent work live', id => {
+    expect(read(id)).toMatch(/仅暂停受影响.*独立任务继续/);
+  });
+  test('rechecks changed interfaces even at the same risk level', () => {
+    expect(sources.execution).toContain('即使风险等级不变');
+    expect(sources.risk).toContain('一般共享资源');
+    expect(sources.router).toContain('delivery_mode: standard | FAST');
+    expect(read('requirements-router', 'references/rcp-template.md')).toContain('delivery_mode');
+  });
+  test('carries experiment prerequisites through the approved task', () => {
+    expect(sources.router).toContain('用户实验能力');
+    expect(sources.breakdown).toMatch(/激励.*采集/);
+    expect(sources.execution).toMatch(/耗时.*权限.*能力.*风险.*推荐/);
+  });
+  test('retains priority, ownership and live states through integration', () => {
+    const template = read('task-breakdown', 'references/task-template.md');
+    for (const doc of [sources.breakdown, template]) {
+      for (const item of ['priority', 'waiting_human', 'stopping', 'cancelled', 'pending_integration']) {
+        expect(doc).toContain(item);
+      }
+    }
+    expect(sources.execution).toContain('仅主编排者串行执行');
+    expect(sources.execution).toMatch(/P0.*核心目标.*P1.*安全.*回归/);
+  });
+});

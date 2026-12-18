@@ -51,7 +51,7 @@ description: Spec 放行后的协作规划与分发：先读取用户初始方�
 
 ## 阻塞与失败处理
 
-如果用户在方案或施工阶段改变需求，或项目新事实改变 `spec.md` 的范围、业务规则、权限/状态、接口、资源边界或验收标准，立即停止方案和代码推进，回传 `workflow-review-gate` 更新 RCP、Review-Package 和 `spec.md`。最新 Spec 未重新放行前，不得更新 `plan.md`、`task.md` 或分发实现 Skill。
+如果用户在方案或施工阶段改变需求，或项目新事实改变 `spec.md` 的范围、业务规则、权限/状态、接口、资源边界或验收标准，仅暂停受影响的任务及其依赖链，已核实不受影响的独立任务继续。无法界定影响时先冻结可能受影响范围并补证。回传 `workflow-review-gate` 更新 RCP、Review-Package 和 `spec.md`。对受影响链，最新 Spec 未重新放行前，不得更新 `plan.md`、`task.md` 或分发实现 Skill。
 
 如果变化只涉及同一 Spec 内的实现细节，才可以在方案审查范围内修订 `plan.md`；如果变化影响用户目标、层归属、文件范围或验收标准，必须先更新并重新放行 Spec。
 

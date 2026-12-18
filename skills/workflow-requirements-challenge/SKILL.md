@@ -51,7 +51,7 @@ RCP 的字段语义以 [`rcp-template.md`](../workflow-requirements-router/refer
 
 ## 阻塞与失败处理
 
-如果用户在代码施工过程中提出新需求，或改变范围、业务规则、状态/权限、接口约束、资源边界或验收标准，必须先停止实现层工作。先将变化记录为 RCP 变更，重新完成本 Skill 的补证和质疑，再交给 `workflow-review-gate` 更新 Review-Package 和 `spec.md`；Spec 未重新放行前不得修改代码、`plan.md` 或 `task.md` 的施工范围。
+新增期望先单列候选。若改变批准的目标、范围、规则、权限、接口、资源边界或验收标准，仅暂停受影响的任务及其依赖链，已核实不受影响的独立任务继续。无法界定影响时先冻结可能受影响范围并补证。先将变化记录为 RCP 变更，重新完成本 Skill 的补证和质疑，再交给 `workflow-review-gate` 更新 Review-Package 和 `spec.md`；Spec 未重新放行前不得修改受影响代码、`plan.md` 或 `task.md` 的施工范围。
 
 如果只是发现已有代码不满足未变化的 Spec，则不属于需求变化，可以回到任务执行流程先补失败测试，再在原范围内修复。不能把新需求伪装成代码缺陷，也不能先改代码再补写 Spec。
 

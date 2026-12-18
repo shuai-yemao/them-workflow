@@ -37,6 +37,10 @@ RCP 是内部结构化状态，不生成用户项目中的 RCP Markdown。Router
 
 ## 执行步骤
 
+### 实验前提
+
+先核实用户实验能力、可用工具和设备、许可、可采集信号、单位及安全停止条件。按项目类型组合适用专业技能，先查已有脚本与基线。缺知识时给通俗解释和最小安全操作，缺条件时指出哪些判据尚不可验证。向 Spec 传递每项可观察目标、证据等级及阈值来源。
+
 ### 按阶段接续反馈
 
 在提问、生成 RCP 或恢复执行之前，按 request_id、父子依赖和目标找到相应验收反馈或 FAST 反馈区。只加载相关未关闭项，必要时回查原文。按来源需求 ID 与 feedback_id 去重，版本更新时替换索引所指版本，保留既有处置和原文。向用户列出原话、影响、证据位置、处置建议和待确认点，不把历史建议当成本轮已批准目标。
@@ -115,7 +119,7 @@ RCP 可由 AI 根据项目证据整理，也可直接沿用用户提供的任意
 
 ## 阻塞与失败处理
 
-用户提出新需求，或现有需求的范围、业务规则、状态/权限、接口约束、资源边界或验收标准发生变化时，必须先暂停代码施工。Router 将变化回传 `workflow-requirements-challenge` 和 `workflow-review-gate`，先更新 RCP、Review-Package 和正式 `spec.md`，重新审查放行后，才能更新 `plan.md`、`task.md` 并恢复实现。
+非必要扩展只记录候选，不改变已批准范围或阻止核心交付。现有目标、范围、业务规则、状态/权限、接口约束、资源边界或验收标准变化时，仅暂停受影响的任务及其依赖链，已核实不受影响的独立任务继续。无法界定影响时先冻结可能受影响范围并补证。Router 将变化回传 `workflow-requirements-challenge` 和 `workflow-review-gate`，先更新 RCP、Review-Package 和正式 `spec.md`，重新审查放行后，才能更新 `plan.md`、`task.md` 并恢复实现。
 
 不得先改代码再补写 Spec，也不得通过修改任务状态、方案描述或实现注释绕过 Spec 变更门禁。只有确认需求没有变化、且当前代码不满足最新 `spec.md` 时，才可以在原范围内走“先补失败测试、再实现”的修复流程。
 
@@ -153,10 +157,11 @@ RCP 可由 AI 根据项目证据整理，也可直接沿用用户提供的任意
 
 ```text
 状态：分析中 | 待用户确认 | 待补证 | 待用户审查 | 可交接 | 阻塞
+delivery_mode: standard | FAST（与自动推进、人机分工分别记录）
 Spec 力度：<micro | prototype | lightweight | full>
 Spec 叠加门禁：<none | human_review | versioned | both>
 风险依据：<命中的风险信号、证据和升级触发条件>
-最低交付物：<人工操作指南 | 极小改动记录+最小实现验证 | 最小提示词 | Spec | Spec + Plan + Task + 验证>
+最低交付物：<人工操作指南 | 极小改动记录+最小实现验证 | 最小提示词 | 单页 FAST | Spec | Spec + Plan + Task + 验证>
 必经下游：workflow-review-gate
 实现 Skill：<由 workflow-integration-plan 分发的唯一 canonical ID；未完成 RCP 时为空>
 参与 Agent：<实际参与者；不需要协作时为 none>

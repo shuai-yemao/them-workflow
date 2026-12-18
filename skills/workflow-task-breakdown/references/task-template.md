@@ -2,7 +2,8 @@
 
 > 本文件由 `workflow-task-breakdown` 根据已审查通过的 `spec.md` 和 `plan.md` 生成。`lightweight` 只能生成一个局部、可独立验证的任务；`prototype` 不生成本文件。
 > `spec.md` 定义需求与约束，`plan.md` 定义选定并审查通过的实施路线，本文件只定义可执行任务，不新增范围。
-> 正式文件路径：`<project_root>/.ai/spec-workflow-docs/TASK-YYYYMMDD-<short-name>.md`；Spec、Plan、Task 和相关工作流交付物统一存放于 `.ai/spec-workflow-docs/`；日期和短需求名沿用关联 Spec，版本更新沿用原路径。
+> FAST 仅将下列字段映射到已批准的同页单任务章节，不生成独立 TASK 文件。
+> 标准模式正式文件路径：`<project_root>/.ai/spec-workflow-docs/TASK-YYYYMMDD-<short-name>.md`；Spec、Plan、Task 和相关工作流交付物统一存放于 `.ai/spec-workflow-docs/`；日期和短需求名沿用关联 Spec，版本更新沿用原路径。
 
 ## 1. 元数据
 
@@ -53,6 +54,8 @@
 |---|---|
 | task_id | `T-001` |
 | order | `<topological order>` |
+| priority | P0 核心 / P1 必要保障（附依据）/ P2、P3 候选 |
+| work_mode | AI / AI_PARALLEL / MANUAL / HYBRID 及依据 |
 | parallel_group | `<group or none>` |
 | depends_on | 直接前置 ID 列表，无依赖填 [] |
 | read_set | 读取的相对路径及输入版本 |
@@ -72,7 +75,7 @@
 | allocation_evidence | `<plan/spec/project evidence and reason>` |
 | capability_source_version | `<plugin id, source path, plugin version or commit SHA, availability check>` |
 | confidence | `<level>` |
-| status | `ready/blocked/not-run/pass/fail` |
+| status | `ready/in_progress/waiting_human/stopping/cancelled/pending_integration/blocked/not-run/pass/fail` |
 | planned_commit_id | `<C-## or none>` |
 | changes_existing_behavior | `no / yes / uncertain` |
 | pre_change_user_gate | `not-required / awaiting_user_reply / approved / blocked` |
