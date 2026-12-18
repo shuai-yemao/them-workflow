@@ -176,6 +176,6 @@
     {"id":"easyflash-to-storage","from":"easyflash-source","to":"skill-middleware-storage","relation":"evidence-for","evidence":"KV/IAP/LOG storage"},
     {"id":"flashdb-to-storage","from":"flashdb-source","to":"skill-middleware-storage","relation":"evidence-for","evidence":"KV and time-series storage"},
     {"id":"openocd-to-debug","from":"openocd-source","to":"skill-tools-debug","relation":"evidence-for","evidence":"GDB server and target configuration"},
-    ,{"id":"mbedtls-to-system","from":"mbedtls-source","to":"skill-software-system","relation":"evidence-for","evidence":"PSA Crypto and AES source"}
+    {"id":"mbedtls-to-system","from":"mbedtls-source","to":"skill-software-system","relation":"evidence-for","evidence":"PSA Crypto and AES source"}
   ]
 }
