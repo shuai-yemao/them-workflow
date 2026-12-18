@@ -76,3 +76,18 @@ describe('dispatch contract', () => {
     }
   });
 });
+describe('handoff and core priority', () => {
+  const execution = readSkill('workflow-task-execution');
+  test('requires a verified transfer before a writer resumes', () => {
+    expect(execution).toMatch(/先停止原写入并核实差异.*waiting_human/);
+    expect(execution).toContain('确认交还后才恢复 AI 写入');
+    expect(execution).toContain('工况不同或波形不足均保持待验');
+  });
+  test('separates defects, changed requirements and ideas', () => {
+    expect(execution).toMatch(/实现缺陷先复现.*核心接口.*候选 ID/);
+    expect(execution).toContain('未批准扩展不得占用核心资源');
+    expect(execution).toContain('启动状态未知');
+    expect(execution).toContain('不得重复派发');
+    expect(execution).toMatch(/FAST.*H-02.*H-03/);
+  });
+});

@@ -23,7 +23,11 @@ description: 将已审查通过的 Plan 结合真实项目文件拆成最小充�
 
 本 Skill 位于 `workflow-integration-plan` 与 `workflow-task-execution` 之间。它消费经过方案审查通过的 `plan.md`、放行后的 `spec.md` 以及真实项目文件，把实施路线拆成有依赖顺序、单一责任、可独立验证的小任务，并生成 `task.md`。`lightweight` 默认只生成一个局部、可独立验证的任务；`full` 按完整计划拆解多个任务。`prototype` 不进入本 Skill。本 Skill 不重新选择方案、不重新设计架构、不生成代码，不得修改 `spec.md` 或 `plan.md`。
 
-固定输出路径：
+### FAST 同页与标准任务文件
+
+仅对上游放行的 `delivery_mode: FAST` 单项 lightweight，复用交接的 FAST 绝对路径。依次核实 H-02 规格版本、H-03 方案版本及关联规格、批准范围和方案审查结论。缺任一项即阻塞。下文的 Spec、Plan、Task 和反馈均指该页对应章节，用路径、章节 ID 和版本定位。保留四清单、唯一任务、验证、回退和独立审查；只更新任务章节，不另建 TASK- 文件。若需多任务或出现升级风险，暂停并回传 Review Gate，保留原 ID 和有效证据。
+
+标准模式固定输出路径：
 
 ```text
 <project_root>/.ai/spec-workflow-docs/TASK-YYYYMMDD-<short-name>.md
@@ -68,7 +72,7 @@ description: 将已审查通过的 Plan 结合真实项目文件拆成最小充�
 6. 所分配的 Skill 必须在执行前从来源位置核实存在、可用且匹配；记录来源版本/commit SHA。失效或不匹配时刷新索引或选替代，不得仅凭名称分配。
 7. 将 Plan 中已批准的本地里程碑提交切片映射到具体 Task 和文件范围；不得新增未授权提交范围。可能影响既有行为/兼容性的 Task 必须标注“开始修改前通知并等待回复”。
 8. 按依赖关系拓扑排序形成最短安全执行顺序；发现循环依赖时阻塞并回传。
-9. 按 [`task-template.md`](./references/task-template.md) 在 `<project_root>/.ai/spec-workflow-docs/TASK-YYYYMMDD-<short-name>.md` 生成 Task；Spec、Plan、Task 和相关工作流交付物统一存放于 `.ai/spec-workflow-docs/`。日期和短需求名沿用关联 Spec 文件名中的日期和短名称，同一需求的任务清单更新沿用原路径。保留 Spec/Plan 的实际路径和版本、来源 ID、证据路径、可信等级和未验证项。
+9. FAST 按同页规则更新任务章节；标准模式按 [`task-template.md`](./references/task-template.md) 在 `<project_root>/.ai/spec-workflow-docs/TASK-YYYYMMDD-<short-name>.md` 生成 Task；Spec、Plan、Task 和相关工作流交付物统一存放于 `.ai/spec-workflow-docs/`。日期和短需求名沿用关联 Spec 文件名中的日期和短名称，同一需求的任务清单更新沿用原路径。保留 Spec/Plan 的实际路径和版本、来源 ID、证据路径、可信等级和未验证项。
 10. 将 Task、Spec 和 Plan 交给 Task Execution 连续执行；全部任务完成后交给 Final Review 审查。
 
 ## 任务拆解规则
@@ -180,6 +184,13 @@ confidence: confirmed | user-confirmed | inferred | unverified
 status: ready | blocked | not-run | pass | fail
 blockers: <none or blockers>
 ```
+
+## 多会话认领与交接
+
+任务拆分与续作均按 [Router 恢复规则](../workflow-requirements-router/SKILL.md) 核对当前范围。按项目、需求 ID、任务 ID 定位权威记录，区分计划角色与实际写入者。只读查询不产生认领。
+
+- 主编排者通过现有独占锁或原子条件更新取得唯一写入权，复核审批、owner 和输入版本后再写入认领标识、工作区及新版本。两个会话同时看到相同旧版本时，至多一个会话可以认领；另一方重读最新状态，仅暂停冲突范围。普通文件读后再写不保证互斥，无法证明独占时停止竞争写入，等明确交接。
+- 切换负责人前核对已保存的变更、证据和待办，未确认停写时不得因超时或目录丢失重派。每次回写核对认领标识和记录版本，过期回报隔离复核，不覆盖他人结果。完成交接后复查差异与可见性，再释放依赖。
 
 ## 并行资格与就绪判定
 
