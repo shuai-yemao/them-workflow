@@ -85,3 +85,19 @@ MIT，见 [LICENSE](LICENSE)。
 Cursor: /use-workflow-requirements-router, /use-workflow-final-review, /use-workflow-acceptance-feedback
 
 Codex: invoke $workflow-requirements-router, $workflow-final-review, $workflow-acceptance-feedback
+
+## 使用示例
+
+### 启动与选择模式
+
+在项目中调用 `$workflow-requirements-router`，例如“给电机增加过温保护，先确认触发和恢复条件”。AI 会先查项目证据，逐题澄清关键缺口，再用专业提示词和摘要复述需求。确认需求后才能生成正式规格。
+
+标准模式将 Spec、Plan、Task 和验收反馈放在同一个 `.ai/spec-workflow-docs/` 目录。先批准规格（H-02），再确认方案（H-03），之后才拆分任务。
+
+对局部、可回退、单项可验收的改动，可明确提出“用 FAST 调整保存按钮文案，保留原操作”。通过[风险检查](skills/workflow-requirements-router/references/spec-rigor-by-risk.md)后，仅维护 `.ai/spec-workflow-docs/FAST-YYYYMMDD-<short-name>.md`，在同页保留四清单、任务、验证和反馈。可一次明确批准已展示的规格和最小方案，两项批准分别记录。若新增跨模块改动、共享硬件资源或需要多个任务，先暂停相关写入，沿原需求 ID 转标准模式，复用有效证据并重审受影响部分。
+
+### 并行、接管与续作
+
+- **并行执行**：“A、B 独立，C 只依赖 A，允许用多个 Agent。”宿主支持、已获授权且有收益时，A 和 B 可同时启动。A 通过且结果对 C 可见后即可启动 C。无冲突可共享目录，有可隔离冲突时经授权使用 Git worktree（detached HEAD），不创建任务分支。共享探针仍须排队。能力或收益不足时串行，无法安全执行则暂停。主编排者集成后统一验证。
+- **手动接管**：“我来调 PID，请列出操作位置和需要回传的波形。”先确认原执行者停写，再接管。交还时提供参数、工况和实测结果，AI 核对差异后决定是否复测。证据不足时保留待验状态。
+- **跨会话恢复**：“按需求 ID 继续，先告诉我有哪些未测试的改动。”提供实际需求 ID 后，AI 核对版本、负责人、工作区与证据，列出有效结果和待办。已改未测的任务从核对差异和补测继续，归属不清时暂停相关写入。
