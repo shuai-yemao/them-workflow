@@ -54,3 +54,25 @@ test('legacy result retains valid evidence only and never renews the original gr
   expect(result.executionAuthorized).toBe(false);
   expect(recover({ ...history, currentDigest: 'drift' }).status).toBe('pause');
 });
+
+test('2.1.1 reconciles independent variant IDs before final Verify', () => {
+  const { reconcileEvidence } = require('../skills/workflow-task-execution/scripts/recovery');
+  const expected = Array.from({ length: 486 }, (_, index) => ({
+    requirement: 'R-05', id: 'AC-14', variant: String(index), version: 'V1', inputDigest: 'snapshot'
+  }));
+  const actual = expected.map(row => ({ ...row, status: 'pass' }));
+  expect(reconcileEvidence(expected, actual.slice(243)).missing).toHaveLength(243);
+  const duplicate = reconcileEvidence(expected, [...actual.slice(1), actual[1]]);
+  expect(duplicate.ok).toBe(false);
+  expect(duplicate.duplicate).toHaveLength(1);
+  for (const change of [{ status: 'fail' }, { status: 'not-run' }, { variant: 'extra' },
+    { version: 'old' }, { inputDigest: 'other' }]) {
+    expect(reconcileEvidence(expected, [{ ...actual[0], ...change }, ...actual.slice(1)]).ok).toBe(false);
+  }
+  expect(reconcileEvidence(expected, actual).ok).toBe(true);
+  for (const word of ['reconcileEvidence(expected, actual)', 'L1', 'L2', 'L3', '同一根因', '三轮', '独立诊断']) {
+    expect(rules).toContain(word);
+  }
+  expect(template).toContain('实际回执反推');
+  expect(template).toContain('H-01');
+});

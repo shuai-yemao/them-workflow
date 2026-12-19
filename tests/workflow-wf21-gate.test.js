@@ -62,3 +62,42 @@ test('template decisions agree with independent changes and transitive impact', 
   }
   expect(recover({ ...item.input, project: 'B' }).reason).toBe('project-mismatch');
 });
+
+const { projectReview } = require('../skills/workflow-task-execution/scripts/recovery');
+
+test('FAST and Standard pin the same three semantic decisions without a fourth wait', () => {
+  const policy = projection(gate, '{"gate211":').gate211;
+  expect(policy).toEqual({
+    ruleVersion: '2.1.1', modes: ['FAST', 'Standard'],
+    decisions: { 'H-01': 'requirements', 'H-02': 'plan', 'H-03': 'human-acceptance' },
+    beforeWork: ['H-01', 'H-02'], automatic: ['spec', 'task', 'verify', 'review'],
+    grantsImplementation: false
+  });
+  for (const [key, meaning] of Object.entries(policy.decisions)) {
+    expect(projectReview({ ruleVersion: policy.ruleVersion, gate: key }))
+      .toEqual({ meaning, executionAuthorized: false });
+  }
+  expect(template.match(/^\| H-0\d \|/gm)).toEqual(['| H-01 |', '| H-02 |', '| H-03 |']);
+  expect(template).toContain('H-03 不作为开工条件');
+  for (const heading of ['工程现状表', '文件施工清单', '代码生成约束清单', '验收测试清单']) {
+    expect(template).toContain(heading);
+  }
+});
+
+test('projection uses the source version before routing by reason, never by number alone', () => {
+  const input = projection(template, '{"gateRecovery":').gateRecovery.input;
+  const sample = projection(template, '{"review211":').review211;
+  expect(sample).toEqual({ ruleVersion: '2.1.1', legacy: '2.1.0',
+    impact: { requirement: 'H-01', scope: 'H-01', criteria: 'H-01', route: 'H-02' } });
+  for (const [kind, next] of Object.entries(sample.impact)) {
+    const old = recover({ ...input, changes: [{ id: 'a', kind }] });
+    expect(projectReview({ ruleVersion: sample.legacy, gate: old.review }).meaning)
+      .toBe(kind === 'route' ? 'plan' : 'spec');
+    expect(projectReview({ ruleVersion: sample.ruleVersion, gate: next }).meaning)
+      .toBe(kind === 'route' ? 'plan' : 'requirements');
+    expect(old.executionAuthorized).toBe(false);
+  }
+  expect(projectReview({ ruleVersion: 'unknown', gate: 'H-03' }).meaning).toBeNull();
+  expect(gate).toContain('旧 H-03 绝不代表人工验收');
+  expect(gate).toContain('缺实施权时零认领、零派发');
+});

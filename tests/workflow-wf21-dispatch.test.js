@@ -78,3 +78,34 @@ test('precheck creates nothing, and a live lock survives recovery without inheri
   expect(state.actions[task.id]).toBe('await-stop');
   expect(state.executionAuthorized).toBe(false);
 });
+
+test('2.1.1 host protocol orders preflight, grant, exclusive transition and final check', () => {
+  const section = source.split('## 2.1.1 宿主执行协议')[1]?.split('\n## ')[0] || '';
+  let last = -1;
+  for (const marker of ['recoverLocal', 'classifyAppend', 'assessLifecycle', 'prequalify',
+    'grant', 'scopesOverlap', '原子替换', 'host.claim', 'qualify(snapshot)', '实际派发', '交还']) {
+    const next = section.indexOf(marker, last + 1);
+    expect(next).toBeGreaterThan(last);
+    last = next;
+  }
+});
+
+test('2.1.1 survives stale receipts but does not infer a claim from qualification', () => {
+  const { prequalify, scopesOverlap } = require('../skills/workflow-task-execution/scripts/qualification');
+  const { classifyAppend, reconcileEvidence } = require('../skills/workflow-task-execution/scripts/recovery');
+  const s = { ...snapshot(), ruleVersion: '2.1.1', attempt: 1 };
+  expect(classifyAppend({ identity: project.key, trusted: false }).status).toBe('pause');
+  expect(assessLifecycle({ ruleVersion: s.ruleVersion, project, task, actor: s.actor,
+    phase: 'precheck', state: 'empty', canInspect: true })).toMatchObject({ status: 'precheck', create: [] });
+  expect(prequalify({ ...s, lock: null, host: { ...s.host, lock: null } }))
+    .toMatchObject({ candidate: true, qualified: false, actionAuthorized: false });
+  expect(qualify(s).qualified).toBe(false);
+  expect(scopesOverlap(s.write_set, [s.write_set[0] + '/alias'])).toBe(true);
+  s.host.claim = { ...s.grant, lock: s.lock, attempt: s.attempt };
+  expect(qualify(s)).toMatchObject({ qualified: true, actionAuthorized: true });
+  expect(qualify({ ...s, attempt: 2 }).qualified).toBe(false);
+  expect(qualify({ ...s, grant: null }).actionAuthorized).toBe(false);
+  const row = { requirement: 'R-04', id: 'AC-11', variant: 'late', version: s.version, inputDigest: s.inputDigest };
+  expect(reconcileEvidence([row], [{ ...row, version: 'old', status: 'pass' }]).ok).toBe(false);
+  expect(reconcileEvidence([row], [{ ...row, status: 'pass' }]).ok).toBe(true);
+});

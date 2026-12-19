@@ -86,3 +86,20 @@ test('data baseline requires invalid number and wrong unit controls before sign-
     expect(assessLifecycle({ ...item, checks: { ...checks, [key]: false } }).status).toBe('pause');
   }
 });
+
+test('2.1.1 planning follows the semantic gate and has no implicit execution grant', () => {
+  const { projectReview } = require('../skills/workflow-task-execution/scripts/recovery');
+  const { prequalify } = require('../skills/workflow-task-execution/scripts/qualification');
+  for (const name of ['SKILL.md', 'references/plan-template.md']) {
+    const text = fs.readFileSync(path.join(__dirname, '../skills/workflow-integration-plan', name), 'utf8');
+    expect(text).toMatch(/2\.1\.1.*H-01 需求确认.*H-02 方案审批.*H-03 人工验收/);
+    expect(text).toContain('已同意范围不重复等待');
+    expect(text).toContain('方案批准不授予实施或 Git 权限');
+  }
+  expect(projectReview({ ruleVersion: '2.1.1', gate: 'H-02' })).toEqual({
+    meaning: 'plan', executionAuthorized: false
+  });
+  expect(prequalify({ ...template.snapshot, lock: null })).toMatchObject({
+    qualified: false, actionAuthorized: false
+  });
+});

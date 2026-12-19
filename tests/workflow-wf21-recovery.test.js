@@ -111,3 +111,55 @@ test('fields never suppress missing evidence and review never overrides a live l
   expect(blocked.review).toBe('H-02');
   expect(blocked.requiredActions.C).toEqual(['await-stop', 'H-02', 'H-03', 'reverify']);
 });
+
+const { reconcileEvidence, projectReview } = require('../skills/workflow-task-execution/scripts/recovery');
+
+test('cyclic graph and repeated edges cannot be inherited', () => {
+  for (const tasks of [
+    [{ id: 'A', dependsOn: ['B'] }, { id: 'B', dependsOn: ['A'] }],
+    [{ id: 'A' }, { id: 'B', dependsOn: ['A', 'A'] }]
+  ]) expect(recover({ ...options, source: { ...source, tasks } }).status).toBe('pause');
+  expect(recover({ ...options, source: { ...source, tasks: [{ id: 'A', state: 'paused' }] } })
+    .actions.A).toBe('pause');
+});
+
+test('approval meaning derives from the rule version and never grants implementation', () => {
+  for (const [ruleVersion, gate, meaning] of [
+    ['2.1.0', 'H-02', 'spec'], ['2.0.0', 'H-03', 'plan'],
+    ['2.1.1', 'H-01', 'requirements'], ['2.1.1', 'H-02', 'plan'],
+    ['2.1.1', 'H-03', 'human-acceptance'], ['unknown', 'H-03', null]
+  ]) expect(projectReview({ ruleVersion, gate })).toEqual({ meaning, executionAuthorized: false });
+});
+
+test('evidence must match the full locked expectation set, not just row counts', () => {
+  const expected = Array.from({ length: 486 }, (_, n) =>
+    ({ requirement: 'R-05', id: 'AC-14', variant: String(n), version: 'v1', inputDigest: 'abc' }));
+  const actual = expected.map(row => ({ ...row, status: 'pass' }));
+  expect(reconcileEvidence(expected, actual).ok).toBe(true);
+  expect(reconcileEvidence(expected, actual.slice(243)).missing).toHaveLength(243);
+  expect(reconcileEvidence(expected, [...actual.slice(1), actual[1]]).duplicate).toHaveLength(1);
+  for (const [patch, category] of [
+    [{ version: 'v2' }, 'stale'], [{ inputDigest: 'different' }, 'stale'],
+    [{ id: 'AC-X' }, 'unknown'], [{ status: 'fail' }, 'failed'], [{ status: 'skip' }, 'skipped'],
+    [{ variant: '' }, 'invalid']
+  ]) {
+    const result = reconcileEvidence(expected, [{ ...actual[0], ...patch }, ...actual.slice(1)]);
+    expect(result.ok).toBe(false);
+    expect(result[category]).toHaveLength(1);
+  }
+  expect(reconcileEvidence([], []).ok).toBe(false);
+  expect(reconcileEvidence([...expected, expected[0]], actual).ok).toBe(false);
+});
+
+test('sparse expected and observed evidence cannot disappear during reconciliation', () => {
+  const row = { requirement: 'R-05', id: 'AC-14', variant: 'missing', version: 'v1',
+    inputDigest: 'abc', status: 'pass' };
+  expect(reconcileEvidence(Array(1), [])).toMatchObject({
+    ok: false, invalid: [{ side: 'expected', index: 0 }]
+  });
+  expect(reconcileEvidence([row], [row, ,])).toMatchObject({
+    ok: false, invalid: [{ side: 'actual', index: 1 }]
+  });
+  expect(reconcileEvidence([row], []).ok).toBe(false);
+  expect(reconcileEvidence([row], [row, row]).ok).toBe(false);
+});

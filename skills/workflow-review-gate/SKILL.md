@@ -23,13 +23,27 @@ Review-Package 是内部结构化审查状态，不生成用户项目中的 Revi
 
 本 Skill 是 Router 和 `workflow-requirements-challenge` 完成 RCP 补证与目的/可行性质疑后的唯一接收方（必经门禁）：对所有请求完成需求约束和既有实现方案的反猜测审查与代码前门禁判定。审查放行后固定交接给 `workflow-integration-plan` 完成分层/迁移设计与实现层 Skill 分发；门禁阻塞则回传 Router 或 `workflow-requirements-challenge` 补证。本 Skill 不生成实现代码、不分层迁移设计、不分发实现层 Skill。
 
+## 2.1.1 三个用户决定
+
+新流程按下表执行。每项绑定需求 ID、规则版、对象及其版本、范围、原话和证据，不能按编号猜测。FAST 和 Standard 共用同一语义。
+
+```json
+{"gate211":{"ruleVersion":"2.1.1","modes":["FAST","Standard"],"decisions":{"H-01":"requirements","H-02":"plan","H-03":"human-acceptance"},"beforeWork":["H-01","H-02"],"automatic":["spec","task","verify","review"],"grantsImplementation":false}}
+```
+
+| 决定 | 核验与交接 |
+|---|---|
+| H-01 需求确认 | 用户确认同版专业提示词与整体摘要、约束和验收标准后，自动形成 Spec 并按四清单核查。与确认稿一致且无阻塞才交规划，不另设规格人工等待。 |
+| H-02 方案审批 | 先列用户思路，再说明方案取舍、风险、实施范围和可操作的验收实验。既有行为改变须明示并获同意，已同意范围不重问，越界部分暂停。自动拆分前核范围，缺实施权时零认领、零派发。 |
+| H-03 人工验收 | 整体验证和独立终审通过后等待用户实测决定。自动全绿仍待验，未通过保留反馈与版本，修复独审后再复验。 |
+
 ## FAST 同页审查
 
 按[风险分级](../workflow-requirements-router/references/spec-rigor-by-risk.md)复核 delivery_mode、力度、叠加项和用户选择。仅合格的 lightweight 单项交付可用 FAST。prototype 在最小记录后结束。显式 FAST 不走极小改动快路径；命中 full 或 human_review 时转标准模式，风险未明时阻塞。
 
 - 下文的路径和分阶段独立文件约定适用于标准模式。FAST 使用同一已确认的项目根和 `.ai/spec-workflow-docs/FAST-YYYYMMDD-<short-name>.md`，Spec、Plan、Task、反馈分别指同页对应部分。不得再建平行正文。
 - 整体复述获确认后，按[审查模板](./references/implementation-plan-review-package.md)保留四表、3–5 条验收标准及回滚。四表缺项、证据不足或存在阻塞时不放行。允许同页展示规格与最小方案草案，草案不等于批准或开始实施。
-- H-02 审规格，H-03 审最小方案。可接受一次明确覆盖两者的回复，按先后分别登记版本、范围和结论。仅确认需求、只批规格、只批方案、沉默或批准过期均不得启动任务。规格实质变化时重核相关方案，既有行为、设备和 Git 权限仍独立核验。
+- 新 FAST 可同页展示，逐项绑定决定；单项同意、沉默、过期或缺权均不放行。以下双审批仅限旧版在途记录：H-02 审规格，H-03 审最小方案。可接受一次明确覆盖两者的回复，按先后分别登记版本、范围和结论。仅确认需求、只批规格、只批方案、沉默或批准过期均不得启动任务。规格实质变化时重核相关方案，既有行为、设备和 Git 权限仍独立核验。
 - 升级沿用需求 ID 与有效证据，原页标记已转交。未通过核心验证和独立终审时不得宣称完成。仅在同页记录审查结论与证据引用。
 
 ## 必要输入与 Spec 输出位置
@@ -180,8 +194,8 @@ Spec 只能由已确认的需求、项目证据和 Review-Package 整合生成�
 - 本 skill 只输出工程事实、反猜测审查结论、含四个清单章节的 Review-Package、spec.md 和放行/阻塞判定，不直接执行代码移植、分层迁移设计、实现层 Skill 分发或最终代码审查。
 - 最终代码/变更集的独立 Review 编排交给 [`workflow-final-review`](../workflow-final-review/SKILL.md)；必要注释、公开 API Doxygen 与格式检查交给 Project Management `embedded-coding-standard`；Cppcheck/MISRA 交给 `static-analysis`；一般缺陷审查交给 `embedded-bug-hunter`；Map/内存分析、单元测试与项目验证分别按需调用 `memory-analysis`、`embedded-unit-test-generator` 及项目现有构建/目标验证入口。
 - 分层审计、迁移路线、文件级改造顺序与实现层分发交给 [`workflow-integration-plan`](../workflow-integration-plan/SKILL.md)。
-- H-02 是 Spec 级用户审查闸门。FAST 同页 H-02 记录为 approved 且版本与范围匹配时等同规格已批。Spec 未记录 `用户审查状态: approved` 前不得进入 Plan。
-- H-03 方案批准后不设置例行用户审查。可在已授权范围内自动推进，方案批准只确认方案，不能推导实施、实验、设备或 Git 操作权限。缺实施许可时保留审批并等待，不认领、不派工。
+- 仅旧版在途链：H-02 是 Spec 级用户审查闸门。FAST 同页 H-02 记录为 approved 且版本与范围匹配时等同规格已批。Spec 未记录 `用户审查状态: approved` 前不得进入 Plan。
+- 仅旧版在途链：H-03 方案批准后不设置例行用户审查。可在已授权范围内自动推进，方案批准只确认方案，不能推导实施、实验、设备或 Git 操作权限。缺实施许可时保留审批并等待，不认领、不派工。
 
 ## 增量审查与动作边界
 
@@ -191,9 +205,11 @@ Spec 只能由已确认的需求、项目证据和 Review-Package 整合生成�
 {"wf21":1,"stage":"gate","source":"workflow-review-gate","action":"review","ruleVersion":"2.1.0","binding":["project","task","version","actor","inputDigest","mode","write_set"],"grantsImplementation":false}
 ```
 
+恢复时先用 recoverLocal 核可信绑定，纯 recover 仅作预览。使用 projectReview({ ruleVersion, gate }) 解释来源，原件只读。2.0.0/2.1.0 旧 H-02 只证规格，旧 H-03 只证方案，旧 H-03 绝不代表人工验收。旧在途项目沿用原链，旧规格已批则接方案，旧方案已批则核执行条件，已有独立验收证据才恢复验收。未知版暂停映射，缺证局部补，不覆盖原审批和未知字段。
+
 1. 宿主先核项目键、版本、输入摘要和审批原话。按审查包将来源快照、当前摘要、变换和变化项交 [恢复判定](../workflow-task-execution/scripts/recovery.js) 的 recover(input)。actions[id] 仅表示当前首项，须完整保留 requiredActions[id] 并按序处理。每项影响消除后重算余项，再核操作权。H-02 回审不得覆盖反证重开，补字段不得替代复验。只读比较 affected、actions、review、reason。错项目、源漂移或引用不明先暂停并回源。保留旧锁，未确认停写不转移所有权。
-2. 映射变化仅重核相关绑定，验法增强但目标不变只补证。技术路线实变回 H-03。需求、范围或判据变化先回 H-02，再对受影响的方案、下游批准和证据重审。多项并存保留各自原因，按直接及传递依赖暂停，已证无关的分支和有效历史批准继续。恢复原路线也须重核对象版和适用范围。
-3. 宿主用 [资格判定](../workflow-task-execution/scripts/qualification.js) 的 qualify(snapshot) 核候选实施者。stage 为 gate，action 为 review，operation 是被核对的具体动作。核对真实身份、规范、证据、完整写集与风险，分别记录 qualified、gaps、actionAuthorized。无可执行入口时按同版契约人工逐项核对并标注未运行，无法证明等价就暂停。
+2. 映射变化仅重核相关绑定，验法增强但目标不变只补证。2.1.1 按原因映射：技术路线实变回 H-02，需求、范围或判据变化先回 H-01 并重评关联方案。仅旧链按旧标签处理：技术路线实变回 H-03。需求、范围或判据变化先回 H-02，再对受影响的方案、下游批准和证据重审。多项并存保留各自原因，按直接及传递依赖暂停，已证无关的分支和有效历史批准继续。恢复原路线也须重核对象版和适用范围。
+3. 宿主用 [资格判定](../workflow-task-execution/scripts/qualification.js) 的 prequalify(snapshot) 无锁核 2.1.1 候选范围及缺项，独立核 grant 后由执行入口真实认领再以 qualify(snapshot) 终核。旧版维持严格 qualify。stage 为 gate，action 为 review，operation 是被核对的具体动作。核对真实身份、规范、证据、完整写集与风险，分别记录 qualified、gaps、actionAuthorized。无可执行入口时按同版契约人工逐项核对并标注未运行，无法证明等价就暂停。
 4. 用最新授权原件核有效期、撤销、动作、主体、项目、版本、输入摘要及允许路径，重核模式与阶段。仅同对象、同动作且有效的许可可用于该动作。探测、实施、安装、加载、切换、恢复不得互授。宿主负责重验独立性和失效条件，资格通过或 actionAuthorized 单项为真均不得在此直接派工。人工与混合待回传，交接后由执行入口重新核权、核依赖和唯一认领。
 
 ## 参考

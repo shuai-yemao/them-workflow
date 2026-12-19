@@ -273,3 +273,27 @@ Router、Review Gate、Integration Plan、Task Breakdown、Task Execution、Fina
   ]
 }
 ```
+
+## 2.1.1 增量契约
+
+旧 json 围栏固定为 2.1.0 样例，历史 H-02 规格、H-03 方案按原语义保存。新请求按来源版和对象选择 wf211 围栏，显式核对 schemaVersion 与 ruleVersion，未知版、缺失或重复包暂停。新 H-01 需求确认、H-02 方案审批、H-03 人工验收分别登记，审批不产生执行权限。
+
+```wf211
+{
+  "ruleVersion": "2.1.1",
+  "schemaVersion": 2,
+  "grantsImplementation": false,
+  "decisions": ["requirements", "plan", "human-acceptance"],
+  "legacyDecisions": {"H-02": "spec", "H-03": "plan"},
+  "prequalify": {"requiresLock": false, "grantsWrite": false},
+  "sequence": ["prequalify", "grant", "atomic-claim", "qualify", "dispatch", "return"],
+  "hostOnly": ["trusted-registration", "atomic-claim", "dispatch", "revoke", "return"],
+  "projections": ["classifyAppend", "reconcileEvidence", "prequalify", "scopesOverlap", "assessLifecycle"],
+  "deny": ["unknown-version", "self-binding", "forged-append", "stale-token", "duplicate-evidence"]
+}
+```
+
+- 恢复。classifyAppend 核可信前像、追加字节和语义，只允许已证来源且不更改权限、需求或审批的执行记录。宿主有登记权才可条件登记，保留前版，重读 recoverLocal 后重新核资格。索引仅为投影。
+- 写权。prequalify 无锁列候选与缺项。宿主查实时授权、规范真实根及路径，scopesOverlap 对同卡异主、同文件、父子和别名冲突保守处理。原子认领后以当前主体、版本、范围和新令牌做 qualify 七项终核。仅 qualified 与 actionAuthorized 均真且核实宿主回执才可派发。每人每次只主写一卡，撤权先停写，保留差异，旧令牌失效后交还。判断不能代替真实锁。
+- 初始化。assessLifecycle 分离预检、创建及真实验收。模板摘要可先预渲染，未知域不得冒充混合工程。signed 只证明适用独立验证，不代人工验收。
+- 证据。reconcileEvidence 按独立预锁的需求、案例、变体、版本和输入摘要对照实测，缺失、重复、未知、失败、跳过或陈旧项不得整体放行。实现、验证、终审分离，真实操作留宿主回执和证据位置。

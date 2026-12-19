@@ -91,3 +91,40 @@ test('mapping invalidation reaches dependents but excludes unrelated work', () =
   expect(result.actions.D3).toBe('inherit');
   expect(challenge.preserve).toEqual(['source', 'version', 'gaps', 'affected', 'recovery']);
 });
+
+function requirementsFile(relative) {
+  return fs.readFileSync(path.join(__dirname, '../skills/workflow-requirements-' + relative), 'utf8');
+}
+
+test('2.1.1 alignment keeps a shared, bounded decision ledger across resume', () => {
+  const source = requirementsFile('router/SKILL.md');
+  const rows = [...source.matchAll(/^\| (微小|FAST|普通|复杂)[^|]*\| (\d+) 题 \|$/gm)];
+  expect(rows.map(m => [m[1], Number(m[2])])).toEqual([
+    ['微小', 1], ['FAST', 3], ['普通', 5], ['复杂', 8]
+  ]);
+  expect(source).toContain('无关键缺口可零追问');
+  expect(source).toContain('不得自动扩大');
+  expect(source).toContain('到限先总结');
+  expect(source).toContain('首行');
+  expect(source).not.toContain('重新评估上限');
+  const template = requirementsFile('router/references/rcp-template.md');
+  for (const field of ['hard_limit', 'asked_count', 'question_ids', 'approved_extra', 'rule_version']) {
+    expect(template).toContain(field);
+  }
+});
+
+test('2.1.1 handoff uses the verified source and does not authorize scope expansion', () => {
+  const source = requirementsFile('router/SKILL.md');
+  expect(source).toContain('recoverLocal');
+  expect(source).toContain('最小包');
+  expect(source).toContain('重复发送重复计数');
+  const confirm = requirementsFile('challenge/SKILL.md');
+  expect(confirm).toContain('同版专业提示词');
+  expect(confirm).toContain('首行');
+  expect(confirm).toContain('不占题数');
+  for (const file of [source, confirm, requirementsFile('router/references/rcp-template.md')]) {
+    for (const marker of ['H-01 需求确认', 'H-02 方案审批', 'H-03 人工验收']) {
+      expect(file).toContain(marker);
+    }
+  }
+});

@@ -191,3 +191,64 @@ test.each([0, 1, 3, 4, 5].map(i => stages[i][1]).concat('workflow-acceptance-fee
       .toEqual({ source: id, consumesAll: true });
   }
 );
+
+// Read actual entry points. A stale projection cannot turn a plan into acceptance.
+test('2.1.1 routes all eight stages through the same versioned decisions', () => {
+  const { projectReview } = require('../skills/workflow-task-execution/scripts/recovery');
+  const { gate211 } = packet('workflow-review-gate', 'gate211');
+  const checks = {
+    'requirements-router': /hard_limit/,
+    'requirements-challenge': /同版专业提示词/,
+    'review-gate': /"gate211"/,
+    'integration-plan': /projectReview/,
+    'task-breakdown': /逐卡验权/,
+    'task-execution': /scopesOverlap/,
+    'final-review': /reconcileEvidence/,
+    'acceptance-feedback': /2\.1\.1 H-03 人工验收/
+  };
+  const observed = Object.fromEntries(Object.keys(checks).map(name => {
+    const item = catalog.find(entry => entry.id === 'workflow-' + name);
+    return [name, fs.readFileSync(path.resolve(__dirname, '..', item.sourcePath, 'SKILL.md'), 'utf8')];
+  }));
+  const broken = docs => Object.keys(checks).filter(name =>
+    !docs[name]?.includes(gate211.ruleVersion) || !checks[name].test(docs[name]));
+  expect(broken(observed)).toEqual([]);
+  for (const name of Object.keys(checks)) {
+    expect(broken({ ...observed, [name]: 'legacy' })).toEqual([name]);
+  }
+  for (const [gate, meaning] of Object.entries(gate211.decisions)) {
+    expect(projectReview({ ruleVersion: gate211.ruleVersion, gate }))
+      .toEqual({ meaning, executionAuthorized: false });
+  }
+  for (const ruleVersion of ['2.0.0', '2.1.0']) {
+    expect(projectReview({ ruleVersion, gate: 'H-03' }).meaning).toBe('plan');
+  }
+  expect(projectReview({ ruleVersion: 'unknown', gate: 'H-03' }).meaning).toBeNull();
+});
+
+test('dependency invalidation keeps independent evidence and cannot confer a write grant', () => {
+  const { prequalify } = require('../skills/workflow-task-execution/scripts/qualification');
+  const { reconcileEvidence } = require('../skills/workflow-task-execution/scripts/recovery');
+  const source = { project: 'fixture', version: '1', digest: 'base', tasks:
+    ['entry', 'consumer', 'report', 'independent'].map((id, i, ids) => ({
+      id, state: 'pass', evidenceValid: true, dependsOn: i === 1 || i === 2 ? [ids[i - 1]] : []
+    })) };
+  const options = { source, project: source.project, currentDigest: source.digest, target: '2.1.1',
+    changes: [{ id: 'entry', kind: 'verification' }] };
+  const delta = recover(options);
+  expect(delta.affected).toEqual(['entry', 'consumer', 'report']);
+  expect(delta.actions.independent).toBe('skip');
+  expect(delta.executionAuthorized).toBe(false);
+  const input = { ...common(), ruleVersion: options.target, stage: 'execution', operation: 'implement' };
+  delete input.lock;
+  delete input.host.lock;
+  expect(prequalify(input)).toMatchObject({ candidate: true, qualified: false, actionAuthorized: false });
+  expect(qualify(input).qualified).toBe(false);
+  const expected = delta.affected.map(id => ({
+    requirement: 'R-05', id, variant: 'full', version: options.target, inputDigest: 'new'
+  }));
+  const fresh = expected.map(row => ({ ...row, status: 'pass' }));
+  expect(reconcileEvidence(expected, fresh).ok).toBe(true);
+  fresh[2].inputDigest = 'base';
+  expect(reconcileEvidence(expected, fresh).ok).toBe(false);
+});

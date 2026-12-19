@@ -99,3 +99,79 @@ test.each([undefined, false, 'unknown'])('data rejects unverified invalid input 
   const item = { ...verify, project: project({ actual: 's2' }, { type: 'data' }), checks };
   expect(assessLifecycle(item).status).toBe('pause');
 });
+
+const ruleVersion = '2.1.1';
+const template = { version: 'v1', encoding: 'utf8', eol: 'LF', text: '一\r\n二\r' };
+const digest = text => require('node:crypto').createHash('sha256').update(text).digest('hex');
+
+test('frozen in-memory template prechecks without creating, then binds exact bytes', () => {
+  const expected = digest('一\n二\n');
+  const entry = { template, expected: undefined };
+  const request = { ...base, ruleVersion, project: project(entry) };
+  expect(assessLifecycle(request)).toMatchObject({ status: 'precheck', expected, create: [] });
+  expect(assessLifecycle({ ...create, ...request, phase: 'create' }).status).toBe('pause');
+  const write = { ...create, ruleVersion, project: project({ template, expected }) };
+  expect(assessLifecycle(write)).toMatchObject({ status: 'create', expected });
+  expect(assessLifecycle({ ...write, state: 'partial' }).status).toBe('create-missing');
+  expect(assessLifecycle({ ...write, project: project({ template, expected, actual: expected }) }).create).toEqual([]);
+  const crlf = { ...template, eol: 'CRLF' };
+  expect(assessLifecycle({ ...request, project: project({ ...entry, template: crlf }) }).expected)
+    .toBe(digest('一\r\n二\r\n'));
+  for (const change of [{ version: '' }, { encoding: 'ansi' }, { eol: 'system' }, { text: null },
+    { text: 'changed' }, { eol: 'CRLF' }]) {
+    expect(assessLifecycle({ ...write, project: project({ expected, template: { ...template, ...change } }) }))
+      .toMatchObject({ status: 'pause', create: [] });
+  }
+  expect(assessLifecycle({ ...write, project: project({ template, expected, actual: 'user-change' }) }))
+    .toMatchObject({ status: 'pause', error: 'conflict' });
+});
+
+test('embedded requires a versioned mapping and matching target build receipt', () => {
+  const adapter = { version: ruleVersion, target: 'board-A' };
+  const typed = { ...present, type: 'embedded', adapter };
+  const buildReceipt = { target: 'board-A', sourceDigest: 's1', path: 'demo.csproj',
+    actual: 's2', exitCode: 0, evidence: 'build.log' };
+  const sample = { ...verify, ruleVersion, verifier: 'reviewer', project: typed, buildReceipt,
+    checks: { targetBuild: true, signed: true } };
+  expect(assessLifecycle(sample).status).toBe('accepted');
+  for (const invalid of [{ ruleVersion: undefined }, { ruleVersion: 'future' },
+    { project: { ...typed, adapter: null } }, { project: { ...typed, type: 'future' } },
+    { project: { ...typed, adapter: { ...adapter, version: 'unknown' } } },
+    { checks: verify.checks }, { checks: { targetBuild: true } }, { buildReceipt: undefined },
+    ...Object.keys(buildReceipt).map(key => ({ buildReceipt: { ...buildReceipt, [key]: 'different' } }))
+      .filter(item => item.buildReceipt.evidence === 'build.log'),
+    { buildReceipt: { ...buildReceipt, evidence: '' } }]) {
+    expect(assessLifecycle({ ...sample, ...invalid }).status).toBe('pause');
+  }
+});
+
+test('new contract separates independent verification from approval and fails closed on unknown versions', () => {
+  expect(assessLifecycle({ ...verify, ruleVersion, verifier: 'reviewer' }).status).toBe('accepted');
+  for (const verifier of [undefined, 'unknown', verify.actor]) {
+    expect(assessLifecycle({ ...verify, ruleVersion, verifier }).status).toBe('pause');
+  }
+  expect(assessLifecycle({ ...verify, ruleVersion: 'future' }).status).toBe('pause');
+  expect(assessLifecycle({ ...verify, ruleVersion: '2.1.0' }).status).toBe('accepted');
+});
+
+test.each([' pEnding ', ' UNKNOWN ', '  unVERIFIED ', 'None '])('2.1.1 rejects placeholder %p', value => {
+  const confirmed = { ...verify, ruleVersion, verifier: 'peer' };
+  const embedded = {
+    ...confirmed, project: { ...present, type: 'embedded', adapter: { version: ruleVersion, target: 'board' } },
+    checks: { targetBuild: true, signed: true },
+    buildReceipt: { target: 'board', sourceDigest: 's1', path: 'demo.csproj', actual: 's2', exitCode: 0, evidence: 'log' }
+  };
+  for (const input of [
+    { ...confirmed, verifier: value }, { ...confirmed, actor: value },
+    { ...create, ruleVersion, project: project({}, { approvalRef: value }) },
+    { ...embedded, buildReceipt: { ...embedded.buildReceipt, evidence: value } },
+    { ...embedded, project: { ...embedded.project, adapter: { version: ruleVersion, target: value } },
+      buildReceipt: { ...embedded.buildReceipt, target: value } }
+  ]) expect(assessLifecycle(input).status).toBe('pause');
+  expect(assessLifecycle({ ...create, project: project({}, { approvalRef: value }) }).status).toBe('create');
+});
+
+test('2.1.1 trims identity before checking separation of duties', () => {
+  expect(assessLifecycle({ ...verify, ruleVersion, verifier: ' writer-A ' }).status).toBe('pause');
+  expect(assessLifecycle({ ...verify, ruleVersion, actor: ' writer-A ', verifier: 'writer-A' }).status).toBe('pause');
+});

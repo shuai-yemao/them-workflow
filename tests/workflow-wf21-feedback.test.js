@@ -48,3 +48,14 @@ test('history survives two migrations, reopening only the affected entry on fres
   expect(recover({ ...history, project: 'other' }).reason).toBe('project-mismatch');
   expect(recover({ ...history, currentDigest: 'changed' }).status).toBe('pause');
 });
+
+test('2.1.1 never interprets a prior plan or automatic pass as user acceptance', () => {
+  const { projectReview } = require('../skills/workflow-task-execution/scripts/recovery');
+  const decision = ruleVersion => projectReview({ ruleVersion, gate: 'H-03' });
+  expect(decision('2.1.0').meaning).toBe('plan');
+  expect(decision('2.1.1')).toEqual({ meaning: 'human-acceptance', executionAuthorized: false });
+  expect(decision('unknown').meaning).toBeNull();
+  for (const word of ['H-03 人工验收', '自动全绿仍待人工', '保持开放', '同版人工复验', '同步关闭']) {
+    expect(text).toContain(word);
+  }
+});

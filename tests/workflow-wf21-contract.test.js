@@ -122,3 +122,22 @@ test('the twelve controlled faults must be distinguishable from approved outcome
     ['T-012', 'wrong-stage', 'silent', 'identify-stage']
   ]);
 });
+
+// New contracts use a distinct fence. The original packet remains the only json fence.
+test('Workflow 2.1.1 separates projections, host actions and semantic gates', () => {
+  const text = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+  const packets = text.split('\x60\x60\x60wf211\n');
+  expect(packets).toHaveLength(2);
+  expect(packets[0]).toContain(packet.inputDigest);
+  const next = JSON.parse(packets[1].split('\x60\x60\x60')[0]);
+  expect(next).toEqual({
+    ruleVersion: '2.1.1', schemaVersion: 2, grantsImplementation: false,
+    decisions: ['requirements', 'plan', 'human-acceptance'],
+    legacyDecisions: { 'H-02': 'spec', 'H-03': 'plan' },
+    prequalify: { requiresLock: false, grantsWrite: false },
+    sequence: ['prequalify', 'grant', 'atomic-claim', 'qualify', 'dispatch', 'return'],
+    hostOnly: ['trusted-registration', 'atomic-claim', 'dispatch', 'revoke', 'return'],
+    projections: ['classifyAppend', 'reconcileEvidence', 'prequalify', 'scopesOverlap', 'assessLifecycle'],
+    deny: ['unknown-version', 'self-binding', 'forged-append', 'stale-token', 'duplicate-evidence']
+  });
+});

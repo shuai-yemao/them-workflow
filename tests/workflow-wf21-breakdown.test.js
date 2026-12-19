@@ -72,3 +72,20 @@ test('hidden dependencies, path overlap and real exclusive resources are separat
     noGroup: 'serial', prerequisiteNotVisible: 'wait', disjoint: 'parallel-candidate'
   });
 });
+
+test('2.1.1 bundles do not override the per-card grant or a missing dependency', () => {
+  for (const name of ['SKILL.md', 'references/task-template.md']) {
+    const text = fs.readFileSync(path.join(__dirname, '../skills/workflow-task-breakdown', name), 'utf8');
+    expect(text).toContain('合派只共享上下文');
+    expect(text).toContain('逐卡验权');
+    expect(text).toContain('核心路径优先');
+    expect(text).toContain('最小包');
+  }
+  const s = template.binding;
+  const grant = { ...s, active: true, source: 'test approval', scope: s.write_set };
+  expect(qualify({ ...s, grant }).actionAuthorized).toBe(true);
+  expect(qualify({ ...s, grant, task: 'unapproved-neighbour' }).actionAuthorized).toBe(false);
+  const source = { ...template.legacy.source, tasks: [{ id: 'child', dependsOn: ['unavailable'] }] };
+  expect(recover({ source, project: source.project, currentDigest: source.digest, target: '2.1.1' }))
+    .toMatchObject({ status: 'pause', executionAuthorized: false });
+});

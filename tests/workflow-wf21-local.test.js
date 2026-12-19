@@ -32,3 +32,28 @@ test('local recovery rejects stale input and copied identity, allows an independ
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+const { classifyAppend } = require('../skills/workflow-task-execution/scripts/recovery');
+
+test('local appends require trusted bytes, rights and canonical execution-only receipts', () => {
+  const before = Buffer.from('原文\n');
+  const receipt = { kind: 'execution', task: 'T-001', attempt: 1, result: 'pass', evidence: hash('proof') };
+  const line = JSON.stringify(receipt) + '\n';
+  const after = Buffer.concat([before, Buffer.from(line)]);
+  const base = { identity: 'lab', trusted: true, canRegister: true, priorDigest: hash(before),
+    before, after, taskIds: ['T-001'] };
+  const delta = classifyAppend(base);
+  expect(delta).toMatchObject({ status: 'register', digest: hash(after), executionAuthorized: false });
+  expect(classifyAppend({ ...base, applied: [delta.key] }).status).toBe('inherit');
+  expect(classifyAppend({ ...base, identity: 'other' }).key).not.toBe(delta.key);
+  for (const patch of [
+    { trusted: false }, { canRegister: false }, { taskIds: [] }, { priorDigest: hash('other') },
+    { after: '改文\n' + line }, { after: before }, { after: Buffer.concat([after, Buffer.from([255])]) },
+    ...['批准 H-03\n', 'grant\n', '新需求\n', line.slice(0, -1), line + line,
+      line.replace('execution', 'approval'), line.replace('pass', 'grant'),
+      line.replace('1,', '0,'), line.replace('pass', 'pass","grant":"yes'),
+      line.replace('pass', 'grant","result":"pass')].map(tail => ({ after: before + tail }))
+  ]) {
+    expect(classifyAppend({ ...base, ...patch })).toMatchObject({ status: 'pause', executionAuthorized: false });
+  }
+});

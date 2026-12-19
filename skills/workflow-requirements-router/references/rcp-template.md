@@ -25,12 +25,12 @@
 | `spec_overlays` | `[]` / `[human_review]` / `[versioned]` / `[human_review, versioned]` |
 | 风险原因 | `<影响范围、敏感性、不可逆性、协作复杂度、验证难度、嵌入式资源风险及证据>` |
 | 最低交付物 | `<提示词 / spec.md / spec.md + plan.md + task.md + 测试等>` |
-| 提问预算 | `risk_level / rationale / soft_limit / asked_count / question_ids / approved_extra`，按 request_id 跨会话延续 |
+| 提问预算 | `rule_version / topics / risk_level / rationale / hard_limit / asked_count / question_ids / approved_extra`，按 request_id 跨会话延续 |
 | 需求整体确认 | `requirements_revision / confirmed_revision / user_reply`，当前版本必须匹配 |
 | 原始输入与补全 | 原话、必要补充、潜在遗漏及异常、可选扩展；逐项附理由、来源与可信等级 |
 | delivery_mode | standard 或 FAST，记录风险依据与用户选择 |
 | 操作分工 work_mode | AI、AI_PARALLEL、MANUAL 或 HYBRID，按任务复核 |
-| 执行模式 | `auto_until_final_check`（H-03 通过后生效） |
+| 执行模式 | `auto_until_final_check`（2.1.1 方案通过且有实施权后生效；旧版核原 H-03 与操作权） |
 | 升级触发条件 | `<跨模块、公共接口、生产化、敏感数据、关键资源等>` |
 | 审批要求 | `none` / `review-gate` / `human-review` |
 
@@ -183,7 +183,7 @@ Challenge 阶段先读取仓库规则和项目证据，再按范围/非目标、
 
 Challenge 只输出基于证据的目的、可行性、范围和验收结论，不生成方案 A/B、不提供方案推荐、不要求用户选择。
 
-在对话中整体确认需求后才能进入正式 Review Gate；H-02 Spec 审查和 H-03 Plan/方案选择通过后，Task 生成、任务执行、AI 审查、测试和最终检查自动连续推进。原有行为变更、授权和证据缺口仍按对应门禁暂停。
+2.1.1 每轮首行展示对齐进度，跨入口不重置预算。同版提示词和摘要获 H-01 需求确认后自动核规格与四表，另记 H-02 方案审批、H-03 人工验收。仅旧版按以下语义接续。在对话中整体确认需求后才能进入正式 Review Gate；H-02 Spec 审查和 H-03 Plan/方案选择通过后，Task 生成、任务执行、AI 审查、测试和最终检查自动连续推进。原有行为变更、授权和证据缺口仍按对应门禁暂停。
 
 ```text
 purpose_conclusion: confirmed | user-confirmed | inferred | unverified

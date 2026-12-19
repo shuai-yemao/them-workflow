@@ -31,10 +31,14 @@ description: Spec 放行后的协作规划与分发：先读取用户初始方�
 
 ## 模式与审批边界
 
-- 标准模式先核对 H-02 已批准的实际规格版本，再独立编制 Plan，用户批准 H-03 且方案审查通过后才能拆分任务。
+2.1.1（Standard 与 FAST）按 H-01 需求确认、H-02 方案审批、H-03 人工验收记录。方案批准不授予实施或 Git 权限。先经 recoverLocal 核实身份、来源规则版和当前输入，再按 projectReview 的语义、原话、对象及版本判定。未知版或前置缺证只暂停相关项。新流程 H-01 后自动形成四表与规格，内部审查通过才规划；H-02 通过后可自动拆分，不等 H-03。FAST 可同页展示，按决定分录。在方案审批中先列用户思路，再列优化取舍、既有行为影响和验收实验；逐项关联明确回复。已同意范围不重复等待，新增越界影响暂停相关项，先告知并等待回复。
+
+以下两个旧版审批说明仅用于 2.0.0/2.1.0 已有记录，FAST 文件复用规则通用。
+
+- 旧版标准模式先核对 H-02 已批准的实际规格版本，再独立编制 Plan，用户批准 H-03 且方案审查通过后才能拆分任务。
 - 仅对 [Review Gate](../workflow-review-gate/SKILL.md) 放行的 `delivery_mode: FAST` 单项 lightweight，复用上游 `<project_root>/.ai/spec-workflow-docs/FAST-YYYYMMDD-<short-name>.md`。下文 Spec、Plan、Task 和反馈均指同页相应章节，按实际路径、章节 ID 和版本交接。保留四表及独立审查，不复制审批和证据，不另起 PLAN、TASK 或反馈文件。
-- FAST 可用一条明确回复同时确认事先展示的规格和最小方案。按顺序核实 H-02 的规格版本和范围、H-03 的方案版本及关联规格版本，再逐项登记对应回复依据。仅确认需求、只批方案、只批规格、沉默或旧版本均不授权实施。H-02 未通过不得推进正式规划；只批规格时允许继续完善方案，不得拆分或派发。两个版本均匹配且已有明确批准时不重复索要相同确认，仍须完成方案审查。
-- 修改方案后重新核实 H-03；若改变范围或需多人并行施工，暂停相关写入，按[风险表](../workflow-requirements-router/references/spec-rigor-by-risk.md)回审，保留需求 ID 和有效证据，重核受影响审批。既有行为变更、设备和 Git 授权仍独立核验。
+- 旧版 FAST 可用一条明确回复同时确认事先展示的规格和最小方案。按顺序核实 H-02 的规格版本和范围、H-03 的方案版本及关联规格版本，再逐项登记对应回复依据。仅确认需求、只批方案、只批规格、沉默或旧版本均不授权实施。H-02 未通过不得推进正式规划；只批规格时允许继续完善方案，不得拆分或派发。两个版本均匹配且已有明确批准时不重复索要相同确认，仍须完成方案审查。
+- 修改方案后重新核实对应方案决定（新版 H-02、旧版 H-03）；若改变范围或需多人并行施工，暂停相关写入，按[风险表](../workflow-requirements-router/references/spec-rigor-by-risk.md)回审，保留需求 ID 和有效证据，重核受影响审批。既有行为变更、设备和 Git 授权仍独立核验。
 
 ## 执行步骤
 
@@ -43,7 +47,7 @@ description: Spec 放行后的协作规划与分发：先读取用户初始方�
 3. 画出调用链，确认上层只依赖下层公开契约，识别 APP、Middleware、OS、BSP、Core、Driver 归属。
 4. 先查用户已给出的方案与证据，按下方成熟度规则复述后优化。只追问会改变结论且无法查明的缺口，默认一次一个问题。
 5. 按风险和真实取舍形成一个最优可行方案。只有备选路线在范围、兼容性、风险、资源、验证成本或回滚等方面存在实质差异时才提供备选；不能为了 `full` 模式强制生成 A/B。任何模式都不能超出已批准 Spec，扩展建议须先经用户确认。
-6. 输出方案供用户审查（H-03）；收到修改意见后按意见优化。随后审查分层、接口、文件范围、资源并发、生成边界、验证路径和提交里程碑；发现事实缺口或越出 `spec.md` 时阻塞并回传对应 Skill。
+6. 输出方案供用户审查（新版 H-02，旧版 H-03）；收到修改意见后按意见优化。随后审查分层、接口、文件范围、资源并发、生成边界、验证路径和提交里程碑；发现事实缺口或越出 `spec.md` 时阻塞并回传对应 Skill。
 7. 读取 [`references/capability-index.md`](./references/capability-index.md) 和 [`references/cross-plugin-capability-index.md`](./references/cross-plugin-capability-index.md)，为各阶段查找适配的专业 Skill，按下方能力基线记录未匹配项。调用前核验来源路径、插件版本和当前可用性；失效或不匹配时刷新索引/改选，不凭名称分配。
 8. 标准模式按 [`plan-template.md`](./references/plan-template.md) 生成 `<project_root>/.ai/spec-workflow-docs/PLAN-YYYYMMDD-<short-name>.md`。Spec、Plan、Task 和相关工作流交付物统一存放于 `.ai/spec-workflow-docs/`。日期和短需求名沿用上游 Spec 文件名中的日期与短名称；同一需求的 Plan 版本更新沿用原路径。使用上游 Spec 的实际路径和版本，声明最小时间目标、阶段 Agent/Skill、预期文件范围、里程碑提交点及修改既有行为前的用户等待门禁。
 9. 将 Spec 和已审查 Plan 交给 `workflow-task-breakdown` 生成有序、可验证的 Task，并按依赖交给 Task Execution。逐 Task 记录实际时间和代码变更；关键节点按已批准计划交 `them-delivery/tools-git` 本地提交。
@@ -51,7 +55,9 @@ description: Spec 放行后的协作规划与分发：先读取用户初始方�
 
 ## 规划能力基线
 
-H-03 送审前先列出候选与缺口，按模板 §8A 回填。候选角色不能代填真实实例、技能、工具可用性或独立签认。按以下投影交接，示例不产生权限。
+2.1.1 未绑定时只记录 candidateOnly、证据指针及失效条件。有宿主快照时先用 prequalify 核可用范围，不要求正式锁。下方旧投影和 qualify 样例只用于已核绑定，不得用示例值补齐缺口。
+
+方案送审前先列出候选与缺口，按模板 §8A 回填。候选角色不能代填真实实例、技能、工具可用性或独立签认。按以下投影交接，示例不产生权限。
 
 ```json
 {"wf21":1,"stage":"plan","source":"workflow-integration-plan","action":"plan","ruleVersion":"2.1.0","binding":["project","task","version","actor","inputDigest","mode","write_set"],"grantsImplementation":false}
@@ -71,7 +77,7 @@ H-03 送审前先列出候选与缺口，按模板 §8A 回填。候选角色不
 方案如何满足 SRP、OCP、LSP、ISP、DIP，列出可验证证据和无法满足时的阻塞条件。若方案
 依赖违反某项原则才能成立，不得将其作为可选方案继续分发。
 
-`prototype` 不生成 `plan.md`；`lightweight` 使用一个紧凑、可审查方案；`full` 也不强制生成 A/B，先优化用户方案或引导用户形成单一方案，只有重要真实取舍需要时才列出备选。Plan 未经 H-03 审查不得交给 Task Breakdown 或分发实现 Skill。
+`prototype` 不生成 `plan.md`；`lightweight` 使用一个紧凑、可审查方案；`full` 也不强制生成 A/B，先优化用户方案或引导用户形成单一方案，只有重要真实取舍需要时才列出备选。Plan 未经适用版本的方案审查不得交给 Task Breakdown 或分发实现 Skill。
 
 ### 方案输出要求
 
@@ -207,7 +213,7 @@ LVGL 采用单一 GUI 契约时，计划必须明确 `03_Platform/platform_middl
 
 `spec.md` 定义需求、工程约束、施工边界和验收要求；`plan.md` 记录用户方案/共同设计结论、审查通过的实施路线、阶段级 Agent/Skill 基线、时间目标和本地提交里程碑；`task.md` 记录有序任务、任务级分配、精确范围和任务提交切片。三者不得互相新增未确认范围，并统一写入 `<project_root>/.ai/spec-workflow-docs/`。标准模式的 Plan 使用 `PLAN-YYYYMMDD-<short-name>.md`，日期和短名称沿用关联 Spec，模板见 [`plan-template.md`](./references/plan-template.md)；Task Execution 负责按依赖实施。
 
-Plan 依据 Spec 中确认的小改动 5 分钟/大改动 40 分钟总墙钟目标安排最短充分路线。用户批准 Plan 后，对其中明确列出的本地里程碑提交范围形成预授权；实际 diff 超出批准文件/目标范围、修改既有功能且未完成用户等待门禁，或拟执行 push/merge/rebase/tag 等非本地写操作时不得继续。Plan 必须提供每个提交切片的目标和候选文件范围，Task Breakdown 再细化准确文件边界。
+Plan 依据 Spec 中确认的小改动 5 分钟/大改动 40 分钟总墙钟目标安排最短充分路线。仅用户明确授权的本地里程碑范围可列为预授权，缺证写 none；实际 diff 超出批准文件/目标范围、修改既有功能且未完成用户等待门禁，或拟执行 push/merge/rebase/tag 等非本地写操作时不得继续。Plan 必须提供每个提交切片的目标和候选文件范围，Task Breakdown 再细化准确文件边界。
 
 每个阶段的交接必须以 `spec.md` 为约束边界、以 `plan.md` 为实施路线、以 `task.md` 为执行顺序，并能回溯到 Review Gate 的四张清单和 Review-Package；阶段计划仍需明确现状表、边界表、文件修改表和验收表的对应关系，验收内容区分静态、主机、构建、目标运行和实物证据。执行交给下游 skill 后，由运行记录关联命令、绝对工作目录、产物哈希、重试和阻塞项；本 skill 只编排阶段与分发，不代替下游实现。
 
