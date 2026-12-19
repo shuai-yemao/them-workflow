@@ -67,6 +67,25 @@
 
 ## 审查结论与下一轮交接
 
+### 版本差异与动作核验
+
+此处在原交接章节内登记。每次变化保留旧版与新事件，禁止覆盖历史。无变化仍核原件、限制和适用性。
+
+| 项目键及对象版本 | 来源与目标摘要 | 变化种类及受影响 ID、下游 | 保留项与回审入口 | 主体、动作、允许路径 | 用户原话、有效期及撤销 | 资格缺口与独立复核 | 操作权及停点 |
+|---|---|---|---|---|---|---|---|
+| 待核 | 待核 | 待核 | 待核 | 待核 | 待核 | 待核 | 未授权 |
+
+以下为独立合成样例，实际审查只引用项目中的真实记录。首例核对已有资格但没有实施权的状态。次例从 input 出发，逐次令 changes 只有一项，id 为 a，kind 取 impact 的键，验证 a、b、c 受影响，d 保留有效证据。不得用样例发权。
+
+```json
+{"gateSample":{"stage":"gate","ruleVersion":"2.1.0","project":"A","task":"a","version":"v1","actor":"worker","inputDigest":"s1","mode":"general","write_set":["a.md"],"operation":"implement","orchestrator":"coordinator","method":"rules@1","standard":"local@1","verifier":"independent","verification":"replay","lock":"example-lock","risk":"local","rollback":"preserve","cap":{"identityAndPermission":true,"method":true,"tools":true,"standard":true,"verification":true,"ownership":true,"rollback":true},"host":{"actor":"worker","role":"implementer","active":true,"permitted":true,"current":true,"specialist":null,"method":"rules@1","standard":"local@1","verifier":"independent","independent":true,"required":["tests"],"resources":{"tests":{"state":"available","evidence":"sample"}},"lock":"example-lock","writable":["a.md"],"safety":"verified"},"grant":null}}
+```
+
+```json
+{"gateRecovery":{"input":{"source":{"project":"A","digest":"s1","version":"v1","tasks":[{"id":"a"},{"id":"b","dependsOn":["a"]},{"id":"c","dependsOn":["b"]},{"id":"d","state":"pass","evidenceValid":true}]},"project":"A","currentDigest":"s1","target":"2.1"},"impact":{"mapping":"rebind","verification":"reverify","route":"H-03","criteria":"H-02","scope":"H-02"}}}
+```
+
+
 | 分类 | 方案项 | 审查结论 | 证据或风险 | 所需动作 |
 |---|---|---|---|---|
 | 可采用 | `<proposal item>` | `<why it is valid>` | `<evidence>` | `<carry to checklist>` |

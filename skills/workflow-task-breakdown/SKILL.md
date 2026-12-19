@@ -42,7 +42,7 @@ description: 将已审查通过的 Plan 结合真实项目文件拆成最小充�
 1. `spec.md`：需求、约束、范围、禁止事项和验收边界；
 2. `plan.md`：用户选择并审查通过的实施路线；
 3. 目标项目真实文件、目录、构建配置、启动流程、日志和现有验证记录；
-4. `workflow-integration-plan` 的实现层 Skill 交接信息。
+4. `workflow-integration-plan` 的阶段能力基线及专业或通用依据。
 5. [`跨插件能力索引`](../workflow-integration-plan/references/cross-plugin-capability-index.md)，用于核实任务级 Skill 来源版本和当前可用性。
 
 以下任一条件不满足时，保持 `阻塞`，不得生成可交付的 `task.md`：
@@ -50,7 +50,7 @@ description: 将已审查通过的 Plan 结合真实项目文件拆成最小充�
 - `spec.md` 不存在、过期或门禁状态不是放行；
 - `plan.md` 不存在、状态不是 `approved`，或方案审查仍有未关闭阻塞；
 - 目标项目绝对路径未确认或无法访问；
-- 关键文件、依赖、接口、构建入口或验收条件无法由项目证据确认。
+- 关键既有文件、真实依赖、接口、外部入口或验收条件无法由项目证据确认。已明确由本卡创建的文件和入口仅登记预期缺席。
 
 如果新事实会改变 `spec.md` 的需求/约束或 `plan.md` 的实施路线，必须回传 `workflow-review-gate` 或 `workflow-integration-plan`，不得在任务拆解阶段静默修订。
 
@@ -68,7 +68,7 @@ description: 将已审查通过的 Plan 结合真实项目文件拆成最小充�
 2. 读取每个任务涉及的真实项目文件和构建/测试入口，确认任务名称、文件路径、符号、前置条件和验证命令不是凭空推测。
 3. 将计划拆成任务图：为每个任务分配唯一 ID，标出前置任务、可并行任务和串行边界；`lightweight` 必须证明单任务足以覆盖已放行范围，否则升级 `spec_rigor` 为 `full` 并回传 Review Gate。
 4. 检查任务粒度：每个任务只承担一个可描述的结果，修改范围连续且有限，完成后能够独立验证或明确验证前置条件。
-5. 为每个任务补齐执行步骤、输出物、验证方法、预期结果、失败处理和回滚方式，并从阶段级基线及共享能力索引分配一个主 Agent、必要协作 Agent、一个主实现 Skill 和必要辅助 Skill；分配须有证据和理由。
+5. 为每个任务补齐执行步骤、输出物、验证方法、预期结果、失败处理和回滚方式，并从阶段级基线及共享能力索引分配一个主 Agent、必要协作 Agent、按模式适用的唯一主实现 Skill 或版本化方法及必要辅助 Skill；分配须有证据和理由。
 6. 所分配的 Skill 必须在执行前从来源位置核实存在、可用且匹配；记录来源版本/commit SHA。失效或不匹配时刷新索引或选替代，不得仅凭名称分配。
 7. 将 Plan 中已批准的本地里程碑提交切片映射到具体 Task 和文件范围；不得新增未授权提交范围。可能影响既有行为/兼容性的 Task 必须标注“开始修改前通知并等待回复”。
 8. 按依赖关系拓扑排序形成最短安全执行顺序；发现循环依赖时阻塞并回传。
@@ -80,7 +80,7 @@ description: 将已审查通过的 Plan 结合真实项目文件拆成最小充�
 ### 必须满足
 
 - 一个任务只有一个主要目标和一个可观察完成结果；
-- 任务有明确的输入、输出、前置条件、主 Agent、协作 Agent、主实现 Skill 和辅助 Skill；
+- 任务有明确的输入、输出、前置条件、主 Agent、协作 Agent、实施模式、适用的主实现 Skill 或通用依据和辅助 Skill；
 - 任务之间通过文件、接口、产物或验证结果交接，不通过隐含口头约定交接；
 - 任务顺序由真实依赖决定，不按文档章节机械排列；
 - 每个任务至少有一个静态、主机、构建、目标运行或实物验证入口；
@@ -168,7 +168,10 @@ source_plan_ids: <plan IDs>
 source_spec_ids: <spec/checklist IDs>
 owner_agent: <canonical primary agent>
 support_agents: <canonical agents or none>
-owner_skill: <canonical primary implementation Skill>
+owner_skill: <专业模式唯一 canonical ID，其他模式 null，待核 pending>
+mode: <professional / general / MANUAL / HYBRID / blocked>
+outputs: <自建入口、测试、生成物及归属>
+method: <版本化实施依据与证据引用>
 supporting_skills: <canonical supporting Skills or none>
 allocation_evidence: <plan/spec/project evidence and reason>
 scope: <in-scope files and behavior>
@@ -197,6 +200,18 @@ blockers: <none or blockers>
 ## 交付优先级与实验准备
 
 P0 对应核心目标，P1 只用于必要正确性、安全和回归，必须标明依据的批准需求或验收 ID。P2、P3 只登记建议，确认实施后按新范围单独安排，不占用核心资源或延迟本轮交付。旧任务缺优先级时沿批准范围和原顺序执行，不擅自扩展。每个实验任务准备可复现的激励、采集信号与采样配置、参考结果、判定和停止条件、产物位置、执行主体及最小回传数据。先检查实际可用性，按需给出人工操作步骤。
+
+## 按证据拆分任务
+
+```json
+{"wf21":1,"stage":"breakdown","source":"workflow-task-breakdown","action":"split","ruleVersion":"2.1.0","binding":["project","task","version","actor","inputDigest","mode","write_set"],"grantsImplementation":false}
+```
+
+1. 先核项目键、根、输入摘要、规格和计划版本。宿主对旧任务调用 [recovery.js](../workflow-task-execution/scripts/recovery.js) 的 `recover({ source, project, target, currentDigest, changes })`。保留原顺序、锁、批准范围及未知字段。旧依赖名只做内存映射到 dependsOn，缺分组不推断并发。`actions[id]` 只表示当前首项，必须完整保留 `requiredActions[id]` 并按序处理。消除当前影响后重算剩余动作，再核操作权。不得以 H-02 覆盖重开，也不得用补字段代替复验。持锁或在途先等停写，映射变化只重绑受影响项，路线或判据改变分别退 H-03 或 H-02。预览不派工。
+2. 将每个真实输入列进 read_set 并标来源与版本，含测试夹具、模板、生成输入和前驱结果。自建工程、构建或测试入口列入 outputs 和 write_set，不得列为自身依赖。读取本人待修改文件的旧版时只允许明确前像。发现隐含依赖就停消费者、补边重审并重算任务图。按[冻结契约](../workflow-task-execution/references/execution-policy.md) 复用已定版独立样例，禁止读取其他在途版本。
+3. 按路径把 task_id、depends_on 映射为 id、dependsOn。宿主调用 [lifecycle.js](../workflow-task-execution/scripts/lifecycle.js) 的 `assessLifecycle({ project, task, state, actor, phase, canInspect, canWrite, toolReady, checkpoint, checks })`。precheck 核自建归属、目录和检查权，create 只规划受权补缺，verify 列真实入口与独立验证。缺失显式 null，用户同名差异先保全。空仓无提交允许预检，不支持隔离时按安全串行或暂停。
+4. 对每项实际绑定调用 [qualification.js](../workflow-task-execution/scripts/qualification.js) 的 `qualify(snapshot)`，stage 为 breakdown，operation 为 split。逐项列七项凭据、资源及独立验法，记录 mode、gaps、recovery、qualified 与 actionAuthorized。优先有证专业技能。仅宿主明确无适配技能且七项齐时用 general，真实实例、规范和方法须可复验。旧记录无模式沿用专业门禁。人工或混合列操作者、输入、步骤、预期、停止与交还条件。候选未实证保持 pending，缺必要工具、验法或互斥条件不可 ready。拆分不授予实施权限。
+5. 校验实际规范路径、别名、目录覆盖、缓存、临时区及独占许可。共享父目录缺失时计划以真实父路径短锁建目录，复查非链接、幂等创建再释放，子文件分别独占，不删除共享父目录。共享设备不能靠隔离消除竞争。仅路径冲突可另获授权隔离。真实依赖排序，前驱结果接入可见才重评。
 
 ## 并行资格与就绪判定
 

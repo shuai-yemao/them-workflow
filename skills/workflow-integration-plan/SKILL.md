@@ -44,10 +44,22 @@ description: Spec 放行后的协作规划与分发：先读取用户初始方�
 4. 先查用户已给出的方案与证据，按下方成熟度规则复述后优化。只追问会改变结论且无法查明的缺口，默认一次一个问题。
 5. 按风险和真实取舍形成一个最优可行方案。只有备选路线在范围、兼容性、风险、资源、验证成本或回滚等方面存在实质差异时才提供备选；不能为了 `full` 模式强制生成 A/B。任何模式都不能超出已批准 Spec，扩展建议须先经用户确认。
 6. 输出方案供用户审查（H-03）；收到修改意见后按意见优化。随后审查分层、接口、文件范围、资源并发、生成边界、验证路径和提交里程碑；发现事实缺口或越出 `spec.md` 时阻塞并回传对应 Skill。
-7. 读取 [`references/capability-index.md`](./references/capability-index.md) 和 [`references/cross-plugin-capability-index.md`](./references/cross-plugin-capability-index.md)，为各阶段选择执行 Skill。调用前核验来源路径、插件版本和当前可用性；失效或不匹配时刷新索引/改选，不凭名称分配。
+7. 读取 [`references/capability-index.md`](./references/capability-index.md) 和 [`references/cross-plugin-capability-index.md`](./references/cross-plugin-capability-index.md)，为各阶段查找适配的专业 Skill，按下方能力基线记录未匹配项。调用前核验来源路径、插件版本和当前可用性；失效或不匹配时刷新索引/改选，不凭名称分配。
 8. 标准模式按 [`plan-template.md`](./references/plan-template.md) 生成 `<project_root>/.ai/spec-workflow-docs/PLAN-YYYYMMDD-<short-name>.md`。Spec、Plan、Task 和相关工作流交付物统一存放于 `.ai/spec-workflow-docs/`。日期和短需求名沿用上游 Spec 文件名中的日期与短名称；同一需求的 Plan 版本更新沿用原路径。使用上游 Spec 的实际路径和版本，声明最小时间目标、阶段 Agent/Skill、预期文件范围、里程碑提交点及修改既有行为前的用户等待门禁。
 9. 将 Spec 和已审查 Plan 交给 `workflow-task-breakdown` 生成有序、可验证的 Task，并按依赖交给 Task Execution。逐 Task 记录实际时间和代码变更；关键节点按已批准计划交 `them-delivery/tools-git` 本地提交。
 10. 全部任务完成且代码产物就绪后，先对照 Spec 执行最终 Verify，再交给 Final Review；Review 通过后生成验收反馈文档。Verify 偏差回到 Spec。不得因时限目标跳过必要的用户决策或质量门禁。
+
+## 规划能力基线
+
+H-03 送审前先列出候选与缺口，按模板 §8A 回填。候选角色不能代填真实实例、技能、工具可用性或独立签认。按以下投影交接，示例不产生权限。
+
+```json
+{"wf21":1,"stage":"plan","source":"workflow-integration-plan","action":"plan","ruleVersion":"2.1.0","binding":["project","task","version","actor","inputDigest","mode","write_set"],"grantsImplementation":false}
+```
+
+1. 宿主核项目键、根、版本、输入摘要、任务范围与当前权限。按[执行契约](../workflow-task-execution/references/execution-policy.md)提供快照，调用 [qualification.js](../workflow-task-execution/scripts/qualification.js) 的 `qualify(snapshot)`。stage 和 operation 均取 plan。逐项记录 cap、host 观测与来源、风险、标准、独立复验、写集、锁和回退。无实证保持 pending，不为填表抢锁。记录 qualified、mode、gaps、recovery 与 actionAuthorized，后者仅指当前操作。下阶段重核，规划权、资格和 H-03 都不授予实施权。
+2. 优先核对唯一适配的专业实现技能及其实际版本。仅在宿主已证无适配技能、真实主体和七项条件齐备时使用有版本依据的 general。专业工具或许可失效先核同操作等效证据，不能直接降级绕过。旧记录缺模式沿用原专业约束。MANUAL 或 HYBRID 列操作者、输入、步骤、预期、停点、最小回传及恢复条件，未交还保持等待。必要条件不足只阻塞受影响链。
+3. 按入口调用 [lifecycle.js](../workflow-task-execution/scripts/lifecycle.js) 的 `assessLifecycle({ project, task, state, actor, phase: 'precheck', canInspect })`。提供真实类型、路径归属、缺失标记 null、预期摘要、检查授权与范围，记录 status、required 和恢复条件。空目录或空仓不要求先有自建产物。已有工程缺真实入口或出现同名冲突时保留原件并暂停该路径。规划后续 create 与 verify 两步，前者需工具、写权和有效检查点，后者需真实证据与独立签认。工具未测或无法验证的层不可写成完成。入口、主体、环境或权限变化时重核受影响行。
 
 ## 阻塞与失败处理
 
@@ -138,7 +150,7 @@ task.md：<absolute path>
 关键串行链：<task IDs>
 可并行组：<groups or none>
 阶段级 Agent/Skill 基线：<plan.md 第 8A 节>
-唯一主实现 Skill：<canonical skill id>
+执行模式与候选：<professional / general / MANUAL / HYBRID / blocked，专业模式列唯一主实现 Skill，其他列依据和待核项>
 下一步：<自动交给 workflow-task-execution 或回传 workflow-integration-plan>
 ```
 
@@ -211,7 +223,7 @@ Plan 依据 Spec 中确认的小改动 5 分钟/大改动 40 分钟总墙钟目�
 - MCU/厂商库交给 [`platform_mcu`](../../references/shared/skills/platform/platform_mcu/SKILL.md) 或 [`vendor_mcu`](../../references/shared/skills/vendor/vendor_mcu/SKILL.md)；目标工程完整保留在 `05_Vendor/vendor_mcu/{stm32,at32,esp32}/`。
 - RTOS 底座交给 [`vendor_rtos`](../../references/shared/skills/vendor/vendor_rtos/SKILL.md)，目标工程完整保留在 `05_Vendor/vendor_rtos/`；中间件和算法分别交给对应 `vendor_*` Skill，物理路径统一为 `05_Vendor/vendor_middleware/<selected-library>/` 与 `05_Vendor/vendor_algorithm/<selected-library>/`。
 
-分发表（请求事实 → 实现层 Skill）与 Router 的分发依据一致；本 Skill 为每个阶段记录一个主实现 Skill 和必要的 Agent/辅助 Skill 基线，但不执行代码；实际分配读取共享跨插件能力索引并在调用前核实可用性。
+分发表（请求事实 → 实现层 Skill）与 Router 的分发依据一致；本 Skill 按 §8A 分列候选与实证，专业模式每个阶段记录一个主实现 Skill 和必要的 Agent/辅助 Skill 基线，但不执行代码；实际分配读取共享跨插件能力索引并在调用前核实可用性。
 
 ## 安全与边界
 

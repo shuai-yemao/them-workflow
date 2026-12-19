@@ -37,6 +37,22 @@ RCP 是内部结构化状态，不生成用户项目中的 RCP Markdown。Router
 
 ## 执行步骤
 
+### 先核项目边界与可复用证据
+
+以下步骤在读取历史反馈、恢复审批、选用快路径或调用专业工具前执行。范围包括嵌入式工程、C#、Python、数据分析、纯文档、MATLAB、Simulink 和混合工程。下文 MCU、HAL、目标板与嵌入式 Skill 仅用于适配的工程层。每项决定保留原话或证据位置、版本、时间、摘要、适用范围、可信程度和失效条件。未实测的状态一律标为未知。
+
+1. 用稳定项目键、规范化真实根目录、需求 ID 和对象版本核索引。跨项目同名立即隔离，禁止带入旧绑定、反馈、审批、授权和锁。根变化先核迁移归属。版本不同只比较差异，旧记录按原规则解释，缺模式不可自动改为通用。缺索引回查本项目原件，无可信来源则暂停相关恢复。新增映射需要状态写权，缺权只回传待登记快照。
+2. 冷启动按规则、项目索引、目标章节、必要原件读取。有有效摘要时仅查索引、变化、相关开放反馈及当前权限与输入，失效部分回源。核宿主、实例、工具及许可与原证据一致，换主体只参考相同环境事实。比较命中与冷启动的实际读集、字节、探测次数、等待和验收质量，未测不宣称提速。终审仍读全套有效输入。
+3. 具备 Node 的宿主从插件根只读加载 `skills/workflow-task-execution/scripts/` 下的三个 CommonJS 入口，按[同版契约](../workflow-task-execution/references/execution-policy.md)提交已核实快照。无可运行入口时按同版表逐项核对，记录证据层级，等价性不明就停相关决定。下列调用不创建文件、不认领、不执行迁移。
+   - 将工程分类为 `c# / python / data / document / matlab / simulink / mixed`，按层选择。嵌入式专用入口保留原芯片、编译和目标验证约束，未知类型先补证。向 `lifecycle.js` 的 `assessLifecycle` 提交 project、task、actor、canInspect、state 和 phase=precheck。对空目录、无提交仓、半成品和已有工程核入口归属与检查点。自建入口缺席可预检，创建与验证须另行核权，冲突或缺工具不能报完成。
+   - 有旧版时向 `recovery.js` 的 `recover` 提交项目键、source（含来源版本、摘要和任务图）、currentDigest、target、applied、changes。只读记录差异、affected、actions、review 及检查点；已有有效结果跳过，关闭反馈有反证才重开，未停写不得接管。首次创建没有旧版时明确标记不适用。仅将 `actions[id]` 视为当前首项，完整保留 `requiredActions[id]` 并按序处理。每次消除一项影响后重算其余待办，再核操作权。H-02 放行不能覆盖重开要求，补字段不能代替复验。
+   - 只探测本操作必要的能力。向 `qualification.js` 的 `qualify(snapshot)` 提交下表绑定、stage=router、实际待评操作、规则版、七项 cap、宿主核实的身份与专业依据、工具、规范、独立验法、写锁及风险回退。目录名或候选名不能代替实例。记录 mode、qualified、gaps、recovery 和独立的 actionAuthorized。只作分类，切换阶段重新核权。专业优先，无专用技能且证据齐可通用；必要工具失效须有已核等效方式。人工或混合交接未回报不得判通过。
+4. 网络非必要且本地依据有效时继续。关键依据缺失只暂停相关任务和依赖链，连同来源、受影响范围及恢复条件交质疑入口。可核验的不重复询问，保留原提问预算。以下投影供独立复核，不能证明宿主已运行。
+
+```json
+{"wf21":1,"stage":"router","source":"workflow-requirements-router","action":"classify","ruleVersion":"2.1.0","binding":["project","task","version","actor","inputDigest","mode","write_set"],"grantsImplementation":false,"key":["project","root","request","version"],"onMismatch":"isolate","phase":"precheck","cold":["rules","index","relevant-sections","missing-evidence"],"hit":["index","changes","open-feedback","permission-and-input"],"modules":["assessLifecycle","recover","qualify"],"offline":{"validLocal":"continue","criticalMissing":"challenge"},"challenge":"workflow-requirements-challenge"}
+```
+
 ### 实验前提
 
 先核实用户实验能力、可用工具和设备、许可、可采集信号、单位及安全停止条件。按项目类型组合适用专业技能，先查已有脚本与基线。缺知识时给通俗解释和最小安全操作，缺条件时指出哪些判据尚不可验证。向 Spec 传递每项可观察目标、证据等级及阈值来源。

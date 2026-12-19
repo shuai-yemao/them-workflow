@@ -41,6 +41,19 @@
 }
 ```
 
+### 签认与来源对照
+
+| 需求与批准原件 | 实际差异与写集 | 实现、验证、终审实例 | 历史动作与当时有效许可 | 资格复算与当前失效项 | 加载来源、结果版与独立日志 | 反例与拒绝依据 | 未验证及回传 |
+|---|---|---|---|---|---|---|---|
+| 待核 | 待核 | 三者分离 | 不产生新授权 | 待核 | 待核 | 待核 | 未验 |
+
+以下仅为合成审查输入。以 sample 复算历史实施资格，以 history 查有效、失证及在途旧卡。对同一已验输入每次只改变一项，主写者兼验或兼审、候选自批、签认身份不符、错源加载、静态冒充现场、过期证据和路径越界均须拒绝。分别记录原始观察、预期、实际、差异、责任人和停止范围。静态表不证明真实加载及现场验收。发现遗漏交原责任人执行下述受限整改，终审者保持只读。
+
+```json
+{"reviewCases":{"valid":"accept","self-verification":"blocked","self-review":"blocked","self-approval":"blocked","forged-signature":"blocked","fake-load":"blocked","static-as-host":"blocked","stale":"blocked","outside-scope":"blocked"},"sample":{"stage":"review","ruleVersion":"2.1.0","project":"A","task":"a","version":"v1","actor":"worker","inputDigest":"s1","mode":"general","write_set":["a.md"],"operation":"implement","orchestrator":"coordinator","method":"rules@1","standard":"local@1","verifier":"independent","verification":"replay","lock":"example-lock","risk":"local","rollback":"preserve","cap":{"identityAndPermission":true,"method":true,"tools":true,"standard":true,"verification":true,"ownership":true,"rollback":true},"host":{"actor":"worker","role":"implementer","active":true,"permitted":true,"current":true,"specialist":null,"method":"rules@1","standard":"local@1","verifier":"independent","independent":true,"required":["tests"],"resources":{"tests":{"state":"available","evidence":"sample"}},"lock":"example-lock","writable":["a.md"],"safety":"verified"},"grant":{"project":"A","task":"a","version":"v1","operation":"implement","actor":"worker","inputDigest":"s1","active":true,"source":"historical-only","scope":["a.md"]}},"history":{"source":{"project":"A","digest":"s1","version":"v1","tasks":[{"id":"valid","state":"pass","evidenceValid":true},{"id":"expired","state":"pass","evidenceValid":false},{"id":"busy","state":"in_progress","lock":"old"}]},"project":"A","currentDigest":"s1","target":"2.1"}}
+```
+
+
 ## 输出
 
 审查报告必须固定包含以下字段：

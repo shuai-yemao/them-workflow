@@ -42,9 +42,9 @@
 
 ## 3. 任务索引
 
-| 顺序 | task_id | 任务名称 | 前置任务 | 并行组 | 主 Agent | 主实现 Skill | 辅助 Skill | 验证等级 | 状态 |
+| 顺序 | task_id | 任务名称 | 前置任务 | 并行组 | 主 Agent | 实施模式及依据 | 辅助 Skill | 验证等级 | 状态 |
 |---:|---|---|---|---|---|---|---|---|---|
-| 1 | T-001 | `<one-line result>` | `none` | `none` | `<canonical agent>` | `<canonical skill>` | `<skills or none>` | `<level>` | `ready/blocked` |
+| 1 | T-001 | `<one-line result>` | `none` | `none` | `<canonical agent>` | `<专业技能或版本化方法>` | `<skills or none>` | `<level>` | `ready/blocked` |
 
 ## 4. 任务详情
 
@@ -70,7 +70,11 @@
 | source_spec_ids | `<spec/checklist IDs>` |
 | owner_agent | `<canonical primary agent>` |
 | support_agents | `<canonical agents or none>` |
-| owner_skill | `<canonical primary implementation Skill>` |
+| owner_skill | 专业模式唯一 canonical ID，其他模式 null，未核 pending |
+| mode | professional / general / MANUAL / HYBRID / blocked，旧无模式按专业约束 |
+| method | 版本化专业依据、规范、实际主体及独立验法引用 |
+| outputs | 自建入口、归属、预期缺席、创建与验收步骤 |
+| binding | 项目、输入及前驱摘要、七项凭据、操作权、锁和交还条件 |
 | supporting_skills | `<canonical supporting Skills or none>` |
 | allocation_evidence | `<plan/spec/project evidence and reason>` |
 | capability_source_version | `<plugin id, source path, plugin version or commit SHA, availability check>` |
@@ -151,6 +155,36 @@
 - 重试/降级：`<bounded behavior>`
 - 回滚：`<reversible action>`
 - 回传条件：`<when to stop and return upstream>`
+
+### 拆分投影与冲突表
+
+下例只用于核对结构。example 从已冻结计划取任务 D1，decision 是假设工具与写权已核后的创建意图。binding 仅示范拆分资格，不含实施授权。旧任务保留原顺序和在途锁。实际填写时替换示例身份和证据，未核不得认领。
+
+```json
+{
+  "wf21":1,
+  "example":{"id":"D1","project":"demo","dependsOn":[],"read_set":["source@s1"],"write_set":["demo.csproj"],"outputs":["demo.csproj"],"decision":"create"},
+  "binding":{
+    "stage":"breakdown","operation":"split","ruleVersion":"2.1.0","project":"demo","task":"D1","version":"v1",
+    "inputDigest":"d4467ea606ef5358083d4adcb0ef66a76b2293ae3a7922557fa80a5cff23ec13",
+    "mode":"general","actor":"worker-B","orchestrator":"scheduler","verifier":"verifier-C",
+    "method":"adapter@1","standard":"standard@1","verification":"independent build",
+    "write_set":["demo.csproj"],"lock":"task-scope","risk":"local","rollback":"preserve existing files",
+    "cap":{"identityAndPermission":true,"method":true,"tools":true,"standard":true,"verification":true,"ownership":true,"rollback":true},
+    "host":{
+      "actor":"worker-B","role":"implementer","active":true,"permitted":true,"current":true,"specialist":null,
+      "method":"adapter@1","standard":"standard@1","verifier":"verifier-C","independent":true,
+      "writable":["demo.csproj"],"lock":"task-scope","safety":"verified",
+      "required":["sdk"],"resources":{"sdk":{"state":"available","evidence":"sdk-log"}}}
+  },
+  "legacy":{"source":{"project":"demo","digest":"old-1","version":"2.0.0","tasks":[{"id":"old-2","lock":"in-use"},{"id":"old-1"}]},"schedule":"serial"},
+  "conflicts":{
+    "hiddenRead":"add-edge-and-recheck","ownOutput":"remove-self-input","missingResource":"blocked",
+    "parentMissing":"short-lock-recheck","pathOnly":"detached-or-serial","sharedDevice":"serial",
+    "noGroup":"serial","prerequisiteNotVisible":"wait","disjoint":"parallel-candidate"
+  }
+}
+```
 
 ## 5. 任务级验收汇总
 

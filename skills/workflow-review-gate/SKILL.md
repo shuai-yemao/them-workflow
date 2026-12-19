@@ -181,7 +181,20 @@ Spec 只能由已确认的需求、项目证据和 Review-Package 整合生成�
 - 最终代码/变更集的独立 Review 编排交给 [`workflow-final-review`](../workflow-final-review/SKILL.md)；必要注释、公开 API Doxygen 与格式检查交给 Project Management `embedded-coding-standard`；Cppcheck/MISRA 交给 `static-analysis`；一般缺陷审查交给 `embedded-bug-hunter`；Map/内存分析、单元测试与项目验证分别按需调用 `memory-analysis`、`embedded-unit-test-generator` 及项目现有构建/目标验证入口。
 - 分层审计、迁移路线、文件级改造顺序与实现层分发交给 [`workflow-integration-plan`](../workflow-integration-plan/SKILL.md)。
 - H-02 是 Spec 级用户审查闸门。FAST 同页 H-02 记录为 approved 且版本与范围匹配时等同规格已批。Spec 未记录 `用户审查状态: approved` 前不得进入 Plan。
-- H-03 方案批准后不设置例行用户审查；Task、执行、AI 审查、测试和最终检查由下游自动完成。
+- H-03 方案批准后不设置例行用户审查。可在已授权范围内自动推进，方案批准只确认方案，不能推导实施、实验、设备或 Git 操作权限。缺实施许可时保留审批并等待，不认领、不派工。
+
+## 增量审查与动作边界
+
+审查输出只决定审查范围。以下约束同时适用于 Standard、FAST 和历史接续。兼容旧记录时保留原审批对象、用户原话、限制及锁，缺模式按旧注册规则解析，缺操作权不推定为有权。工程事实或关键验法不足时仍按原门禁阻塞。
+
+```json
+{"wf21":1,"stage":"gate","source":"workflow-review-gate","action":"review","ruleVersion":"2.1.0","binding":["project","task","version","actor","inputDigest","mode","write_set"],"grantsImplementation":false}
+```
+
+1. 宿主先核项目键、版本、输入摘要和审批原话。按审查包将来源快照、当前摘要、变换和变化项交 [恢复判定](../workflow-task-execution/scripts/recovery.js) 的 recover(input)。actions[id] 仅表示当前首项，须完整保留 requiredActions[id] 并按序处理。每项影响消除后重算余项，再核操作权。H-02 回审不得覆盖反证重开，补字段不得替代复验。只读比较 affected、actions、review、reason。错项目、源漂移或引用不明先暂停并回源。保留旧锁，未确认停写不转移所有权。
+2. 映射变化仅重核相关绑定，验法增强但目标不变只补证。技术路线实变回 H-03。需求、范围或判据变化先回 H-02，再对受影响的方案、下游批准和证据重审。多项并存保留各自原因，按直接及传递依赖暂停，已证无关的分支和有效历史批准继续。恢复原路线也须重核对象版和适用范围。
+3. 宿主用 [资格判定](../workflow-task-execution/scripts/qualification.js) 的 qualify(snapshot) 核候选实施者。stage 为 gate，action 为 review，operation 是被核对的具体动作。核对真实身份、规范、证据、完整写集与风险，分别记录 qualified、gaps、actionAuthorized。无可执行入口时按同版契约人工逐项核对并标注未运行，无法证明等价就暂停。
+4. 用最新授权原件核有效期、撤销、动作、主体、项目、版本、输入摘要及允许路径，重核模式与阶段。仅同对象、同动作且有效的许可可用于该动作。探测、实施、安装、加载、切换、恢复不得互授。宿主负责重验独立性和失效条件，资格通过或 actionAuthorized 单项为真均不得在此直接派工。人工与混合待回传，交接后由执行入口重新核权、核依赖和唯一认领。
 
 ## 参考
 

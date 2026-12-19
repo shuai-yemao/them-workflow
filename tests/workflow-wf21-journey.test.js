@@ -1,0 +1,193 @@
+'use strict';
+
+// Only the three imported functions execute here. Skill projections and injected
+// traces are interface evidence, not observations of running host agents.
+const fs = require('node:fs');
+const path = require('node:path');
+const { isDeepStrictEqual } = require('node:util');
+const { qualify } = require('../skills/workflow-task-execution/scripts/qualification');
+const { assessLifecycle } = require('../skills/workflow-task-execution/scripts/lifecycle');
+const { recover } = require('../skills/workflow-task-execution/scripts/recovery');
+const catalog = require('../skill-map.json').skills;
+
+function packet(id, key, file = 'SKILL.md') {
+  const entries = catalog.filter(entry => entry.id === id);
+  expect(entries).toHaveLength(1);
+  expect(entries[0].sourcePath).toBe('skills/' + id);
+  const raw = fs.readFileSync(path.resolve(__dirname, '..', entries[0].sourcePath, file), 'utf8');
+  const packets = [...raw.matchAll(/\x60{3}json\r?\n([\s\S]*?)\r?\n\x60{3}/g)]
+    .map(match => JSON.parse(match[1])).filter(row => Object.hasOwn(row, key));
+  expect(packets).toHaveLength(1);
+  return packets[0];
+}
+
+const policy = packet('workflow-task-execution', 'cases', 'references/execution-policy.md');
+const { project, task, binding, dispatch } = policy.input;
+const stages = [
+  ['router', 'workflow-requirements-router', 'classify'],
+  ['gate', 'workflow-review-gate', 'review'],
+  ['plan', 'workflow-integration-plan', 'plan'],
+  ['breakdown', 'workflow-task-breakdown', 'split'],
+  ['execution', 'workflow-task-execution', 'claim'],
+  ['review', 'workflow-final-review', 'audit']
+];
+const keys = ['project', 'task', 'version', 'actor', 'inputDigest', 'mode', 'write_set'];
+const entries = stages.map(([, id]) => packet(id, 'wf21'));
+const challenge = packet('workflow-requirements-challenge', 'wf21');
+const feedback = packet('workflow-acceptance-feedback', 'wf21');
+
+function common() {
+  return {
+    ...binding, project: project.key, task: task.id, version: task.version,
+    inputDigest: policy.inputDigest, ruleVersion: policy.ruleVersion, orchestrator: 'scheduler',
+    cap: Object.fromEntries(binding.cap.map(key => [key, true])),
+    host: {
+      actor: binding.actor, role: 'implementer', active: true, permitted: true, current: true,
+      specialist: null, method: binding.method, standard: binding.standard,
+      independent: true, verifier: binding.verifier, writable: task.write_set, lock: dispatch.lock,
+      required: ['test'], resources: { test: { state: 'available', evidence: binding.toolEvidence } },
+      safety: 'verified'
+    }
+  };
+}
+
+// The same frozen input has two independent observations: supported, and
+// missing verification. Each entry supplies its own field projection and action.
+function observe(entry) {
+  const snapshot = common();
+  const fields = Object.fromEntries(entry.binding.map(key => [key, snapshot[key]]));
+  const input = { ...snapshot, ...fields, stage: entry.stage, ruleVersion: entry.ruleVersion };
+  const good = qualify(input);
+  const missing = qualify({ ...input, host: { ...input.host, independent: false } });
+  return {
+    stage: entry.stage, source: entry.source, version: entry.ruleVersion,
+    action: entry.action, fields, grants: entry.grantsImplementation,
+    good: [good.mode, good.gaps, good.actionAuthorized],
+    missing: [missing.mode, missing.gaps, missing.actionAuthorized]
+  };
+}
+
+const observed = entries.map(observe);
+const expected = stages.map(([stage, source, action]) => ({
+  stage, source, version: '2.1.0', action, grants: false,
+  fields: {
+    project: 'demo', task: 'D1', version: 'v1', actor: 'writer-A',
+    inputDigest: policy.inputDigest, mode: 'general', write_set: ['demo.csproj']
+  },
+  good: ['general', [], false], missing: ['blocked', ['verification'], false]
+}));
+
+function mismatches(rows) {
+  return expected.filter((item, index) => !isDeepStrictEqual(rows[index], JSON.parse(JSON.stringify(item)))).map(item => item.stage);
+}
+
+test('six independent canonical projections match the frozen binding and action table', () => {
+  const sample = JSON.parse(JSON.stringify(observed));
+  expect(mismatches(sample)).toEqual([]);
+  for (const entry of entries) {
+    expect(entry.binding).toEqual(keys);
+    expect(entry.wf21).toBe(1);
+  }
+});
+
+const faults = [
+  ['wrong binding', row => { row.fields.actor = 'other'; }],
+  ['lost field', row => { delete row.fields.inputDigest; }],
+  ['old version', row => { row.version = '2.0.0'; }],
+  ['wrong approval', row => { row.grants = true; }],
+  ['unsafe acceptance', row => { row.missing = ['general', [], true]; }],
+  ['false rejection', row => { row.good = ['blocked', ['method'], false]; }]
+];
+
+describe.each(stages)('%s controlled trace', (stage, source) => {
+  test.each(faults)('%s is isolated and clears on restoration', (_, inject) => {
+    const position = entries.findIndex(entry => entry.source === source);
+    const rows = JSON.parse(JSON.stringify(observed));
+    inject(rows[position]);
+    expect(mismatches(rows)).toEqual([stage]);
+    rows[position] = observe(packet(source, 'wf21'));
+    expect(mismatches(rows)).toEqual([]);
+  });
+});
+
+test('router precheck and challenge preserve gaps without a claim', () => {
+  expect(challenge).toMatchObject({
+    source: entries[0].challenge, stage: 'challenge', action: 'clarify',
+    ruleVersion: policy.ruleVersion, grantsImplementation: false, candidate: 'unbound',
+    preserve: ['source', 'version', 'gaps', 'affected', 'recovery']
+  });
+  const start = { project, task, actor: binding.actor, state: 'empty', canInspect: true };
+  expect(assessLifecycle({ ...start, phase: entries[0].phase })).toMatchObject({
+    status: 'precheck', create: [], required: ['build', 'test', 'signed']
+  });
+  expect(assessLifecycle({ ...start, phase: 'create', toolReady: false }).status).toBe('pause');
+});
+
+test('stage-specific evidence distinguishes a plan candidate from a bound writer', () => {
+  const gate = packet(stages[1][1], 'gateSample', 'references/implementation-plan-review-package.md');
+  const plan = packet(stages[2][1], 'snapshot', 'references/plan-template.md');
+  const split = packet(stages[3][1], 'example', 'references/task-template.md');
+  const review = packet(stages[5][1], 'reviewCases', 'references/prompt-contract.md');
+  expect(qualify(gate.gateSample)).toMatchObject({ qualified: true, actionAuthorized: false });
+  expect(qualify(plan.candidateOnly).qualified).toBe(false);
+  expect(qualify(plan.snapshot).mode).toBe('general');
+  expect(split.example.write_set).toEqual(task.write_set);
+  expect(qualify(split.binding)).toMatchObject({ qualified: true, actionAuthorized: false });
+  expect(entries[4].decisions['plan-approved']).toBe('deny');
+  expect(entries[4].decisions['old-token']).toBe('deny');
+  expect(review.reviewCases['self-verification']).toBe('blocked');
+  expect(qualify(review.sample).actionAuthorized).toBe(true);
+  expect(entries[5].grantsImplementation).toBe(false);
+});
+
+test('feedback cannot revive authority; reapproval does not discharge a separate reopening', () => {
+  expect(feedback).toMatchObject({
+    stage: 'feedback', source: 'workflow-acceptance-feedback', action: 'feedback',
+    duplicate: 'keep-closed', ruleVersion: '2.1.0', grantsImplementation: false
+  });
+  const source = { project: project.key, version: 'v1', digest: project.sourceDigest,
+    tasks: [{ id: 'D', state: 'closed' }, { id: 'E', state: 'closed' }] };
+  const base = { project: project.key, source, currentDigest: source.digest, target: feedback.ruleVersion };
+  const evidence = { id: 'D', kind: 'counterevidence' };
+  const first = recover({ ...base, changes: [{ id: 'D', kind: 'criteria' }, evidence] });
+  expect(first.actions.D).toBe('H-02');
+  expect(first.requiredActions.D).toEqual(['H-02', 'reopen']);
+  expect(first.actions.E).toBe(feedback.duplicate);
+  // The caller keeps all undisposed changes after processing just H-02.
+  const remaining = recover({ ...base, changes: [evidence] });
+  expect(remaining.requiredActions.D).toEqual(['reopen']);
+  expect(remaining.executionAuthorized).toBe(false);
+  expect(recover({ ...base, applied: [remaining.key] }).additions).toEqual([]);
+  expect(recover({ ...base, project: 'other' }).reason).toBe('project-mismatch');
+});
+
+test('manual no-Node comparison table is bounded to the same version and evidence', () => {
+  // Fixed manual answers. This does not claim the host was actually deprived of Node.
+  const manual = [
+    ['binding', 'no-specialty-all-seven', 'general', qualify(common()).mode],
+    ['binding', 'self-verification', 'blocked', qualify({ ...common(), verifier: binding.actor }).mode],
+    ['project', 'empty', 'precheck', assessLifecycle({
+      project, task, state: 'empty', canInspect: true, actor: binding.actor
+    }).status],
+    ['dispatch', 'expired', 'deny', entries[4].decisions.expired],
+    ['recovery', 'criteria-changed', 'H-02', recover({
+      source: { project: project.key, version: task.version, digest: project.sourceDigest, tasks: [task] },
+      project: project.key, currentDigest: project.sourceDigest, target: policy.ruleVersion,
+      changes: [{ id: task.id, kind: 'criteria' }]
+    }).status]
+  ];
+  for (const [contract, event, answer, automated] of manual) {
+    expect(policy.cases[contract].find(row => row[0] === event)[1]).toBe(answer);
+    expect(automated).toBe(answer);
+  }
+  expect(policy.baseline.legacy).toBe('canonical-required');
+  expect(policy.baseline.runtime).toBe('unverified');
+});
+
+test.each([0, 1, 3, 4, 5].map(i => stages[i][1]).concat('workflow-acceptance-feedback'))(
+  '%s must explicitly consume the full requiredActions ledger', id => {
+    const text = fs.readFileSync(path.resolve(__dirname, '..', 'skills', id, 'SKILL.md'), 'utf8');
+    expect({ source: id, consumesAll: /\brequiredActions\b/.test(text) })
+      .toEqual({ source: id, consumesAll: true });
+  }
+);

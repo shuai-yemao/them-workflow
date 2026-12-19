@@ -137,7 +137,7 @@ App → Service → Platform ← Impl → Vendor
 
 | ID | 阶段 | 动作 | 文件或目录 | 所属层 | 施工内容与理由 | 责任 Skill | 前置条件 | 生成/覆盖边界 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
-| P-01 | `<1>` | `新增/修改/不修改` | `<relative path>` | `<layer>` | `<what and why>` | `<canonical skill>` | `<dependency>` | `<CubeMX/USER CODE/生成边界>` | `ready/blocked` |
+| P-01 | `<1>` | `新增/修改/不修改` | `<relative path>` | `<layer>` | `<what and why>` | `<专业技能或实施依据>` | `<dependency>` | `<CubeMX/USER CODE/生成边界>` | `ready/blocked` |
 
 施工顺序必须能从前置条件和依赖关系复现；不得把未确认的文件、目录或 API 写成 ready。
 
@@ -149,13 +149,43 @@ App → Service → Platform ← Impl → Vendor
 
 ## 8A. 下游执行 Agent 与 Skill 基线
 
-该表是下游任务拆解和单项执行的分配依据。每个阶段只能有一个主实现 Skill；辅助 Skill 只提供领域约束、验收依据或工具知识，不直接并行修改代码。
+每阶段列候选，每卡仅一名主写。专业模式绑定唯一主实现 Skill，通用模式列版本化方法，人工或混合模式附交接单。辅助 Skill 不写入。旧任务未列模式时按原专业路径核对。
 
-| 阶段/ID | 主 Agent | 协作 Agent | 主实现 Skill | 辅助 Skill | 分配理由与证据 | 状态 |
-|---|---|---|---|---|---|---|
-| `<P-01>` | `<canonical agent>` | `<agents or none>` | `<canonical implementation skill>` | `<skills or none>` | `<plan/spec/project evidence>` | `ready/blocked` |
+| 阶段 | 候选角色 | 实际实例及独立人 | 模式与专业依据 | 必需工具及实测证据 | 工程状态、入口及归属 | 风险与回退 | 独立验法 | 资格缺口及待批动作 |
+|---|---|---|---|---|---|---|---|---|
+| P-01 | 工具链工程师 | 待核 | 候选方法与版本待核 | SDK 版本、许可、观察时间待核 | 空目录，D1 自建 demo.csproj | 局部，只恢复自有差异 | 独立构建、测试与签认 | 未探测，实施待批 |
 
-来源核验：<共享能力索引路径、插件版本或 commit SHA、Skill 存在/可用核验时间>
+另附项目、任务、版本、输入摘要、写集、标准、锁、协作与辅助项、索引来源和失效条件。分别列预检、创建和验收，不用未来文件作为启动条件。以下为合成对照。候选未核时只填 candidateOnly。snapshot 示范另一位已核主体，资格齐备但没有实施授权。profiles 列独立验法，混合工程另存各层实测与未验范围。生成实际计划时用项目证据替换，不复制示例身份。
+
+```json
+{
+  "wf21": 1,
+  "candidateOnly": {"candidate":"writer-A","actor":null,"status":"pending"},
+  "snapshot": {
+    "stage":"plan","operation":"plan","ruleVersion":"2.1.0","project":"demo","task":"D1","version":"v1",
+    "inputDigest":"d4467ea606ef5358083d4adcb0ef66a76b2293ae3a7922557fa80a5cff23ec13",
+    "mode":"general","actor":"worker-B","verifier":"checker-C","orchestrator":"planner",
+    "method":"build-guide@1","standard":"project@1","verification":"independent build and test",
+    "write_set":["demo.csproj"],"lock":"scope-1","risk":"local","rollback":"preserve user changes",
+    "cap":{"identityAndPermission":true,"method":true,"tools":true,"standard":true,"verification":true,"ownership":true,"rollback":true},
+    "host":{
+      "actor":"worker-B","role":"implementer","active":true,"permitted":true,"current":true,"specialist":null,
+      "method":"build-guide@1","standard":"project@1","independent":true,"verifier":"checker-C",
+      "lock":"scope-1","writable":["demo.csproj"],"required":["sdk"],
+      "resources":{"sdk":{"state":"available","evidence":"sdk-probe-1"}},"safety":"verified"
+    }
+  },
+  "profiles":{
+    "C#":{"required":["build","test","signed"],"reference":"独立构建并复跑已知输入测试"},
+    "Python":{"required":["run","test","signed"],"reference":"在指定解释器重放已知输入与异常样本"},
+    "data":{"required":["format","units","run","independentFormula","invalidData","signed"],"reference":"按单位和独立公式核对 CSV 结果。电流列要求 A，分别注入非有限值及错误单位，确认拒绝且不输出正常结果。","reject":[{"sample":"NaN,A","reason":"non-finite"},{"sample":"2,V","reason":"expected-A"}]},
+    "document":{"required":["inputs","links","content","signed"],"reference":"回查原件、失效链接和内容差异"},
+    "MATLAB":{"required":["license","run","numeric","signed"],"reference":"核许可并对照独立数值基准与容差"},
+    "Simulink":{"required":["license","compile","solver","sampling","signals","signed"],"reference":"核模型编译、求解器、采样及基准波形"},
+    "mixed":{"required":["layers","interfaces","integration","signed"],"reference":"分层测试后对照跨层接口、单位和联合回放"}
+  }
+}
+```
 
 ## 8B. 本地里程碑提交点
 
@@ -223,8 +253,8 @@ Plan 经 H-03 用户批准后，进入 `workflow-task-breakdown` 和 `workflow-t
 - 正式需求/约束输入：`<actual Spec absolute path + document version>`
 - 正式实施计划：`<absolute path>/.ai/spec-workflow-docs/PLAN-YYYYMMDD-<short-name>.md`
 - 阶段级 Agent/Skill 基线：`<本文件第 8A 节>`
-- 每项任务的主 Agent、协作 Agent、主实现 Skill 和辅助 Skill：`<由 workflow-task-breakdown 回填到 task.md>`
-- 执行分配规则：`workflow-task-execution` 在同一时刻只修改一个任务的范围，先复核分配，再交给一个主实现 Skill；任务通过后在 `auto_until_final_check` 模式自动继续，辅助 Skill 不直接并行改代码
+- 每项任务的唯一主写、协作 Agent、适用的主实现 Skill 或通用依据和辅助 Skill：`<由 workflow-task-breakdown 回填到 task.md>`
+- 执行分配规则：`workflow-task-execution` 按依赖释放任务，逐卡复核主体、范围、权限与独占资源，互不冲突时可并行；任务通过后在 `auto_until_final_check` 模式自动继续，辅助 Skill 不直接并行改代码
 - 目标文件范围：`<files>`
 - 执行前必须确认：`<facts>`
 - 禁止扩大：`<scope and boundary>`

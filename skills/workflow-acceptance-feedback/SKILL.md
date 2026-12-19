@@ -26,6 +26,21 @@ description: 在最终 Verify 与 Review 通过后生成与 Spec 同目录的任
 
 状态按待分类 → 待处理 → 待复验 → 已关闭推进。仅修复、已转交、缺设备或暂缓都不能关闭。原要求执行同一验收判据，复验通过且取得适用的人工结论后才关闭；失败则重新打开。新增期望另列，未批准不得实施，用户明确否决时记录理由并结束跟踪，不得标成验收通过。验收后可建议脱敏模板，保存须单独授权。
 
+### 跨版本反馈接续
+
+1. 宿主先比对本地差异，按项目键、来源需求、feedback_id 和验收 ID 找原记录。事件按来源版、结果版和原始证据标识去重。逐项留原话、旧失败、修订、复验、关闭依据及授权终态。已处理的同一事件直接引用，不新增记录、不递增版本。规则放在插件中，真实反馈仅保存在所属项目。旧版缺绑定先回源，不能从同名项目、个人知识或审批推断写权。
+2. 用批准的终审原件核对来源和版本，按单个项目及来源分组，把反馈映射为只读历史快照中的 tasks 行，保留全部附加字段。由宿主调用 [恢复判定](../workflow-task-execution/scripts/recovery.js) 的 recover(input)。actions[id] 仅表示当前首项，须完整保留 requiredActions[id] 并按序处理。每项影响消除后重算余项，再核操作权。H-02 回审不得覆盖反证重开，补字段不得替代复验。source.digest 是来源快照摘要，currentDigest 从原件重取。仅已成功接入的迁移键可列入 applied。摘要不符暂停重读，索引损坏只从匹配原件重建，无源保留缺口。没有可运行入口时按版本化规则人工核对，未实测项单列。
+3. 已关闭项按 keep-closed 跳过，不提作新需求。只有比对原判据后发现新的、可追溯且未处理的直接反证，才传入该 ID 的 counterevidence 变化。对照 affected 和 actions，仅向原 ID 追加重开事件，记录反证和新旧版差异，不覆盖关闭历史。新增期望另列。恢复、撤销、过期与版本切换均不复活旧授权。实施、切换、回退和后批动作分别重新核权。
+4. 核写权、活动写者及检查点，按来源与版本同步相关反馈引用。发布前复查摘要，失败保全两版并留最后有效点。返回处理、保持关闭、重开和待核的 ID 清单。下列合成快照只供契约校验，绑定字段只作历史引用，不触发实施。
+
+```json
+{"wf21":1,"stage":"feedback","source":"workflow-acceptance-feedback","action":"feedback","ruleVersion":"2.1.0","binding":["project","task","version","actor","inputDigest","mode","write_set"],"grantsImplementation":false,"duplicate":"keep-closed"}
+```
+
+```json
+{"feedbackInput":{"source":{"project":"demo","version":"r1","digest":"f1","tasks":[{"id":"FB-1","state":"closed","source":"human-feedback-1","version":"r1","authorization":"ended","events":[{"version":"r0","quote":"count moved","state":"failed"},{"version":"r1","quote":"retest passed","state":"closed"}]},{"id":"FB-2","state":"closed"}]},"project":"demo","target":"2.1","currentDigest":"f1","transform":"feedback"}}
+```
+
 ## 必要输入
 
 - Spec 实际绝对路径、Spec ID 和版本；
@@ -42,7 +57,7 @@ description: 在最终 Verify 与 Review 通过后生成与 Spec 同目录的任
 2. 对照 Task 记录列出实际变更文件/符号、实现功能、时间、分支与 SHA、diff/提交，以及自动验证结果。
 3. 为每条验收标准填写 AI 验证状态、证据路径/命令、结果和未覆盖部分。
 4. 对无法由 AI 证明的要求，编写用户可直接照做的人工测试步骤：前提、操作、预期结果、失败时收集的信息和结果回填位置。
-5. 将文档写在 Spec 同目录，复用同一日期和需求名并添加后缀：`SPEC-YYYYMMDD-<short-name>-acceptance-feedback.md`。文件内包含关联 Spec 路径、ID 和版本。
+5. 将文档写入关联 Spec 所在的 `<project_root>/.ai/spec-workflow-docs/`，与 Spec、Plan、Task 同目录；复用同一日期和需求名并添加后缀：`SPEC-YYYYMMDD-<short-name>-acceptance-feedback.md`。文件内包含关联 Spec 路径、ID 和版本。不得另建反馈子目录或写到其他项目文档目录。
 6. 用户反馈到达后，追加测试日期/版本/环境/步骤结果/证据。若证明当前 Spec 验收未满足，保持 Spec 不变并回传实现修复；若提出新期望，先在反馈中单列，下一轮确认后再修订相关版本，不在反馈文档里静默扩范围。
 7. 每次更新递增反馈文档内版本号并保留 Git 历史；本 Skill 不自动提交、推送、烧录或发布。
 
@@ -77,7 +92,7 @@ description: 在最终 Verify 与 Review 通过后生成与 Spec 同目录的任
 ## 交接关系
 
 - 输入来自 `workflow-final-review` 的通过报告和 Task 执行记录。
-- 反馈文件位置为关联 Spec 同目录。
+- 反馈文件位置为 `<project_root>/.ai/spec-workflow-docs/`，与关联 Spec、Plan、Task 同目录。
 - 用户测试结果回传 `workflow-requirements-router`；原有要求未满足时沿原判据修复复验，只有确认的需求变化才修订相关版本。
 
 ## 安全与边界

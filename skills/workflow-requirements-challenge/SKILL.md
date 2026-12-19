@@ -49,6 +49,17 @@ description: 需求约束后的澄清、目的与可行性质疑：先读取仓�
 
 RCP 的字段语义以 [`rcp-template.md`](../workflow-requirements-router/references/rcp-template.md) 为准，但 RCP 只作为内部状态，不作为用户项目 Markdown 输出。Router 交付的 RCP 状态为 `preliminary`；完成补证并形成目的/可行性质疑结论后，才形成可交给 `workflow-review-gate` 的正式内部 RCP。本 Skill 回填用户的需求决定，不代选实现方案。必须同时读取 [`spec-rigor-by-risk.md`](../workflow-requirements-router/references/spec-rigor-by-risk.md)，复核 `spec_rigor`、`spec_overlays`、风险原因和升级触发条件；不得为了减少文档工作量而降低风险等级。
 
+## 跨工程补证与回传
+
+先核 Router 的项目键、真实根目录、需求 ID、版本及输入摘要。与当前项目不符时隔离同名记录，回到 Router，不继承旧授权。优先读取本次缺口的证据引用，摘要有效且网络非必要时可用本地原件。记录来源、版本、已核事实、反证、受影响的依赖链和恢复条件。没有入口的空工程要先问清拟创建物和可执行验法，不要求先交付自身产物。非嵌入式项目按实际语言、文档、模型或混合接口约束补证。
+
+- 工具、许可、真实执行主体或独立验证人未核实时，区分可由宿主查证的条件与必须由用户决定的边界。候选名称不认领任务。只暂停相关链，未知安全参数禁止猜测。人工接管需明确选择、步骤、预期、停点和回传。
+- 将已证实的变化回传 Router，宿主按变化重跑 `assessLifecycle`、`recover` 或 `qualify`，保留新旧依据、仍未知项和实际返回值。工程规则与资格门禁沿用[路由入口](../workflow-requirements-router/SKILL.md)。不能用用户答复替代实测，不能把澄清、资格或审批合并为实施权。无新增需求决定时不重复消耗提问预算。
+
+```json
+{"wf21":1,"stage":"challenge","source":"workflow-requirements-challenge","action":"clarify","ruleVersion":"2.1.0","grantsImplementation":false,"candidate":"unbound","missing":"affected-only","resolved":"recheck","preserve":["source","version","gaps","affected","recovery"]}
+```
+
 ## 阻塞与失败处理
 
 新增期望先单列候选。若改变批准的目标、范围、规则、权限、接口、资源边界或验收标准，仅暂停受影响的任务及其依赖链，已核实不受影响的独立任务继续。无法界定影响时先冻结可能受影响范围并补证。先将变化记录为 RCP 变更，重新完成本 Skill 的补证和质疑，再交给 `workflow-review-gate` 更新 Review-Package 和 `spec.md`；Spec 未重新放行前不得修改受影响代码、`plan.md` 或 `task.md` 的施工范围。
