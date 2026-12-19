@@ -32,7 +32,9 @@ const stages = [
   ['review', 'workflow-final-review', 'audit']
 ];
 const keys = ['project', 'task', 'version', 'actor', 'inputDigest', 'mode', 'write_set'];
-const entries = stages.map(([, id]) => packet(id, 'wf21'));
+// Focused Challenge checks must not read other work lanes during collection.
+let frozen;
+const projections = () => (frozen ??= stages.map(([, id]) => packet(id, 'wf21')));
 const challenge = packet('workflow-requirements-challenge', 'wf21');
 const feedback = packet('workflow-acceptance-feedback', 'wf21');
 
@@ -67,7 +69,6 @@ function observe(entry) {
   };
 }
 
-const observed = entries.map(observe);
 const expected = stages.map(([stage, source, action]) => ({
   stage, source, version: '2.1.0', action, grants: false,
   fields: {
@@ -82,6 +83,8 @@ function mismatches(rows) {
 }
 
 test('six independent canonical projections match the frozen binding and action table', () => {
+  const entries = projections();
+  const observed = entries.map(observe);
   const sample = JSON.parse(JSON.stringify(observed));
   expect(mismatches(sample)).toEqual([]);
   for (const entry of entries) {
@@ -101,6 +104,8 @@ const faults = [
 
 describe.each(stages)('%s controlled trace', (stage, source) => {
   test.each(faults)('%s is isolated and clears on restoration', (_, inject) => {
+    const entries = projections();
+    const observed = entries.map(observe);
     const position = entries.findIndex(entry => entry.source === source);
     const rows = JSON.parse(JSON.stringify(observed));
     inject(rows[position]);
@@ -111,6 +116,7 @@ describe.each(stages)('%s controlled trace', (stage, source) => {
 });
 
 test('router precheck and challenge preserve gaps without a claim', () => {
+  const entries = projections();
   expect(challenge).toMatchObject({
     source: entries[0].challenge, stage: 'challenge', action: 'clarify',
     ruleVersion: policy.ruleVersion, grantsImplementation: false, candidate: 'unbound',
@@ -124,6 +130,7 @@ test('router precheck and challenge preserve gaps without a claim', () => {
 });
 
 test('stage-specific evidence distinguishes a plan candidate from a bound writer', () => {
+  const entries = projections();
   const gate = packet(stages[1][1], 'gateSample', 'references/implementation-plan-review-package.md');
   const plan = packet(stages[2][1], 'snapshot', 'references/plan-template.md');
   const split = packet(stages[3][1], 'example', 'references/task-template.md');
@@ -162,6 +169,7 @@ test('feedback cannot revive authority; reapproval does not discharge a separate
 });
 
 test('manual no-Node comparison table is bounded to the same version and evidence', () => {
+  const entries = projections();
   // Fixed manual answers. This does not claim the host was actually deprived of Node.
   const manual = [
     ['binding', 'no-specialty-all-seven', 'general', qualify(common()).mode],
@@ -251,4 +259,28 @@ test('dependency invalidation keeps independent evidence and cannot confer a wri
   expect(reconcileEvidence(expected, fresh).ok).toBe(true);
   fresh[2].inputDigest = 'base';
   expect(reconcileEvidence(expected, fresh).ok).toBe(false);
+});
+
+// Static contract only. Unprompted discovery and human acceptance need host evidence.
+describe('B2 Challenge', () => {
+  const source = catalog.find(item => item.id === 'workflow-requirements-challenge').sourcePath;
+  const text = fs.readFileSync(path.resolve(__dirname, '..', source, 'SKILL.md'), 'utf8');
+  test('keeps one question owner and a versioned pair before confirmation', () => {
+    expect(text).toMatch(/只读预算.*回传.*决定 ID.*原因.*答复.*受影响字段/);
+    expect(text).toMatch(/requirements_revision.*摘要.*提示词.*错版/);
+  });
+  test.each([
+    ['更醒目', /首答.*文字.*背景.*显示状态.*布局.*遮挡.*连续.*位移/, /跳动/],
+    ['响应快', /负载.*上升.*调节.*超调.*限幅.*停止/, /仿真.*实机/],
+    ['电流波动', /采样窗口.*负载.*误差.*波动指标/, /峰值/],
+    ['串口', /负载.*丢包率.*超时.*恢复/, /突发/],
+    ['模型', /规模.*求解器.*耗时.*精度/, /瞬态/],
+    ['AI', /依赖.*并行.*协调开销.*总耗时/, /并发/]
+  ])('%s binds engineering variables to an observable counterexample', (goal, variables, failure) => {
+    const rows = text.split(/\r?\n/).filter(line => line.startsWith('| ') && line.split('|')[1].includes(goal));
+    expect(rows).toHaveLength(1);
+    const [, , conditions, example] = rows[0].split('|');
+    expect(conditions).toMatch(variables);
+    expect(example).toMatch(failure);
+  });
 });

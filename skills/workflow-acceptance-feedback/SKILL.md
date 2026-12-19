@@ -30,7 +30,7 @@ description: 在最终 Verify 与 Review 通过后生成与 Spec 同目录的任
 
 标准与 FAST 均在独立终审通过后提交同版候选，自动全绿仍待人工。只要求必要的人工操作，不给每个任务增设人工实验。用户失败原话、版本和证据随原 ID 保持开放，按原判据退回修复；修复和独立复审通过只转待复验。取得同版人工复验通过的明确原话并核对版本后，按以下接续规则同步关闭来源与关联项。版本不匹配或同步中断保留待核状态，不能宣称闭环。新增期望作为独立候选，不借原反馈授权。
 
-用 [recovery.js](../workflow-task-execution/scripts/recovery.js) 的 projectReview({ruleVersion, gate}) 对照原决定与实际对象。历史 H-03 是方案批准，不能作为人工通过；新版需求变化回 H-01、方案变化回 H-02。以下 wf21 快照仅供旧版兼容。
+若暴露验收遗漏，按[反向验收分流](../workflow-final-review/references/prompt-contract.md)区分缺测法和新增判据。原 ID 追加原绿、补测失败和适用的版本决定，保持开放，不把补证当作验收。用 [recovery.js](../workflow-task-execution/scripts/recovery.js) 的 projectReview({ruleVersion, gate}) 对照原决定与实际对象。历史 H-03 是方案批准，不能作为人工通过；新版需求变化回 H-01、方案变化回 H-02。以下 wf21 快照仅供旧版兼容。
 
 ### 跨版本反馈接续
 

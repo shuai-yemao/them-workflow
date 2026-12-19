@@ -13,7 +13,8 @@ function projection(name) {
 }
 
 const router = projection('router') || { key: ['name', 'request'], ruleVersion: '2.1.0', phase: 'precheck' };
-const challenge = projection('challenge') || { preserve: [] };
+// Scoped Router runs must not consume an in-flight Challenge revision.
+const readChallenge = () => projection('challenge') || { preserve: [] };
 const baseline = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'skills',
   'workflow-task-execution', 'references', 'execution-policy.md'), 'utf8')
   .split('\x60\x60\x60json')[1].split('\x60\x60\x60')[0]);
@@ -65,7 +66,7 @@ test('host consumes the frozen capability snapshot without acquiring authority',
   const missing = qualify({ ...snapshot, host: { ...snapshot.host, required: ['network'] } });
   expect(missing.gaps).toContain('tools');
   expect(router.offline).toEqual({ validLocal: 'continue', criticalMissing: 'challenge' });
-  expect(challenge).toMatchObject({
+  expect(readChallenge()).toMatchObject({
     stage: router.offline.criticalMissing, source: router.challenge, grantsImplementation: false,
     candidate: 'unbound', missing: 'affected-only', resolved: 'recheck'
   });
@@ -89,7 +90,7 @@ test('mapping invalidation reaches dependents but excludes unrelated work', () =
   const result = recover({ ...args, changes: [{ id: task.id, kind: 'mapping' }] });
   expect(result.affected).toEqual(['D1', 'D2']);
   expect(result.actions.D3).toBe('inherit');
-  expect(challenge.preserve).toEqual(['source', 'version', 'gaps', 'affected', 'recovery']);
+  expect(readChallenge().preserve).toEqual(['source', 'version', 'gaps', 'affected', 'recovery']);
 });
 
 function requirementsFile(relative) {
@@ -111,6 +112,39 @@ test('2.1.1 alignment keeps a shared, bounded decision ledger across resume', ()
   for (const field of ['hard_limit', 'asked_count', 'question_ids', 'approved_extra', 'rule_version']) {
     expect(template).toContain(field);
   }
+});
+
+test('B2 RCP binds one revision to scoped evidence, counterexamples and measured costs', () => {
+  const rows = requirementsFile('router/references/rcp-template.md').split(/\r?\n/);
+  const required = {
+    '决定': ['Router 唯一记账', 'Challenge 只读', 'request_id'],
+    '同源输出': ['requirements_revision', '反例', '非目标', '失效原因', '验收引用'],
+    '证据判定': ['confirmed', 'inferred', 'unverified', 'user-confirmed', '停止推荐和复用'],
+    '检索成本': ['请求数', '耗时', '命中', '尝试', '停止依据', '不可判'],
+    '模板复用': ['脱敏', '去重', '明确授权', '回读', '不授予执行权'],
+    '范围分类': ['P0/P1/P2', '核心目标', '必要保障', '可选优化', '扩展需求', '不阻塞', '不得自动'],
+  };
+  for (const [name, fields] of Object.entries(required)) {
+    const matches = rows.filter(line => line.startsWith('| ' + name + ' |'));
+    expect(matches).toHaveLength(1);
+    for (const field of fields) expect(matches[0]).toContain(field);
+  }
+});
+
+test('B2 Router separates local reuse, outbound checks and escalation from authorization', () => {
+  const source = requirementsFile('router/SKILL.md');
+  const route = source.match(/#### 按需取证与复用\r?\n([\s\S]*?)\r?\n#### /)?.[1] || '';
+  const levels = route.split(/^- L[0-3] /m).slice(1);
+  expect(levels).toHaveLength(4);
+  expect(levels[0]).toContain('零外查');
+  expect(levels[0]).toMatch(/历史.*专业 Skill.*已授权个人库/);
+  expect(levels[1]).toContain('官方');
+  expect(levels[2]).toMatch(/GitHub.*独立工程案例/);
+  expect(levels[2]).toMatch(/Issue.*PR.*Discussions/);
+  expect(levels[3]).toMatch(/论文.*反例/);
+  for (const token of ['rcp-template.md', '实际出站', '原始日志', '不得执行', '单一采集者',
+    '检索成本', '停止复用', '缺证', '不得放行']) expect(route).toContain(token);
+  expect(source).toMatch(/团队提示词.*去重.*确认.*回读.*过期/);
 });
 
 test('2.1.1 handoff uses the verified source and does not authorize scope expansion', () => {

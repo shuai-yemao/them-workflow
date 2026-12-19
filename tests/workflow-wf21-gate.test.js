@@ -63,7 +63,28 @@ test('template decisions agree with independent changes and transitive impact', 
   expect(recover({ ...item.input, project: 'B' }).reason).toBe('project-mismatch');
 });
 
-const { projectReview } = require('../skills/workflow-task-execution/scripts/recovery');
+const { projectReview, reconcileEvidence } = require('../skills/workflow-task-execution/scripts/recovery');
+
+test.each(['Standard', 'FAST'])('B2 %s checks the two readbacks against the frozen H-01 decision', mode => {
+  const expected = ['summary', 'prompt'].map(id => ({
+    requirement: 'R1', id, variant: mode, version: 'v2', inputDigest: 'd2'
+  }));
+  const entry = projection(template, '{"gateReadback":').gateReadback;
+  const location = mode === 'FAST' ? 'FAST 同页版本区' : 'Standard Spec 需求章节下独立「专业提示词」小节';
+  expect(entry.path[mode]).toBe(location);
+  expect(gate).toContain(location);
+  expect(template.split('{"gateReadback":')[0]).toContain(location);
+  const rows = entry.items.map(id => ({ ...entry.example, variant: mode, id }));
+  expect(reconcileEvidence(expected, rows).ok).toBe(true);
+  for (const change of [{ version: 'v1' }, { inputDigest: 'd1' }, { requirement: 'R2' },
+    { variant: 'other' }, { status: 'not-run' }]) {
+    const mixed = rows.map(row => row.id === 'prompt' ? { ...row, ...change } : row);
+    expect(reconcileEvidence(expected, mixed).ok).toBe(false);
+  }
+  expect(reconcileEvidence(expected, rows.slice(1)).ok).toBe(false);
+  expect(gate).toContain('同版落盘与回读');
+  expect(template).toContain('未授权时模板零写入');
+});
 
 test('FAST and Standard pin the same three semantic decisions without a fourth wait', () => {
   const policy = projection(gate, '{"gate211":').gate211;

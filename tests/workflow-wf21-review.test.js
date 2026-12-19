@@ -76,3 +76,47 @@ test('2.1.1 reconciles independent variant IDs before final Verify', () => {
   expect(template).toContain('实际回执反推');
   expect(template).toContain('H-01');
 });
+
+describe('B2 reverse acceptance', () => {
+  const { projectReview, reconcileEvidence } = require('../skills/workflow-task-execution/scripts/recovery');
+  const plan = read('workflow-integration-plan/references/plan-template.md');
+  const feedback = read('workflow-acceptance-feedback/SKILL.md');
+  test('a green original check cannot certify omitted stability', () => {
+    // Synthetic measurements, independent of the expected variants. No browser claim.
+    const key = { requirement: 'R-06', id: 'V-27', version: '1', inputDigest: 'fixture' };
+    const expected = ['visible', 'stable'].map(variant => ({ ...key, variant }));
+    const visible = [{ ...key, variant: 'visible', status: 'pass' }];
+    const observe = y => [...visible, { ...key, variant: 'stable',
+      status: y.every(value => value === y[0]) ? 'pass' : 'fail' }];
+    expect(reconcileEvidence(expected.slice(0, 1), visible).ok).toBe(true);
+    expect(reconcileEvidence(expected, visible).missing).toHaveLength(1);
+    expect(reconcileEvidence(expected, observe([197, 203, 197])).ok).toBe(false);
+    expect(reconcileEvidence(expected, observe([197, 197, 197])).ok).toBe(true);
+    expect(plan).toMatch(/反例.*必要保障.*验收 ID/);
+    expect(template).toMatch(/判据完整性.*原测试.*新增失败.*独立复验/);
+    expect(feedback).toMatch(/原 ID.*待复验.*同版人工复验通过/);
+  });
+
+  test.each([
+    ['verification', 'reverify', '补证', '补证'],
+    ['criteria', 'H-02', 'H-01', 'H-02'],
+    ['route', 'H-03', 'H-02', 'H-03']
+  ])('%s separates recovery labels from actual approval decisions', (kind, raw, current, legacy) => {
+    const source = { project: 'fixture', version: '1', digest: 'base',
+      tasks: ['feedback', 'consumer', 'transitive', 'independent'].map((id, i, ids) => ({
+        id, state: 'pass', evidenceValid: true, dependsOn: i === 1 || i === 2 ? [ids[i - 1]] : []
+      })) };
+    const delta = recover({ source, project: source.project, currentDigest: source.digest,
+      target: '2.1.1', changes: [{ id: 'feedback', kind }] });
+    expect(delta.actions).toEqual({ feedback: raw, consumer: raw, transitive: raw, independent: 'skip' });
+    expect(delta.executionAuthorized).toBe(false);
+    const route = template.split(/\r?\n/).find(row => row.startsWith('| ' + kind + ' |'));
+    expect(route?.split('|').slice(2, 4).map(value => value.trim())).toEqual([current, legacy]);
+    if (kind === 'verification') return;
+    for (const ruleVersion of ['2.1.1', '2.1.0', '2.0.0']) {
+      const gate = ruleVersion === '2.1.1' ? current : legacy;
+      const meaning = kind === 'route' ? 'plan' : ruleVersion === '2.1.1' ? 'requirements' : 'spec';
+      expect(projectReview({ ruleVersion, gate })).toEqual({ meaning, executionAuthorized: false });
+    }
+  });
+});
