@@ -11,7 +11,7 @@
       "name": "them-workflow",
       "source": ".",
       "description": "THEM Workflow: requirements routing, review gates, integration plans, task breakdown, execution, and final review.",
-      "version": "2.3.1",
+      "version": "2.3.2",
       "author": {
         "name": "TNSH"
       },
