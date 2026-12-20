@@ -1,6 +1,6 @@
 {
   "id": "them-workflow",
-  "version": "2.3.1",
+  "version": "2.3.2",
   "capabilities": [],
   "dependencies": [],
   "lifecycle": { "load": "load-workflow", "dispose": "dispose-workflow" }

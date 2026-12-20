@@ -1,5 +1,9 @@
 # 更新记录
 
+## 2.3.2 · 2026-12-20
+
+- 713529b0 fix(devops): verify the exact bot PR check and dispatch publication after main CI
+
 ## 2.3.1 · 2026-12-20
 
 - de3e5617 docs(release): document unattended verification and recovery
