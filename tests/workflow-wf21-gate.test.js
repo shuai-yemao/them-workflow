@@ -228,3 +228,45 @@ test('B4 host classifies embedded attachments without reading payloads', () => {
   for (const state of ['存在', '无权', '缺件', '未检出']) expect(contract).toContain(state);
   expect(contract).toMatch(/宿主.{0,40}仅.{0,12}元数据.{0,30}(?:不读|不读取|禁止读取).{0,10}内容/);
 });
+
+describe('B5 per-action approval at the review gate', () => {
+  const paragraphs = gate.split(/\r?\n\s*\r?\n/);
+  function rule(anchor) {
+    return paragraphs.find(p => p.includes(anchor)) || '';
+  }
+
+  test('review and batch grants have separate unchecked columns without a fourth gate', () => {
+    const panel = rule('同屏');
+    expect(panel).toMatch(/审稿.{0,32}逐动作.{0,20}分列/);
+    expect(panel).toMatch(/默认(?:全不选|均不选|不勾选|不选)/);
+    expect(panel).toContain('批量');
+    expect(panel).toMatch(/审稿.{0,15}(?:不授予|不代表|不等于|不产生).{0,12}(?:许可|授权)/);
+    expect(panel).toMatch(/不新增.{0,10}固定.{0,8}(?:决定|审查)/);
+    expect([...new Set(gate.match(/H-\d{2}/g))].sort()).toEqual(['H-01', 'H-02', 'H-03']);
+  });
+
+  test('every named side effect needs its own grant, including rollback', () => {
+    const boundary = rule('互不推导');
+    for (const action of ['模板', '改进', '仓库写入', '提交', '推送', '部署', '公开', '平台草稿', '平台正式', '撤回']) {
+      expect(boundary).toContain(action);
+    }
+    expect(boundary).toMatch(/明确列举.{0,20}分别登记/);
+    expect(boundary).toMatch(/方案.{0,36}同步一下.{0,36}历史凭证.{0,36}(?:文章|正文).{0,20}(?:无效|无外发效力|不能授权)/);
+  });
+
+  test('inseparable consequences block the first operation until all are approved', () => {
+    const linked = rule('连带');
+    for (const effect of ['上传图片', 'CI', '预览站', '上线']) expect(linked).toContain(effect);
+    expect(linked).toMatch(/预览.{0,24}(?:逐项|每项|全部)许可.{0,24}(?:禁止|阻止).{0,8}首个?动作/);
+  });
+
+  test('only affected approvals reopen against the reviewed destination and output', () => {
+    const changes = rule('仅受影响项重审');
+    for (const field of ['内容', '版本', '资源', '目的地', '账号', '动作', '基线', '权限']) {
+      expect(changes).toContain(field);
+    }
+    expect(changes).toContain('展示差异');
+    for (const field of ['主体', '项目', '来源版', '稿件版', '最终载荷', '转换器', '规则版',
+      '目标', '有效期', '授权代', '原话', '可见性', '分支', '路径', '联动后果']) expect(changes).toContain(field);
+  });
+});
