@@ -185,8 +185,8 @@ function publish(env, cwd, request = api) {
   }
   check(env.RECOVERY === 'true' || release.mode === 'manual' || release.mode === env.MODE,
     'Mode changed. Use manual recovery.');
-  const runs = request('actions/workflows/ci.yml/runs?branch=main&event=push&head_sha=' + commit);
-  const ci = runs.workflow_runs.find(r => r.head_sha === commit && r.event === 'push' && r.head_branch === 'main');
+  const runs = request('actions/workflows/ci.yml/runs?branch=main&head_sha=' + commit);
+  const ci = runs.workflow_runs.find(r => r.head_sha === commit && ['push', 'workflow_dispatch'].includes(r.event) && r.head_branch === 'main');
   check(ci?.conclusion === 'success', 'main CI must succeed first');
   if (env.DRY_RUN === 'true') {
     const main = request('branches/main');
