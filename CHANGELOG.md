@@ -1,5 +1,9 @@
 # 更新记录
 
+## 2.3.0 · 2026-12-20
+
+- 9b78bdd9 feat(devops): automate protected releases with short-lived Actions credentials
+
 ## 2.2.0 · 2026-12-20
 
 - e468fe9f feat(workflow): add gated GitHub Actions releases and manual recovery

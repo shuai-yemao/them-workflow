@@ -233,3 +233,15 @@ describe('local Git rehearsal with simulated GitHub endpoints', () => {
     }
   }, 60000);
 });
+
+test('robot merges only verified auto PRs and schedules main CI', () => {
+  const flow = yaml.safeLoad(read('.github/workflows/merge.yml'));
+  const job = flow.jobs.merge;
+  expect(job.if).toContain("vars.RELEASE_AUTO_MERGE == 'enabled'");
+  const script = job.steps.at(-1).run;
+  expect(script).toContain('node scripts/release.js check-pr');
+  expect(script).toContain('gh workflow run ci.yml --ref main');
+  expect(script).toContain('sha="$head"');
+  expect(script).not.toContain('--admin');
+  expect(read('.github/workflows/ci.yml')).toContain('workflow_dispatch:');
+});
