@@ -63,3 +63,14 @@ test('B2: stale prompts, unavailable sources and unauthorized actions cannot mas
   for (const [category, id] of [['missing', 'V-10'], ['duplicate', 'V-31'], ['failed', 'V-32'],
     ['stale', 'V-09'], ['stale', 'V-31']]) expect(result[category]).toContainEqual(expect.stringContaining(id));
 });
+
+test.each([
+  ['SPI', /同名.{0,35}歧义/, /原预算.{0,20}集中.{0,10}问/, /非关键.{0,20}跳过/],
+  ['经验与当前实测', /经验.{0,15}不.{0,15}替代.{0,15}实测/, /不.{0,12}(?:改写|改变).{0,12}需求原话/],
+  ['两版手册', /手册.{0,35}版本.{0,30}适用/, /冲突.{0,30}不.{0,8}投票/],
+  ['同源转载', /同源.{0,15}转载.{0,20}(?:去重|一份|一次|不重复)/],
+  ['来源缺失', /来源缺失.{0,35}unverified/, /仅阻塞.{0,20}(?:依赖|相关|受影响)/],
+])('B4 challenge evidence: %s', (_, ...rules) => {
+  const source = fs.readFileSync(path.join(__dirname, '../skills/workflow-requirements-challenge/SKILL.md'), 'utf8');
+  for (const rule of rules) expect(source).toMatch(rule);
+});

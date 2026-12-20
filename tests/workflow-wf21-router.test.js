@@ -195,3 +195,47 @@ test('V35 unchanged routing limits rereads and user-facing output', () => {
     && /不重读|不重复读|不遍读|不扫描|不重扫|不重复扫|不重复加载|不再读|只读变化/.test(line))).toBe(true);
   expect(rules.some(line => /路由/.test(line) && /简报|只报|仅报|按需展示|不重复展示|不展开|只展示|仅展示|只输出|仅输出/.test(line))).toBe(true);
 });
+
+describe('B4 T02 RCP knowledge contract', () => {
+  const rcp = require('node:fs').readFileSync(require('node:path').resolve(
+    __dirname, '../skills/workflow-requirements-router/references/rcp-template.md'
+  ), 'utf8');
+  const lines = rcp.split(/\r?\n/);
+  const hasRule = (...terms) => lines.some(line => terms.every(term => term.test(line)));
+
+  test('versioned interface documents all four operations and their results', () => {
+    expect(rcp).toMatch(/schemaVersion/);
+    for (const [op, result] of [
+      [/\bparse\b/, /分片|shard/i],
+      [/\bupdate\b/, /变更集|变化集|changeSet/i],
+      [/\bquery\b/, /定位|命中|hits/i],
+      [/\bverify\b/, /判定|复核|verdict/i],
+    ]) expect(hasRule(op, result)).toBe(true);
+  });
+
+  test.each([
+    ['missing version', /缺.{0,8}版本|版本.{0,5}缺|缺.{0,8}schemaVersion|schemaVersion.{0,5}缺/, /拒绝|deny|reject|invalid/i],
+    ['wrong domain', /错域|跨域|域.{0,8}(不符|不匹配|错误|越界)/, /拒绝|deny|reject/i],
+    ['expired permission', /失效|撤权|撤销|过期/, /拒绝|deny|reject/i],
+    ['fully authorized reference', /全权|完整授权|授权完整|全授权/, /可引用|通过|允许|verified|allow/i],
+  ])('%s has an explicit disposition', (_, condition, disposition) => {
+    expect(hasRule(condition, disposition)).toBe(true);
+  });
+
+  test('denial conceals metadata and references cannot confer authority', () => {
+    expect(hasRule(/拒绝|deny/i, /标题/, /数量|计数/, /路径/, /不|禁止|隐藏|无/)).toBe(true);
+    expect(hasRule(/引用|知识/, /项目实测|工程事实|项目事实/, /授权|审批/, /不|禁止|无权/)).toBe(true);
+    expect(rcp).toMatch(/部分覆盖|部分不可读|partial/i);
+    expect(rcp).toMatch(/降级|degraded/i);
+  });
+});
+
+test.each([
+  ['no trigger', /证据.{0,12}(?:充分|够用).{0,40}不(?:读|打开|查).{0,16}(?:索引|图谱)/, /缺口.{0,35}指定.{0,25}反证/],
+  ['permission first', /先.{0,15}授权.{0,25}(?:再|后).{0,10}枚举/, /离线.{0,40}稀疏.{0,40}(?:缺|未覆盖)/],
+  ['fallback', /模块.{0,35}(?:不可|未知|缺失).{0,40}(?:回退|降级|原文)/, /预算不足.{0,50}(?:部分|停止|缺口)/],
+])('B4 L0 routing: %s', (_, ...rules) => {
+  const source = fs.readFileSync(path.join(__dirname, '../skills/workflow-requirements-router/SKILL.md'), 'utf8');
+  for (const rule of rules) expect(source).toMatch(rule);
+  expect(source).not.toMatch(/(?:未命中|缺件)即自动(?:联网|外查|重置预算)/);
+});

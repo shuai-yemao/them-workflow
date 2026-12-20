@@ -193,3 +193,38 @@ test('V35 a compact receipt depends on independently verifiable verbatim host ev
     /决定/, /边界|范围/, /不.*(粘贴|重贴|复述|重复|重抄|再贴).*原话/,
     /(缺|无|未|不可).*(原文|原话).*(不得省|不能省|不可省|保留|留证|补证|补录|停)/]) expect(receipt).toMatch(rule);
 });
+
+test.each([
+  ['dirty history', /上代.{0,30}本次.{0,40}未跟踪/, /无可信.{0,60}授权范围.{0,20}哈希/],
+  ['publish failure', /写满.{0,40}不发布/, /读者释放后.{0,15}回收/, /缺.{0,25}原子.{0,20}只读/],
+  ['late collision', /忽略文件.{0,50}重解析点/, /锁内.{0,50}占位/, /本地.{0,6}基线.{0,6}远端.{0,20}冲突清单/],
+])('B4 host safeguards: %s', (_, ...rules) => {
+  const host = read('../workflow-requirements-router/references/rcp-template.md');
+  for (const rule of rules) expect(host).toMatch(rule);
+  expect(host).not.toMatch(/(?:仅凭|只凭)(?:时间戳|干净的? status).{0,8}(?:跳过|判定未变)/);
+});
+
+test.each([
+  ['复核', /个人知识.{0,40}授权代/, /回源.{0,35}哈希.{0,20}章节/],
+  ['撤权与失效', /撤权.{0,35}漂移.{0,30}回读失败.{0,35}依赖项/, /拒绝.{0,20}不.{0,10}泄漏.{0,15}标题.{0,15}数量/],
+  ['审批保护', /引用.{0,25}不.{0,10}替代.{0,15}正式项目证据/, /保留.{0,20}原审批记录.{0,20}未知字段/, /同版审批.{0,35}不.{0,10}新增执行权/],
+])('B4 gate: %s', (_, ...rules) => {
+  for (const rule of rules) expect(gate).toMatch(rule);
+});
+
+test('B4 host query example separates navigation from evidence', () => {
+  const host = read('../workflow-requirements-router/references/rcp-template.md');
+  for (const rule of [
+    /审定.{0,100}pairs\s*[:=]\s*\[.{0,100}[一-龥].{0,60}[a-zA-Z]{2,}/,
+    /\bhit\b.{0,40}\bambiguous\b.{0,40}\b(?:miss|missing|not_found)\b.{0,40}\bpartial\b/,
+    /hits.{0,12}仅.{0,12}定位/, /snippet.{0,40}2 KiB/,
+    /宿主.{0,40}过期.{0,12}纠错.{0,12}冲突/, /\bverified\b.{0,25}不.{0,15}(?:升格|confirmed)/,
+  ]) expect(host).toMatch(rule);
+});
+
+test('B4 host classifies embedded attachments without reading payloads', () => {
+  const host = read('../workflow-requirements-router/references/rcp-template.md');
+  const contract = host.split(/\r?\n\s*\r?\n/).find(p => p.includes('嵌入附件')) || '';
+  for (const state of ['存在', '无权', '缺件', '未检出']) expect(contract).toContain(state);
+  expect(contract).toMatch(/宿主.{0,40}仅.{0,12}元数据.{0,30}(?:不读|不读取|禁止读取).{0,10}内容/);
+});
