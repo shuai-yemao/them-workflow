@@ -1,5 +1,9 @@
 # 更新记录
 
+## 2.3.1 · 2026-12-20
+
+- de3e5617 docs(release): document unattended verification and recovery
+
 ## 2.3.0 · 2026-12-20
 
 - 9b78bdd9 feat(devops): automate protected releases with short-lived Actions credentials
