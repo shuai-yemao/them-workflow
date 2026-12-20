@@ -20,6 +20,7 @@
     "sync:skills": "node scripts/sync-skills.js"
   },
   "devDependencies": {
-    "jest": "^29.7.0"
+    "jest": "^29.7.0",
+    "js-yaml": "3.15.2"
   }
 }

@@ -52,6 +52,8 @@ git clone https://github.com/shuai-yemao/them-workflow.git ~/.cursor/plugins/loc
 
 ## 本地验证
 
+维护者可阅读 [GitHub Actions 发布操作指南](docs/release.md)，了解如何预演版本、审查候选 PR、查看失败日志和恢复发布。学习期间保留手动模式。
+
 需要 Node.js 18 或更高版本：
 
 ```sh
