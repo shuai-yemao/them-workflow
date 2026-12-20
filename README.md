@@ -20,7 +20,7 @@ THEM 是 **TNSH's Embedded** 的缩写。THEM Workflow 为嵌入式项目提供�
 
 ### Codex
 
-**当前版本 2.1.6** · 如果已安装旧插件 `mcu-workbench-workflow`，请先阅读[迁移说明](docs/migration.md)。首次安装请在终端执行以下命令。
+**当前版本 2.2.0** · 如果已安装旧插件 `mcu-workbench-workflow`，请先阅读[迁移说明](docs/migration.md)。首次安装请在终端执行以下命令。
 
 ```sh
 codex plugin marketplace add shuai-yemao/them-workflow
@@ -51,6 +51,8 @@ git clone https://github.com/shuai-yemao/them-workflow.git ~/.cursor/plugins/loc
 更新时在本地仓库运行 `git pull`，再在 Cursor 执行 **Developer: Reload Window**。
 
 ## 本地验证
+
+维护者可阅读 [GitHub Actions 发布操作指南](docs/release.md)，了解如何预演版本、审查候选 PR、查看失败日志和恢复发布。学习期间保留手动模式。
 
 需要 Node.js 18 或更高版本：
 
