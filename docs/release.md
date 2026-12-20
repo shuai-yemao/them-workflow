@@ -34,13 +34,13 @@
 | 变量 | 默认 | 作用 |
 |---|---|---|
 | RELEASE_MODE | 未设置即 manual | 用户明确结束学习后才设为 `auto`。develop 的 push CI 通过后准备候选 PR，合并 main 并通过 CI 后发布。仍可手动操作 |
-| RELEASE_AUTO_MERGE | 未设置即关闭 | 只有明确设为 `enabled` 才申请自动合并。手动正式运行也受此开关影响，仓库必须允许 Auto-merge。不会跳过必需审核 |
+| RELEASE_AUTO_MERGE | 未设置即关闭 | 仅当此值为 enabled 且 RELEASE_MODE 为 auto 时，自动候选才会申请合并。手动发起的 PR 保留人工审核。 |
 
 **需要人在网页完成的设置**
 
 1. **Settings → Branches / Rules → Rulesets**：保护 main，要求通过 PR 合并、必需检查 `validate`、合并前与目标分支保持最新，禁止强推。允许 merge commit，避免线性历史或压缩合并。保护 develop 和工作流文件的写权限，仅信任维护者。保护 `v*` 标签免于覆盖或删除，同时允许发布任务新建标签。
 2. **Settings → Actions → General**：允许所用的官方 Actions。保持默认令牌只读，各任务单独请求权限。若使用内置 GITHUB_TOKEN 创建 PR，需允许 GitHub Actions 创建 PR。此权限选项还涉及审核能力，请按组织策略决定，流程不会给自己审批。分支保护或策略不满足时停止，禁止临时绕过。
-3. 默认无需长期令牌。若希望无需额外批准机器人发起的检查或启用自动合并，可在 **Secrets** 配置仅限本仓库且有到期时间的 `RELEASE_PR_TOKEN`。按所需操作授予 Pull requests 读写和 Contents 读写，不授予管理权限。只在可信 main 使用。候选含工作流修改而权限不足时由维护者审查，避免盲目扩大权限。
+3. 自动合并只使用内置临时令牌。merge.yml 核对候选来源，显式调度只读 CI，通过后按精确 SHA 请求受保护合并并再次调度 main CI。权限不足或检查失败时保留 PR。
 4. GitHub 为避免循环，内置令牌发起的事件不一定再次触发 CI。使用默认令牌时，必要时人工批准 PR 检查，由维护者手动合并。参考 [GitHub 触发规则](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow)。
 
 自动定版根据上次正式 main 至候选之间的非合并提交计算。含 `!` 或 `BREAKING CHANGE:` 优先 Major，其次 `feat:` 为 Minor，其他规范提交（含纯文档）为 Patch。无法分类则停止，改用手动选择。一次只处理一个候选，期间新提交保留到下一轮。发布完成后通过常规 PR 将 main 合回 develop，避免版本、README 和更新日志冲突。
