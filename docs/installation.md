@@ -5,7 +5,7 @@
 ## 正式用户
 
 1. 确认 [GitHub 默认分支的插件清单](https://github.com/shuai-yemao/them-workflow/blob/main/.codex-plugin/plugin.json) 中 name 为 them-workflow，版本与期望发布记录一致。若仍为旧名，等待正式切换。
-2. 运行一次 `codex plugin marketplace add shuai-yemao/them-workflow`。
+2. 首次安装时运行 `codex plugin marketplace add shuai-yemao/them-workflow --ref main`，将市场固定到正式分支。
 3. 打开 Codex「插件」，找到 THEM Workflow。核对市场和插件名称，选择安装并启用。
 4. 在新会话输入「用 Workflow 列出需求澄清和人工验收的入口，先不要改文件」。结合插件详情核对[八个入口](skills.md)。
 
