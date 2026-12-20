@@ -1,5 +1,9 @@
 # 更新记录
 
+## 2.3.3 · 2026-12-20
+
+- 9ded8b83 docs(install): pin the official Codex marketplace to main
+
 ## 2.3.2 · 2026-12-20
 
 - 713529b0 fix(devops): verify the exact bot PR check and dispatch publication after main CI
