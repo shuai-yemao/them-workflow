@@ -36,7 +36,17 @@
 | RELEASE_MODE | 未设置即 manual | 用户明确结束学习后才设为 `auto`。develop 的 push CI 通过后准备候选 PR，合并 main 并通过 CI 后发布。仍可手动操作 |
 | RELEASE_AUTO_MERGE | 未设置即关闭 | 仅当此值为 enabled 且 RELEASE_MODE 为 auto 时，自动候选才会申请合并。手动发起的 PR 保留人工审核。 |
 
-**需要人在网页完成的设置**
+### 如何确认自动发布完成
+
+推送到 develop 后，在 Actions 按顺序核对以下记录。用提交 SHA 区分同名任务。
+
+1. develop 的 CI 通过后，Release Plugin 计算版本并创建 `codex/release/auto/<运行编号>`。
+2. [Merge verified candidate](../.github/workflows/merge.yml) 核对候选来源并单独调度候选 CI。只有候选 SHA 对应的检查成功、main 未移动、develop 没有更新且分支保护允许时才会合并。
+3. 合并任务调度 main 的 CI。Release Plugin 核对合并提交，创建指向该提交的标签及 Release。以 Releases 页面上的正式版本和标签目标为准。
+
+手动创建的发布 PR 不会由自动合并任务接管。若自动运行中断，先核对最新提交和失败步骤，避免重复创建候选。
+
+### 仓库设置
 
 1. **Settings → Branches / Rules → Rulesets**：保护 main，要求通过 PR 合并、必需检查 `validate`、合并前与目标分支保持最新，禁止强推。允许 merge commit，避免线性历史或压缩合并。保护 develop 和工作流文件的写权限，仅信任维护者。保护 `v*` 标签免于覆盖或删除，同时允许发布任务新建标签。
 2. **Settings → Actions → General**：允许所用的官方 Actions。保持默认令牌只读，各任务单独请求权限。若使用内置 GITHUB_TOKEN 创建 PR，需允许 GitHub Actions 创建 PR。此权限选项还涉及审核能力，请按组织策略决定，流程不会给自己审批。分支保护或策略不满足时停止，禁止临时绕过。

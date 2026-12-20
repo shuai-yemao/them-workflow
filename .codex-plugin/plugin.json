@@ -1,6 +1,6 @@
 {
   "name": "them-workflow",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "description": "THEM Workflow 用八个 Skill 串联需求澄清、方案审批、任务执行与验收反馈。",
   "author": { "name": "TNSH" },
   "homepage": "https://github.com/shuai-yemao/them-workflow#readme",
