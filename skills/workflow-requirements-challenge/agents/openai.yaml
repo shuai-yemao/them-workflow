@@ -1,0 +1,4 @@
+interface:
+  display_name: "需求澄清与质疑"
+  short_description: "澄清高影响需求缺口并形成证据化质疑结论。"
+  default_prompt: "使用 workflow-requirements-challenge skill。根据当前需求和项目证据执行对应流程，并按 Skill 的输出约定报告结论。"

@@ -11,7 +11,7 @@ description: 负责 ELOG、SEGGER RTT、串口监控、SystemView 和运行时�
 
 ## 路由边界
 
-本 skill 承担**日志流**（运行时观测）：偶发异常、长稳监控、事件时序重建、丢包/溢出判断、崩溃前面包屑、SWV/ITM 输出。当日志只能定位到"某处异常"而无法确定根因时，交接 [`tools-debug`](../tools-debug/SKILL.md)（调试流）读取崩溃现场；编码期/构建期预防交接 [`tools-quality`](../tools-quality/SKILL.md)（静态分析流）。连接观测工具只证明通道可用，不能替代业务或实物验证。
+本 skill 承担**日志流**（运行时观测）：偶发异常、长稳监控、事件时序重建、丢包/溢出判断、崩溃前面包屑、SWV/ITM 输出。当日志只能定位到"某处异常"而无法确定根因时，交接 [`tools-debug`](../tools-debug/SKILL.md)（调试流）读取崩溃现场；编码期必要注释、Doxygen 与格式检查交接 Project Management `embedded-coding-standard`，Cppcheck/MISRA 静态分析交接 Verification `static-analysis`，一般缺陷审查交接 `embedded-bug-hunter`。连接观测工具只证明通道可用，不能替代业务或实物验证。
 
 ## 变体
 

@@ -33,7 +33,7 @@ description: "STM32 标准外设库开发"
 
 > 如果只有模糊想法需细化需求 → 先调用 `brainstorming` skill
 > 需要完整的开发执行 → 调用 `workflow` 流水线（bsp-bringup / add-peripheral）
-> 涉及代码规范审查 → 串联 `coding-standards` + `quality-code-review`
+> 涉及必要注释、公开 API Doxygen 与格式检查 → `embedded-coding-standard`；Cppcheck/MISRA → `static-analysis`；一般缺陷审查 → `embedded-bug-hunter`
 
 ## 必要输入
 
@@ -883,7 +883,7 @@ platform-stm32-spl (本 skill — SPL 参考手册)
     ↓ 分场景：
     ├─ 想改用 HAL → platform-stm32-hal (HAL 框架)
     ├─ 想操作寄存器 → platform-peripheral-registers (寄存器级)
-    ├─ 需要代码审查 → quality-code-review (ISR/DMA/并发审查)
+    ├─ 需要一般缺陷审查 → embedded-bug-hunter (ISR/DMA/并发审查)
     ├─ 需要迁移计划 → workflow-code-porting (SPL↔HAL 移植) [动态注册]
     └─ 需要编译烧录 → workflow (tool-build-keil → tool-flash-keil)
 ```
@@ -893,7 +893,7 @@ platform-stm32-spl (本 skill — SPL 参考手册)
 - 迁移目标：`platform-stm32-hal`（SPL->HAL 升级路径）
 - 辅助：`workflow-code-porting`（SPL->HAL 移植工具）
 - 互补：`platform-peripheral-registers`（寄存器级操作参考）
-- 审查：`quality-code-review`（ISR/DMA/并发安全审查）
+- 审查：`embedded-bug-hunter`（ISR/DMA/并发安全审查）
 - 平台：`platform-internal-flash`（Flash 分区/等待周期配置）
 
 ## 参考文档

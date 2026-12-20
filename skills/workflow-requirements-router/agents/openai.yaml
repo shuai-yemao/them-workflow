@@ -1,0 +1,4 @@
+interface:
+  display_name: "需求约束路由"
+  short_description: "接收需求并依据项目证据确定约束状态、风险力度和下游交接。"
+  default_prompt: "使用 workflow-requirements-router skill。根据当前需求和项目证据执行对应流程，并按 Skill 的输出约定报告结论。"

@@ -5,11 +5,8 @@
   },
   "plugins": [
     {
-      "name": "mcu-workbench-workflow",
-      "source": {
-        "source": "url",
-        "url": "https://github.com/shuai-yemao/them-workflow"
-      },
+      "name": "them-workflow",
+      "source": { "source": "local", "path": "." },
       "policy": {
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"

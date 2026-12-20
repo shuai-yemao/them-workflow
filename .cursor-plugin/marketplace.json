@@ -8,10 +8,10 @@
   },
   "plugins": [
     {
-      "name": "mcu-workbench-workflow",
+      "name": "them-workflow",
       "source": ".",
       "description": "THEM Workflow: requirements routing, review gates, integration plans, task breakdown, execution, and final review.",
-      "version": "1.0.0",
+      "version": "2.1.6",
       "author": {
         "name": "TNSH"
       },

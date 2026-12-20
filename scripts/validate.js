@@ -7,7 +7,7 @@ const { validateDescriptor } = require('../lib/contracts');
 const { validateSkillLinks } = require('../lib/skill-links');
 const { validateManifests } = require('./validate-manifests');
 
-const PLUGIN_ID = 'mcu-workbench-workflow';
+const PLUGIN_ID = 'them-workflow';
 const DEFAULT_PLUGIN_ROOT = path.resolve(__dirname, '..');
 const hash = value => crypto.createHash('sha256').update(value).digest('hex');
 const hashText = value => crypto.createHash('sha256').update(Buffer.isBuffer(value) ? value.toString('utf8').replace(/\r\n/g, '\n') : value.replace(/\r\n/g, '\n')).digest('hex');

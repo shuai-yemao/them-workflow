@@ -1,8 +1,9 @@
 {
-  "name": "mcu-workbench-workflow",
-  "version": "1.0.0",
+  "name": "them-workflow",
+  "version": "2.1.6",
   "description": "THEM Workflow: embedded requirements, review, planning and task execution Skills.",
   "skills": [
     "./skills/"
-  ]
+  ],
+  "commands": "./commands/"
 }

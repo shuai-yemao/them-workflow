@@ -1,0 +1,4 @@
+interface:
+  display_name: "集成规划与分发"
+  short_description: "基于放行 Spec 形成并审查实施路线，完成阶段分发。"
+  default_prompt: "使用 workflow-integration-plan skill。根据当前需求和项目证据执行对应流程，并按 Skill 的输出约定报告结论。"

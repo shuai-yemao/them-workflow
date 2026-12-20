@@ -144,8 +144,8 @@ Middleware API 不使用四元组对象；需要实例身份的能力改走 Plat
 ## 必须读取（生成前 MUST）
 
 - [`platform_common` 四元组模板](../platform_common/references/object-four-tuple-template.md)；
-- [`style-profile.md`](../../tools/tools-quality/references/style-profile.md)；
-- [`review-gates.md`](../../tools/tools-quality/references/review-gates.md)；
+- Project Management `embedded-coding-standard`：必要注释、公开 API Doxygen 与格式检查；
+- Verification `static-analysis`：Cppcheck/MISRA；`embedded-bug-hunter`：一般缺陷与风险审查；
 - [`software-layer-contract.md`](../../../../../skills/workflow-review-gate/references/software-layer-contract.md)。
 
 ## 生成自检门禁

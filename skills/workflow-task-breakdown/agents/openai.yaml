@@ -1,0 +1,4 @@
+interface:
+  display_name: "实施任务拆解"
+  short_description: "将批准 Plan 拆分为依赖清晰、可验证的实施任务。"
+  default_prompt: "使用 workflow-task-breakdown skill。根据当前需求和项目证据执行对应流程，并按 Skill 的输出约定报告结论。"

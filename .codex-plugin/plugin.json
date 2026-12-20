@@ -1,6 +1,28 @@
 {
-  "name": "mcu-workbench-workflow",
-  "version": "1.0.0",
-  "description": "THEM Workflow: embedded requirements, review, planning and task execution Skills.",
-  "skills": "./skills/"
+  "name": "them-workflow",
+  "version": "2.1.6",
+  "description": "THEM Workflow 用八个 Skill 串联需求澄清、方案审批、任务执行与验收反馈。",
+  "author": { "name": "TNSH" },
+  "homepage": "https://github.com/shuai-yemao/them-workflow#readme",
+  "repository": "https://github.com/shuai-yemao/them-workflow",
+  "license": "MIT",
+  "keywords": ["THEM", "workflow", "embedded", "需求管理", "任务拆分", "验收"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "THEM Workflow",
+    "developerName": "TNSH",
+    "websiteURL": "https://github.com/shuai-yemao/them-workflow",
+    "category": "Developer Tools",
+    "screenshots": ["./assets/previews/workflow.png"],
+    "shortDescription": "把开发需求拆成可验证的任务，跟踪到验收。",
+    "longDescription": "从项目现状出发，逐项澄清需求，审查方案并拆分任务。小改动可用 FAST 单页记录，复杂项目可分阶段管理规格、方案、任务和验收反馈。支持按需求编号续作，区分已验证结果和待测事项。",
+    "defaultPrompt": [
+      "用 FAST 对齐保存成功提示的需求，先问我最影响验收的问题。",
+      "审查当前项目的实现方案，列出缺少的验收条件，先不改代码。",
+      "按当前需求编号恢复进度，区分已验证、未测试和需要我确认的事项。"
+    ],
+    "brandColor": "#7C3AED",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/logo.png"
+  }
 }

@@ -1,6 +1,6 @@
 # 代码质量能力索引
 
-以下资料是 `tools-quality` 的 active references，仅覆盖代码质量和静态审查；项目级验证、Map/RAM/ROM/栈分析与 Unity 测试由 `tools-verification` 承接。
+历史只读快照：本索引描述退役前的能力分布，仅用于迁移追溯，不作为活动路由。当前注释、公开 API Doxygen 与格式检查由 Project Management `embedded-coding-standard` 承接；Cppcheck/MISRA 由 Verification `static-analysis` 承接；一般缺陷审查由 `embedded-bug-hunter` 承接。
 
 | 能力主题 | 详细资料 |
 | --- | --- |

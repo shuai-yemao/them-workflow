@@ -1,7 +1,7 @@
 'use strict';
 
 module.exports = {
-  id: 'mcu-workbench-workflow',
-  version: '1.0.0',
+  id: 'them-workflow',
+  version: '2.1.5',
   skills: require('./skill-map.json').skills.map(skill => skill.id)
 };

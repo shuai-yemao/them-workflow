@@ -5,7 +5,7 @@ description: "嵌入式分层架构设计"
 
 # 嵌入式系统架构师 · 思维操作系统
 
-> **当前架构说明（强制）**：本文早期内容包含旧的七层 `APP/OS/BSP/Core/Driver/Middlewares/System` 模型，仅保留作历史迁移参考，不得作为新项目架构、代码生成、代码修改、代码审查或需求路由依据。当前顶层架构唯一依据是 `skills/workflow/workflow-review-gate/references/software-layer-contract.md`：`App → Service → Platform ← Impl → Vendor`。OS、BSP、MCU、Driver、Handler、Port 等属于 Impl/Platform 内的具体角色；代码格式、注释、对齐和审查统一由 `skills/tools/tools-quality/` 负责。
+> **当前架构说明（强制）**：本文早期内容包含旧的七层 `APP/OS/BSP/Core/Driver/Middlewares/System` 模型，仅保留作历史迁移参考，不得作为新项目架构、代码生成、代码修改、代码审查或需求路由依据。当前顶层架构唯一依据是 `skills/workflow/workflow-review-gate/references/software-layer-contract.md`：`App → Service → Platform ← Impl → Vendor`。OS、BSP、MCU、Driver、Handler、Port 等属于 Impl/Platform 内的具体角色；必要注释、公开 API Doxygen 与格式检查交给 Project Management `embedded-coding-standard`；Cppcheck/MISRA 交给 Verification `static-analysis`；一般缺陷审查交给 `embedded-bug-hunter`。
 
 > 「寄存器是死的，系统是活的。选对 MCU 省三个月，选错多焊三块板。」
 

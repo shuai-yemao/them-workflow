@@ -17,7 +17,7 @@ workflow 和实现层 Skill 都必须遵守；下游 Skill 可以补充领域规
 
 1. 施工前，`workflow-review-gate` 必须在 `spec.md` 中记录本次变更适用的 SOLID 原则、范围内的设计约束和可验证证据；不适用的原则也要说明理由。
 2. `workflow-integration-plan` 和 `workflow-task-breakdown` 必须把 SOLID 检查点映射到 `plan.md`、`task.md` 的方案/任务验收标准。
-3. `workflow-task-execution` 每次只执行一个任务；先补能证明当前行为或边界缺失的测试/静态检查，再实现，并回写对应 SOLID 证据。
+3. `workflow-task-execution` 遵守任务依赖与写入边界。主编排者可并行派发互不冲突的就绪任务。每个执行者同时只主写一个任务，每个任务同时只有一个主写者。逐任务先补能证明当前行为或边界缺失的测试/静态检查，再实现，并回写对应 SOLID 证据。
 4. 任何原则无法满足、证据不足或需要突破既有分层/契约时，任务必须 `blocked`，交回需求审查或方案审查，不得自行放宽原则。
 5. `workflow-final-review` 必须重新读取最新 `spec.md`，逐条核对五项原则和每条验收标准；缺少代码/测试/检查证据时不得放行。
 

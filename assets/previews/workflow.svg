@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 286" role="img" aria-labelledby="title desc">
+<title id="title">THEM Workflow 从需求到验收</title>
+<desc id="desc">以保存成功提示为例，确认需求、审查方案、授权执行、验收反馈。</desc>
+<rect width="1080" height="286" rx="24" fill="#18142e"/>
+<g font-family="Inter, Microsoft YaHei, PingFang SC, sans-serif">
+<text x="40" y="47" font-size="17" font-weight="bold" letter-spacing="2" fill="#c4afff">THEM  /  WORKFLOW</text>
+<text x="1040" y="47" text-anchor="end" font-size="16" fill="#cec7e2">FAST 示例 · 保存成功提示</text>
+<path d="M54 102H1026" fill="none" stroke="#675a94" stroke-width="3"/>
+<g transform="translate(40 0)">
+<circle cx="14" cy="102" r="14" fill="#ac89ff"/>
+<circle cx="14" cy="102" r="5" fill="#18142e"/>
+<text x="0" y="156" fill="#fff" font-size="25" font-weight="bold">确认需求</text>
+<text x="0" y="196" fill="#dbd7ef" font-size="17">何时显示，多久后消失？</text>
+<text x="0" y="246" fill="#bda3ff" font-size="15">H-01</text></g>
+<g transform="translate(295 0)">
+<circle cx="14" cy="102" r="14" fill="#ac89ff"/>
+<circle cx="14" cy="102" r="5" fill="#18142e"/>
+<text x="0" y="156" fill="#fff" font-size="25" font-weight="bold">审批方案</text>
+<text x="0" y="196" fill="#dbd7ef" font-size="17">复用现有状态提示区</text>
+<text x="0" y="246" fill="#bda3ff" font-size="15">H-02</text></g>
+<g transform="translate(550 0)">
+<circle cx="14" cy="102" r="14" fill="#ac89ff"/>
+<circle cx="14" cy="102" r="5" fill="#18142e"/>
+<text x="0" y="156" fill="#fff" font-size="25" font-weight="bold">授权执行</text>
+<text x="0" y="196" fill="#dbd7ef" font-size="17">实现并测试连续保存</text>
+<text x="0" y="246" fill="#bda3ff" font-size="15">任务与验证记录</text></g>
+<g transform="translate(805 0)">
+<circle cx="14" cy="102" r="14" fill="#8fffe1"/>
+<circle cx="14" cy="102" r="5" fill="#18142e"/>
+<text x="0" y="156" fill="#fff" font-size="25" font-weight="bold">验收反馈</text>
+<text x="0" y="196" fill="#dbd7ef" font-size="17">核对提示、失败与取消</text>
+<text x="0" y="246" fill="#8fffe1" font-size="15">H-03</text></g>
+</g></svg>

@@ -1,0 +1,4 @@
+interface:
+  display_name: "任务单项执行"
+  short_description: "按批准 Task 执行实现、验证与记录。"
+  default_prompt: "使用 workflow-task-execution skill。根据当前需求和项目证据执行对应流程，并按 Skill 的输出约定报告结论。"

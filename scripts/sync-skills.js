@@ -50,7 +50,7 @@ function syncSkillProjections(options={}) {
   const pluginRoot=path.resolve(options.pluginRoot||path.resolve(__dirname,'..'));
   const map=options.map||JSON.parse(fs.readFileSync(path.join(pluginRoot,'skill-map.json'),'utf8'));
   const marker=path.join(projectRoot,'skills','.workflow-projections.json');
-  if(map.plugin!=='mcu-workbench-workflow'||!Array.isArray(map.skills)||!map.skills.length) throw new Error('Invalid Workflow skill map.');
+  if(map.plugin!=='them-workflow'||!Array.isArray(map.skills)||!map.skills.length) throw new Error('Invalid Workflow skill map.');
   const sharedManifestPath=path.join(pluginRoot,'references/shared-sources.json');
   const sharedManifest=fs.existsSync(sharedManifestPath)?JSON.parse(fs.readFileSync(sharedManifestPath,'utf8')):{files:[]};
   const sharedSources=sharedManifest.files||[];

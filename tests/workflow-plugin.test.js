@@ -6,16 +6,16 @@ const root = path.resolve(__dirname, '..');
 const pluginRoot = root;
 
 describe('Workflow plugin package skeleton', () => {
-  test('declares the fixed set of 16 Workflow Skills', () => {
+  test('declares the fixed set of 8 Workflow Skills', () => {
     const map = JSON.parse(fs.readFileSync(path.join(pluginRoot, 'skill-map.json'), 'utf8'));
-    expect(map.skills).toHaveLength(16);
-    expect(new Set(map.skills.map(skill => skill.id)).size).toBe(16);
+    expect(map.skills).toHaveLength(8);
+    expect(new Set(map.skills.map(skill => skill.id)).size).toBe(8);
     expect(map.skills.map(skill => skill.id)).toEqual(expect.arrayContaining([
-      'workflow-requirements-router','workflow-claude-layering',
+      'workflow-requirements-router',
       'workflow-requirements-challenge','workflow-review-gate','workflow-integration-plan',
       'workflow-task-breakdown','workflow-task-execution','workflow-final-review',
-      'embed-ai-tool','embedded-change-report','embedded-project-intake','mrd-to-prd',
-      'embedded-llm-guardrails','embedded-production-test-tool','market-mrd-analyst','your-skill-name'
+      'workflow-acceptance-feedback',
+
     ]));
   });
 
@@ -31,7 +31,7 @@ describe('Workflow plugin package skeleton', () => {
       'validate:links': 'node scripts/validate-links.js',
       'sync:skills': 'node scripts/sync-skills.js'
     });
-    expect([descriptor.id, plugin.id, pkg.name, codex.name, cursor.name]).toEqual(Array(5).fill('mcu-workbench-workflow'));
+    expect([descriptor.id, plugin.id, pkg.name, codex.name, cursor.name]).toEqual(Array(5).fill('them-workflow'));
     expect([plugin.version, pkg.version]).toEqual([descriptor.version, descriptor.version]);
   });
 
@@ -67,7 +67,7 @@ describe('Workflow validator negative fixtures', () => {
     const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'workflow-validator-'));
     try {
       const projectRoot = temp;
-      const fixtureRoot = path.join(temp, 'plugins/mcu-workbench-workflow');
+      const fixtureRoot = path.join(temp, 'plugins/them-workflow');
       const skillRoot = path.join(fixtureRoot, 'skills/sample-skill');
       const projectionRoot = path.join(temp, 'skills/sample-skill');
       fs.mkdirSync(path.join(fixtureRoot, '.codex-plugin'), { recursive: true });
@@ -97,7 +97,7 @@ describe('Workflow validator negative fixtures', () => {
       fs.mkdirSync(path.join(projectRoot, 'skills'), { recursive: true });
       const digest = crypto.createHash('sha256').update(body).digest('hex');
       fs.writeFileSync(path.join(projectRoot, 'skills/.workflow-projections.json'), JSON.stringify({
-        schemaVersion: '1.0.0', plugin: 'mcu-workbench-workflow',
+        schemaVersion: '1.0.0', plugin: 'them-workflow',
         files: [{ path: 'skills/sample-skill/SKILL.md', source: 'skills/sample-skill/SKILL.md', sourceSha256: digest, sha256: digest }]
       }));
       const { validateWorkflowPlugin } = require(path.join(pluginRoot, 'scripts/validate.js'));
