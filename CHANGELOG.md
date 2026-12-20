@@ -1,5 +1,9 @@
 # 更新记录
 
+## 2.2.0 · 2026-12-20
+
+- e468fe9f feat(workflow): add gated GitHub Actions releases and manual recovery
+
 ## 2.1.6 · 2026-12-20
 
 - 正式市场使用 `them-workflow@them-workflow`，从仓库根目录加载八个 Skill。旧版 `mcu-workbench-workflow` 用户请按[迁移说明](docs/migration.md)切换。

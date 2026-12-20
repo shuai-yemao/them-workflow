@@ -1,6 +1,6 @@
 {
   "name": "them-workflow",
-  "version": "2.1.6",
+  "version": "2.2.0",
   "private": false,
   "description": "THEM Workflow: embedded requirements, review, planning, task execution and delivery Skills.",
   "main": "index.js",
@@ -20,6 +20,7 @@
     "sync:skills": "node scripts/sync-skills.js"
   },
   "devDependencies": {
-    "jest": "^29.7.0"
+    "jest": "^29.7.0",
+    "js-yaml": "3.15.2"
   }
 }
