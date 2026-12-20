@@ -122,3 +122,74 @@ test('projection uses the source version before routing by reason, never by numb
   expect(gate).toContain('旧 H-03 绝不代表人工验收');
   expect(gate).toContain('缺实施权时零认领、零派发');
 });
+
+// Read the actual decision table. Gate numbers are scoped to the source rules.
+test.each([
+  ['2.0.0', 'H-02', 'spec', 'H-03', 'plan'],
+  ['2.1.0', 'H-02', 'spec', 'H-03', 'plan'],
+  ['2.1.1', 'H-01', 'requirements', 'H-02', 'plan']
+])('B3 FAST %s maps one explicit reply in order, without implementation rights',
+  (ruleVersion, first, meaning, last, result) => {
+    const row = gate.split(/\r?\n/).find(line => line.startsWith('| ') && line.includes(ruleVersion)
+      && line.includes('审批') && line.includes('→')) || '';
+    expect(row.match(/H-0[123]/g)?.slice(0, 2)).toEqual([first, last]);
+    if (ruleVersion === '2.1.1') expect(row).toMatch(/H-01.*自动规格检查.*回读.*H-02/);
+    for (const [id, name] of [[first, meaning], [last, result]]) {
+      expect(projectReview({ ruleVersion, gate: id })).toEqual({ meaning: name, executionAuthorized: false });
+    }
+  });
+
+test('B3 FAST rejects partial or stale approval and failed auto-checks', () => {
+  expect(gate).toMatch(/同一.{0,8}明确回复.*选择 FAST.*批准/);
+  expect(gate).toMatch(/自动规格检查.*回读.*失败.*H-02 不生效.*零派发/);
+  expect(gate).toMatch(/缺前置.*原话.*不.*补批/);
+  expect(template).toMatch(/展示版本.*范围.*原话.*时间.*失效/);
+});
+
+// V-35 round 2: independent decisions may share one response, never a broader grant.
+test('B3 FAST never requires a second reply for an explicitly covered behavior change', () => {
+  const rule = gate.split(/\r?\n/).find(line =>
+    /核权/.test(line) && /分次|另发|分开发送/.test(line)) || '';
+  expect(rule).toMatch(/同版.*影响/);
+  expect(rule).toMatch(/用户.*明确.*行为/);
+  expect(rule).toMatch(/同一回复.*实施/);
+  expect(rule).toMatch(/原话.*范围/);
+  expect(rule).toMatch(/不重问|不重复确认/);
+  expect(rule).toMatch(/未覆盖.*(停|阻塞)/);
+});
+
+test('V35 FAST records a reply once while retaining independent authorization and integrity', () => {
+  const rules = [gate, template].join('\n').split(/\r?\n/);
+  expect(rules.some(line => /原话|回执/.test(line) && /一次|不重复|单份|一份/.test(line)
+    && /增量|追加|新增|只补|仅补|差异|只写/.test(line))).toBe(true);
+  expect(gate).toMatch(/recoverLocal.*(全量|整文件)/);
+  expect(gate).toMatch(/分别核权|独立核权/);
+});
+
+test('V35 FAST persists invalidation and open failures before waiting across interruptions', () => {
+  const fast = gate.split('## FAST 同页审查')[1].split(/^## /m)[0];
+  expect(fast).toMatch(/(目标|范围|需求).*(变化|变更|改变|调整).*(失效|撤销)/);
+  expect(fast).toMatch(/验收(失败|未通过|不通过).*(开放|未关闭|保持打开)/);
+  expect(fast).toMatch(/(已有|原|既有|当前)(单页|同页|页| FAST).*(立即|当轮|当场|即时|马上).*(写|登记|落盘|记录).*回读.*(再等|再等待|后等|才等|再向|再请)/);
+  expect(fast).toMatch(/未确认.*(不写|不得写|禁止写)/);
+  expect(fast).toMatch(/(不得|不能|不可|禁止|不等|不延|不推).*(下次|下一轮|后续|实施时)/);
+  expect(fast).toMatch(/回读失败.*(停写|停止写|禁止.*写|不得.*写)/);
+});
+
+test('V35 incremental FAST registration requires a trusted preimage and atomic ownership', () => {
+  const fast = gate.split('## FAST 同页审查')[1].split(/^## /m)[0];
+  for (const condition of [/可信.*(前像|前缀|快照|写前)|已核.*前像/, /同版|同一版本/, /独占|排他|唯一写/, /原子/, /追加/,
+    /(不再|不重复|不回传|不返回|免回传).*(前缀|旧正文|旧内容)|(旧前缀|旧正文).*不.*(回传|返回)/,
+    /(整卷|整文件|全文件|全卷|全文|全量).{0,12}(摘要|哈希|散列)/,
+    /(新增|追加|增量).{0,12}回读|回读.{0,12}(新增|追加|增量)/,
+    /(缺|不足|不满足|不可用|不支持|否则).*(回源|全读|全量|全文)/,
+    /不.*(降|绕过|放宽|跳过|减免).*门禁|门禁.*(保留|不变|不降)/]) expect(fast).toMatch(condition);
+});
+
+test('V35 a compact receipt depends on independently verifiable verbatim host evidence', () => {
+  const fast = gate.split('## FAST 同页审查')[1].split(/^## /m)[0];
+  const receipt = fast.split(/\r?\n/).find(line => /宿主/.test(line) && /事件号|事件编号|事件 ID/.test(line)) || '';
+  for (const rule of [/逐条|逐项|每条/, /独立/, /核验|可核|可查证/, /同一回复|同次回复|同一条回复/,
+    /决定/, /边界|范围/, /不.*(粘贴|重贴|复述|重复|重抄|再贴).*原话/,
+    /(缺|无|未|不可).*(原文|原话).*(不得省|不能省|不可省|保留|留证|补证|补录|停)/]) expect(receipt).toMatch(rule);
+});

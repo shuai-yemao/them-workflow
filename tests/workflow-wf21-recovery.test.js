@@ -163,3 +163,50 @@ test('sparse expected and observed evidence cannot disappear during reconciliati
   expect(reconcileEvidence([row], []).ok).toBe(false);
   expect(reconcileEvidence([row], [row, row]).ok).toBe(false);
 });
+test('B3 complete binding rejects a shortened source and unchanged recovery stays read-only', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const { createHash } = require('node:crypto');
+  const { recoverLocal } = require('../skills/workflow-task-execution/scripts/recovery');
+  const hash = data => createHash('sha256').update(data).digest('hex');
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'b3-read-')));
+  try {
+    const docs = path.join(root, '.ai', 'spec-workflow-docs');
+    fs.mkdirSync(docs, { recursive: true });
+    const files = {};
+    for (const name of ['active.md', 'archive.md']) {
+      fs.writeFileSync(path.join(docs, name), name);
+      files[name] = hash(name);
+    }
+    const snapshot = { ...source, files };
+    const binding = { root, id: 'A', recordHash: hash(JSON.stringify(snapshot)) };
+    const read = extra => recoverLocal({ ...options, source: snapshot, ...extra }, root, binding);
+    const first = read();
+    expect(read({ applied: [first.key] })).toMatchObject({ status: 'inherit', additions: [], executionAuthorized: false });
+    expect(read({ indexDamaged: true })).toMatchObject({ status: 'rebuild', record: snapshot });
+    const truncated = { ...snapshot, files: { 'active.md': files['active.md'] } };
+    expect(read({ source: truncated })).toMatchObject({ status: 'pause', reason: 'project-mismatch' });
+    fs.appendFileSync(path.join(docs, 'archive.md'), 'changed');
+    expect(read().reason).toBe('source-changed');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('B3 execution distinguishes measured reads, scans and zero-write re-entry', () => {
+  const rules = require('node:fs').readFileSync(require('node:path').join(__dirname,
+    '../skills/workflow-task-execution/SKILL.md'), 'utf8');
+  expect(rules).toMatch(/UTF-8.{0,40}字节/);
+  expect(rules).toMatch(/跨\s*Agent.{0,60}(交集|重叠|重复)|(交集|重叠|重复).{0,60}跨\s*Agent/);
+  expect(rules).toMatch(/(哈希|摘要).{0,24}扫描/);
+  expect(rules).toMatch(/零业务写入|零业务文档写入|业务文档.{0,8}零写入/);
+  expect(rules).toMatch(/区间并集|区间.{0,8}取并集/);
+});
+
+test('V35 stage observations include tool boundaries and preserve unknown measurements', () => {
+  const rules = require('node:fs').readFileSync(require('node:path').join(__dirname,
+    '../skills/workflow-task-execution/SKILL.md'), 'utf8');
+  expect(rules).toMatch(/(分阶段|按阶段|逐阶段|各阶段|每阶段).*(观测|记录|计量|统计|测量|耗时|计时)/);
+  expect(rules).toMatch(/工具.{0,20}(边界|起止|开始.*结束|请求.*返回|调用.*返回)/);
+  expect(rules).toMatch(/(不可见|不可观测|无法观测|无法测|不可得|未观测).*(未知|unknown)/i);
+});

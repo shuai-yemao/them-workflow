@@ -57,3 +57,27 @@ test('local appends require trusted bytes, rights and canonical execution-only r
     expect(classifyAppend({ ...base, ...patch })).toMatchObject({ status: 'pause', executionAuthorized: false });
   }
 });
+
+test('B3 K keeps one scoped handoff for routing, decisions, evidence and measurement', () => {
+  const rcp = fs.readFileSync(path.join(__dirname,
+    '../skills/workflow-requirements-router/references/rcp-template.md'), 'utf8');
+  for (const field of ['项目键', '输入摘要', '规则版本', '风险', '用户选择', '展示版本',
+    '决定原话', '证据指针', '验收 ID', '原始证据标识', '计量', '未知']) {
+    expect(rcp.includes(field) ? [] : [field]).toEqual([]);
+  }
+  expect(rcp).toMatch(/FAST.{0,25}(不代表|不等于|不授予|≠).{0,12}方案/);
+  expect(rcp).toMatch(/资格.{0,22}授权|授权.{0,22}资格/);
+});
+
+test('B3 K rejects stale or incomplete sources and keeps gate meaning versioned', () => {
+  const { recover, projectReview } = require('../skills/workflow-task-execution/scripts/recovery');
+  const source = { project: 'p', version: 'v2', digest: 'new', tasks: [] };
+  const options = { source, project: 'p', currentDigest: 'new', target: '2.1.1' };
+  expect(recover(options)).toMatchObject({ status: 'preview', executionAuthorized: false });
+  for (const change of [{ currentDigest: 'old' }, { source: { ...source, version: '' } }]) {
+    expect(recover({ ...options, ...change })).toMatchObject({ status: 'pause', executionAuthorized: false });
+  }
+  for (const [ruleVersion, meaning] of [['2.1.0', 'plan'], ['2.1.1', 'human-acceptance'], ['', null]]) {
+    expect(projectReview({ ruleVersion, gate: 'H-03' })).toEqual({ meaning, executionAuthorized: false });
+  }
+});

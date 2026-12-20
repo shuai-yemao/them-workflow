@@ -284,3 +284,34 @@ describe('B2 Challenge', () => {
     expect(example).toMatch(failure);
   });
 });
+
+// The host performs the conversation. Assert the single preview contract in its own section.
+test('B3 FAST exposes one complete preview without granting a write', () => {
+  const source = catalog.find(item => item.id === 'workflow-requirements-challenge').sourcePath;
+  const text = fs.readFileSync(path.resolve(__dirname, '..', source, 'SKILL.md'), 'utf8');
+  const preview = text.split(/^#{2,4} /m).find(part => /^FAST .*预览/.test(part)) || '';
+  for (const field of ['进度', '零追问', '原意', '建议', '摘要', '专业提示词', '四清单',
+    '最小方案', '写集', '风险', '回退', '行为', 'Gate', '同版']) {
+    expect(preview.includes(field) ? [] : [field]).toEqual([]);
+  }
+  expect(preview).toMatch(/3[～–-]5 (条|个)/);
+  expect(preview).toMatch(/预览.{0,25}(不生效|不落盘|不写|不生成|不授)/);
+});
+
+test('V35 FAST follows a complete preview with references and deltas', () => {
+  const source = catalog.find(item => item.id === 'workflow-requirements-challenge').sourcePath;
+  const text = fs.readFileSync(path.resolve(__dirname, '..', source, 'SKILL.md'), 'utf8');
+  const preview = text.split(/^#{2,4} /m).find(part => /^FAST .*预览/.test(part)) || '';
+  expect(preview).toMatch(/(引用|指针|定位).*(差异|变化|增量|新增)|(差异|变化|增量|新增).*(引用|指针|定位)/);
+  expect(preview).toMatch(/(不重|不再|免重|不复|不抄).*(提示词|原话|全文|原文|整段|整份)/);
+});
+
+test('V35 same-version decisions stay compact without hiding first display, changes or failure', () => {
+  const source = catalog.find(item => item.id === 'workflow-requirements-challenge').sourcePath;
+  const text = fs.readFileSync(path.resolve(__dirname, '..', source, 'SKILL.md'), 'utf8');
+  const preview = text.split(/^#{2,4} /m).find(part => /^FAST .*预览/.test(part)) || '';
+  for (const rule of [/完整专业提示词/, /四清单必要行/, /同版.*(审批|决定|批准)/,
+    /(决定|审批).{0,12}(差量|差异|变化|增量|新增)/, /锚点|原件定位|原件引用/,
+    /不.*(回显|重抄|重复|复述|重发).*(四清单|清单原文)/,
+    /修订|改版|实质变更|版本变化/, /(失败|不通过).*(立即|当轮|即时|当场).*(记录|写|登记|落盘)/]) expect(preview).toMatch(rule);
+});

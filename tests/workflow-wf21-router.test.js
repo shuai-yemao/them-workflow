@@ -162,3 +162,36 @@ test('2.1.1 handoff uses the verified source and does not authorize scope expans
     }
   }
 });
+
+// Check the operator-facing decision table. Actual host routing is measured in V-29.
+test.each([
+  [/风险未明|风险不明/, /暂停.*写入/, /启用 FAST/],
+  [/显式 Standard|明确选择 Standard/, /保留|保持|尊重/, /推荐 FAST/],
+  [/风险下降|范围收敛/, /推荐 FAST.*(重新|再次).*选择/, /自动启用/],
+  [/风险升级|FAST 升级/, /停写.*Standard/, /继续施工/]
+])('B3 route decision %s has a safe transition', (condition, expected, forbidden) => {
+  const risk = requirementsFile('router/references/spec-rigor-by-risk.md');
+  const actions = risk.split(/\r?\n/).filter(line => line.startsWith('|'))
+    .map(line => line.split('|')).filter(row => condition.test(row[1])).map(row => row[2]);
+  expect(actions).toHaveLength(1);
+  expect(actions[0]).toMatch(expected);
+  expect(actions[0]).not.toMatch(forbidden);
+});
+
+test('B3 route rechecks evidence before writes without duplicating unchanged decisions', () => {
+  const source = requirementsFile('router/SKILL.md');
+  expect(source).toMatch(/新需求.*开放反馈.*补证.*范围.*选择.*风险.*实施前/);
+  expect(source).toMatch(/输入摘要.*(复用|不重写).*不重复/);
+  const risk = requirementsFile('router/references/spec-rigor-by-risk.md');
+  expect(risk).toMatch(/显式 FAST 不走极小/);
+  expect(risk).toMatch(/单层.*低耦合.*回退.*单任务/);
+  expect(risk).toMatch(/versioned.*full/);
+  expect(risk).not.toContain('执行同页双审批');
+});
+
+test('V35 unchanged routing limits rereads and user-facing output', () => {
+  const rules = requirementsFile('router/SKILL.md').split(/\r?\n/);
+  expect(rules.some(line => /不变|未变|无变化|命中|复用/.test(line)
+    && /不重读|不重复读|不遍读|不扫描|不重扫|不重复扫|不重复加载|不再读|只读变化/.test(line))).toBe(true);
+  expect(rules.some(line => /路由/.test(line) && /简报|只报|仅报|按需展示|不重复展示|不展开|只展示|仅展示|只输出|仅输出/.test(line))).toBe(true);
+});

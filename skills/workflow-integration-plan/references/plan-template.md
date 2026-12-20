@@ -145,6 +145,8 @@ App → Service → Platform ← Impl → Vendor
 
 ## 8. 阶段计划与交接
 
+列出权威章节、版本、必要前驱和失效条件。涉及效率目标时按[增量交接与计量](../../workflow-task-execution/SKILL.md#增量交接与计量)注明可观测范围、对照输入、等待条件及质量判据。
+
 | 阶段 | 目标 | 输入 | 输出 | 完成条件 | 交接对象 |
 |---|---|---|---|---|---|
 | 1 | `<goal>` | `<inputs>` | `<artifacts>` | `<observable condition>` | `<skill/agent>` |

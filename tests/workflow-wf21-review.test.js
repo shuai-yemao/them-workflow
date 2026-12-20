@@ -120,3 +120,8 @@ describe('B2 reverse acceptance', () => {
     }
   });
 });
+test('B3 final review records the complete approved read set separately from routine recovery', () => {
+  expect(template).toMatch(/终审读集|全文读集/);
+  expect(template).toMatch(/(应读|预期).{0,60}(实读|实际读取|实际读集)/);
+  expect(template).toMatch(/(缺读|漏读|漏项).{0,35}(阻塞|不放行|不通过)/);
+});

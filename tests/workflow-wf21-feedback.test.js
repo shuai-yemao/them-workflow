@@ -59,3 +59,23 @@ test('2.1.1 never interprets a prior plan or automatic pass as user acceptance',
     expect(text).toContain(word);
   }
 });
+test('B3 counterevidence for one acceptance item does not reopen its closed sibling', () => {
+  const ids = ['visibility', 'position'].map(id => 'PROJ-A/R03/FB-03/' + id);
+  const source = { project: 'PROJ-A', version: '1.1', digest: 'snapshot',
+    tasks: ids.map(id => ({ id, state: 'closed' })) };
+  const options = { source, project: 'PROJ-A', target: '2.1.1', currentDigest: source.digest };
+  expect(recover(options).actions).toEqual({ [ids[0]]: 'keep-closed', [ids[1]]: 'keep-closed' });
+  const result = recover({ ...options, changes: [{ id: ids[1], kind: 'counterevidence' }] });
+  expect(result.actions).toEqual({ [ids[0]]: 'keep-closed', [ids[1]]: 'reopen' });
+  expect(result.executionAuthorized).toBe(false);
+});
+
+test('B3 separates plugin candidates from project feedback and keeps item events distinct', () => {
+  for (const label of ['产品缺陷', '需求分析缺陷', '工作流缺陷', '能力缺陷', '效率问题']) {
+    expect(text.includes(label) ? [] : [label]).toEqual([]);
+  }
+  expect(text).toMatch(/候选.{0,90}feedback_id/);
+  expect(text).toMatch(/验收 ID.{0,70}来源版.{0,15}结果版.{0,15}原始证据标识/);
+  expect(text).toMatch(/撤权|撤销授权/);
+  expect(text).toMatch(/需求池/);
+});
