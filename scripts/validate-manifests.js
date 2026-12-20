@@ -28,6 +28,17 @@ function validateManifests(options = {}) {
   if (packageMetadata.name !== descriptor.id || packageMetadata.version !== descriptor.version || packageMetadata.private !== false) errors.push('package metadata mismatch');
   if (codexMarketplace.name !== 'them-workflow' || codexMarketplace.interface?.displayName !== 'THEM Workflow') errors.push('Codex source metadata mismatch');
   if (!Array.isArray(codexMarketplace.plugins) || codexMarketplace.plugins.length !== 1 || codexMarketplace.plugins[0]?.name !== descriptor.id) errors.push('Codex source must register only this plugin');
+  const entry = codexMarketplace.plugins?.[0];
+  const source = entry?.source;
+  if (codex.name !== 'them-workflow' || entry?.name !== codex.name || codex.skills !== './skills/') {
+    errors.push('Codex requires them-workflow with a single ./skills/ root');
+  }
+  if (source?.source !== 'local' || source.path !== '.' || Object.keys(source).length !== 2) {
+    errors.push('Codex marketplace must use the local repository root without redirects or ref overrides');
+  }
+  if (entry?.policy?.installation !== 'AVAILABLE' || entry.policy.authentication !== 'ON_INSTALL') {
+    errors.push('Codex marketplace policy must allow installation with ON_INSTALL authentication');
+  }
   if (!Array.isArray(cursorMarketplace.plugins) || cursorMarketplace.plugins.length !== 1 || cursorMarketplace.plugins[0]?.name !== descriptor.id) errors.push('Cursor metadata must register only this plugin');
   else if (cursorMarketplace.plugins[0].source !== '.' || !cursorMarketplace.plugins[0].description?.startsWith('THEM Workflow')) errors.push('Cursor metadata mismatch');
   return { valid: errors.length === 0, errors };

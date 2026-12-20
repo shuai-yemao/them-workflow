@@ -1,4 +1,16 @@
+<img src="assets/logo.png" width="84" alt="THEM Workflow 紫色节点标志">
+
 # THEM Workflow
+
+把一句开发需求拆成可验收的任务，记录每次决定和测试结果。适合维护嵌入式固件，也可用于桌面工具和工程文档。
+
+[安装](docs/installation.md) · [快速上手](docs/getting-started.md) · [8 个 Skill](docs/skills.md) · [迁移](docs/migration.md) · [排障](docs/troubleshooting.md) · [开发](docs/development.md) · [更新记录](CHANGELOG.md)
+
+![从保存成功提示的需求到人工验收，流程示意](assets/previews/workflow.svg)
+
+**试一句**　用 FAST 对齐保存成功提示的需求，先问我最影响验收的问题。
+
+例如，先确定「保存」指按钮点击、写入成功还是设备回执。只有回执能证明设备已保存时，就要把等待和超时写进验收条件。
 
 THEM 是 **TNSH's Embedded** 的缩写。THEM Workflow 为嵌入式项目提供需求路由、需求约束、评审门禁、集成计划、任务拆解与自动执行、最终审查和用户验收反馈等 Skills。
 
@@ -8,20 +20,29 @@ THEM 是 **TNSH's Embedded** 的缩写。THEM Workflow 为嵌入式项目提供�
 
 ### Codex
 
+**当前版本 2.1.6** · 如果已安装旧插件 `mcu-workbench-workflow`，请先阅读[迁移说明](docs/migration.md)。首次安装请在终端执行以下命令。
+
 ```sh
 codex plugin marketplace add shuai-yemao/them-workflow
-codex plugin add them-workflow@them-workflow
 ```
 
-刷新 GitHub 来源：
+在 Codex 的「插件」中找到 **THEM Workflow**，核对 `them-workflow@them-workflow` 后安装。更新时打开「插件 → 市场」，在 THEM Workflow 所在行点击「升级」，完成后新建会话核对实际能力。若找不到更新，见[版本排障](docs/troubleshooting.md)。
 
-```sh
-codex plugin marketplace upgrade them-workflow
-```
+## 按任务选择配套插件
 
-然后从 Codex 插件管理界面更新已安装插件。
+需求澄清、方案审查、任务拆分和验收记录可独立使用。安装 Workflow 无需预装下列插件。某项任务明确要求指定 Skill 时，缺少该能力就暂停受影响步骤，不能把未运行的检查计为通过。先核对[能力索引](skills/workflow-integration-plan/references/cross-plugin-capability-index.md)与当前安装清单。
 
-### Cursor 本地插件
+| 任务与推荐组合 | 缺少配套插件的影响 | 按需添加市场（先核对各仓默认分支） |
+|---|---|---|
+| 立项、编码规范 · [Project Management](https://github.com/shuai-yemao/them-project-management) | 无法直接调用 `embedded-coding-standard` | `codex plugin marketplace add shuai-yemao/them-project-management` |
+| 固件分层 · [Architecture](https://github.com/shuai-yemao/them-architecture) | 缺少 `app-architecture` 分层设计 | `codex plugin marketplace add shuai-yemao/them-architecture` |
+| 板级核对 · [Hardware](https://github.com/shuai-yemao/them-hardware) | 缺少 `schematic-pinmap-analyzer` 引脚核对 | `codex plugin marketplace add shuai-yemao/them-hardware` |
+| 质量检查 · [Verification](https://github.com/shuai-yemao/them-verification) | 缺少 `static-analysis` 专项检查 | `codex plugin marketplace add shuai-yemao/them-verification` |
+| 构建调试 · [Delivery](https://github.com/shuai-yemao/them-delivery) | 缺少 `build-preflight` 工具链预检 | `codex plugin marketplace add shuai-yemao/them-delivery` |
+
+新板固件可搭配 Hardware 和 Architecture，交付前可搭配 Verification 和 Delivery。不会自动安装依赖。发现旧的 `them-devops` 市场时不要直接安装。
+
+## Cursor 本地插件
 
 ```sh
 git clone https://github.com/shuai-yemao/them-workflow.git ~/.cursor/plugins/local/them-workflow
@@ -55,12 +76,14 @@ npm run sync:skills -- --project-root /absolute/path/to/firmware-project
 - `workflow-review-gate`、`workflow-final-review`：实现前门禁与交付前最终审查。
 - `workflow-integration-plan`、`workflow-task-breakdown`、`workflow-task-execution`：集成设计、任务分解与依赖驱动执行。
 - `workflow-final-review`、`workflow-acceptance-feedback`：独立最终审查、Spec 验收对照、用户手工测验指导和反馈回流。
-- Spec 文档按 `.ai/spec-workflow-docs/SPEC-YYYYMMDD-<short-name>.md` 命名；跨插件能力索引位于 Plan Skill 中并在执行前核实 Skill 可用性。
+- Spec 工作流的四份正式文档（Spec、Plan、Task、验收反馈）统一存放在目标项目 `.ai/spec-workflow-docs/`：`SPEC-YYYYMMDD-<short-name>.md`、`PLAN-YYYYMMDD-<short-name>.md`、`TASK-YYYYMMDD-<short-name>.md` 和 `SPEC-YYYYMMDD-<short-name>-acceptance-feedback.md`。同一需求沿用 Spec 的日期和短名称；跨插件能力索引位于 Plan Skill 中并在执行前核实 Skill 可用性。
 
 
 - Codex 与 Cursor 单插件注册、独立 Skill map、包内共享上下文、投影同步器、校验器和回归测试。
 
 ## 更新记录
+
+近期版本及未发布变更见 [CHANGELOG](CHANGELOG.md)。
 
 - 2026-12-03：迁入 Workflow 输出、任务执行与最终审查契约测试，覆盖拆仓后的独立 Skill 内容。
 
@@ -80,11 +103,11 @@ MIT，见 [LICENSE](LICENSE)。
 
 `embed-ai-tool` 已迁入 THEM Delivery（规范插件 ID：`them-delivery`）；安装引导与模糊工具指令从该插件获取。Workflow 保留原有 7 个需求、审查、计划、任务及最终复核 Skills，并新增验收反馈 Skill。
 
-## Core Skill commands
+## 常用调用命令
 
 Cursor: /use-workflow-requirements-router, /use-workflow-final-review, /use-workflow-acceptance-feedback
 
-Codex: invoke $workflow-requirements-router, $workflow-final-review, $workflow-acceptance-feedback
+Codex 可调用 `$workflow-requirements-router`、`$workflow-final-review`、`$workflow-acceptance-feedback`。
 
 ## 使用示例
 
@@ -92,9 +115,9 @@ Codex: invoke $workflow-requirements-router, $workflow-final-review, $workflow-a
 
 在项目中调用 `$workflow-requirements-router`，例如“给电机增加过温保护，先确认触发和恢复条件”。AI 会先查项目证据，逐题澄清关键缺口，再用专业提示词和摘要复述需求。确认需求后才能生成正式规格。
 
-标准模式将 Spec、Plan、Task 和验收反馈放在同一个 `.ai/spec-workflow-docs/` 目录。先批准规格（H-02），再确认方案（H-03），之后才拆分任务。
+新需求按 H-01 确认需求、H-02 审批方案、H-03 人工验收推进。方案通过后可拆分任务，实施仍需授权。标准模式分文件保存，FAST 使用同页不同记录。旧需求按原审批含义接续。
 
-对局部、可回退、单项可验收的改动，可明确提出“用 FAST 调整保存按钮文案，保留原操作”。通过[风险检查](skills/workflow-requirements-router/references/spec-rigor-by-risk.md)后，仅维护 `.ai/spec-workflow-docs/FAST-YYYYMMDD-<short-name>.md`，在同页保留四清单、任务、验证和反馈。可一次明确批准已展示的规格和最小方案，两项批准分别记录。若新增跨模块改动、共享硬件资源或需要多个任务，先暂停相关写入，沿原需求 ID 转标准模式，复用有效证据并重审受影响部分。
+对局部、可回退的改动，可明确提出“用 FAST 调整保存按钮文案，保留原操作”。通过[风险检查](skills/workflow-requirements-router/references/spec-rigor-by-risk.md)后，仅维护 `.ai/spec-workflow-docs/FAST-YYYYMMDD-<short-name>.md`，在同页保留四清单、任务、验证和反馈。可一次明确确认已展示的需求并批准同版方案，两项决定分别记录。范围或风险变化时，先暂停受影响的写入，沿原需求编号重新评估是否转入标准模式。
 
 ### 并行、接管与续作
 

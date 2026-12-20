@@ -1,6 +1,6 @@
 {
   "id": "them-workflow",
-  "version": "2.1.5",
+  "version": "2.1.6",
   "description": "THEM Workflow plugin for embedded requirements, review, planning, task execution and delivery Skills.",
   "skills": "./skills/",
   "hosts": [
