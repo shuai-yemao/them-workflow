@@ -148,7 +148,7 @@
 | 验证证据 | `<command, cwd, result, artifact path>` |
 | 既有功能通知 | `<not-required / user notified and waiting / approved>` |
 
-修改既有功能行为或破坏接口/兼容性时，已同意范围关联方案审批依据，不重复等待；新增影响必须在修改前通知用户并等待回复；收到回复后再实施。向后兼容的新增能力不触发该门禁。仅在 Plan/Task 已授权的本地里程碑范围内调用 `tools-git` 提交；不得自动 push。
+修改既有功能行为或破坏接口/兼容性时，已同意范围关联方案审批依据，不重复等待；新增影响必须在修改前通知用户并等待回复；收到回复后再实施。向后兼容的新增能力不触发该门禁。仅在 Plan/Task 已授权的本地里程碑范围内调用 `them-project-management/git-change-commit` 提交；不得自动 push。
 
 #### 失败处理与回滚
 
