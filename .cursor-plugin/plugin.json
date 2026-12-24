@@ -1,6 +1,6 @@
 {
   "name": "them-workflow",
-  "version": "2.3.2",
+  "version": "2.3.4",
   "description": "THEM Workflow: embedded requirements, review, planning and task execution Skills.",
   "skills": [
     "./skills/"

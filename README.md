@@ -20,7 +20,7 @@ THEM 是 **TNSH's Embedded** 的缩写。THEM Workflow 为嵌入式项目提供�
 
 ### Codex
 
-**当前版本 2.3.2** · 如果已安装旧插件 `mcu-workbench-workflow`，请先阅读[迁移说明](docs/migration.md)。首次安装请在终端执行以下命令。
+**当前版本 2.3.4** · 如果已安装旧插件 `mcu-workbench-workflow`，请先阅读[迁移说明](docs/migration.md)。首次安装请在终端执行以下命令。
 
 ```sh
 codex plugin marketplace add shuai-yemao/them-workflow
