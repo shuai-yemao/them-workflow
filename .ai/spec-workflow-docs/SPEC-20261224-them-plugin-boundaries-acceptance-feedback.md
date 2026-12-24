@@ -18,7 +18,7 @@
 | `them-project-management` | `cursor/plugin-boundaries-pm-4c51` | `cc1d0db12409d262aceeb8e823c75c4766d1c3a6` | 注册 21 项：收入 Git 七件套，移出 scaffold / planner；builder 清单改为产品仓库职责 |
 | `them-architecture` | `cursor/plugin-boundaries-arch-4c51` | `4b5f295fbb98112ce5857bed268f6887057e101d` | 注册 34 项：收入 scaffold / planner，保留 `service_ota` |
 | `them-delivery` | `cursor/plugin-boundaries-delivery-4c51` | `e908c3c81a949bef042b485e2c0a3c68abd2f834` | 注册 35 项：删除 Git 与五个 OTA Skill，并改路由 |
-| `them-workflow` | `cursor/them-plugin-boundaries-spec-4c51` | 待本轮提交 | 刷新跨插件能力索引；Workflow 活动 Git 提交引用改指 PM `git-change-commit`；保存 Plan / Task / 反馈 |
+| `them-workflow` | `cursor/them-plugin-boundaries-spec-4c51` | `aad0c75ae23bd16499d34d834f4d295e6a3ca16d` | 刷新跨插件能力索引；Workflow 活动 Git 提交引用改指 PM `git-change-commit`；保存 Plan / Task / 反馈 |
 | `them-hardware` / `them-verification` | 未改 | — | 工作区保持干净 |
 
 实施分支已改基到各仓 `origin/develop`。develop 上五个业务插件版本为 `1.1.1`，Workflow 为 `2.3.2`。本轮不改版本号。
