@@ -1,5 +1,14 @@
 # 更新记录
 
+## 2.3.4 · 2026-12-24
+
+- 2c614328 docs(spec-workflow): record workflow delivery commit in acceptance feedback
+- aad0c75a docs(spec-workflow): record approved plan, tasks, and acceptance feedback
+- a6d2b2bd docs(index): refresh skill ownership and retarget Git milestone routing
+- b6476254 docs(spec-workflow): add plugin boundary implementation plan
+- dbbd5345 docs: retarget plugin boundary Spec to develop
+- fe5626b1 docs: add THEM plugin boundary Spec
+
 ## 2.3.3 · 2026-12-20
 
 - 9ded8b83 docs(install): pin the official Codex marketplace to main
