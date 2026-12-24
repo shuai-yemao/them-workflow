@@ -1,6 +1,6 @@
 ---
 name: workflow-task-execution
-description: 按批准的 Task 以最小充分范围连续实施；调用 Skill 前核验共享能力索引，修改代码前遵循项目风格，改动既有行为前先通知并等待，记录时间/路径/diff/版本/功能，并在批准里程碑通过 them-delivery/tools-git 本地提交。
+description: 按批准的 Task 以最小充分范围连续实施；调用 Skill 前核验共享能力索引，修改代码前遵循项目风格，改动既有行为前先通知并等待，记录时间/路径/diff/版本/功能，并在批准里程碑通过 them-project-management/git-change-commit 本地提交。
 ---
 
 ## 使用说明
@@ -226,7 +226,7 @@ Plan 通过、对应实施动作已获授权后，执行模式为 `auto_until_fi
 7. 仅将当前任务交给该令牌绑定的主写者，禁止提前修改后续任务文件、接口或业务行为。
 8. 实现当前任务后运行规定的相关检查，包括测试、静态检查、构建或目标验证；按静态、主机、构建、目标运行和实物证据分别记录。
 9. 审阅 `git diff` 和变更范围，记录时间戳、文件及符号/行位置、实现功能摘要、Spec/Task 验收项、diff 标识和验证证据。
-10. Git 索引和里程碑提交仅主编排者串行执行，子任务只回报自身差异和证据，禁止自行暂存或提交。到达 Plan/Task 明确授权的关键或大幅修改里程碑时，调用 `them-delivery/tools-git` 做本地精准暂存与提交；仅 Plan 中列明的提交节点、文件范围和本地提交已获预授权。超出范围、其他 Git 写操作或远端操作仍按 Delivery 确认门禁处理。
+10. Git 索引和里程碑提交仅主编排者串行执行，子任务只回报自身差异和证据，禁止自行暂存或提交。到达 Plan/Task 明确授权的关键或大幅修改里程碑时，调用 `them-project-management/git-change-commit` 做本地精准暂存与提交；仅 Plan 中列明的提交节点、文件范围和本地提交已获预授权。超出范围、其他 Git 写操作或远端操作仍按 Project Management 确认门禁处理。
 11. 只有验收标准全部满足时，才将当前任务更新为 `pass`/`完成`；否则更新为 `blocked`/`fail`，保留失败证据和下一步补证动作。
 12. 输出本次任务报告并写入执行记录；若没有硬阻塞或需求变化，自动重算就绪集。
 13. 全部任务集成并通过后先执行最终 Verify；Verify 通过后交给 `workflow-final-review`。最终审查通过后交给 `workflow-acceptance-feedback` 生成用户反馈文档；Verify 发现偏差时回到 Spec，不自动推送、烧录或发布。

@@ -50,7 +50,7 @@ description: Spec 放行后的协作规划与分发：先读取用户初始方�
 6. 输出方案供用户审查（新版 H-02，旧版 H-03）；收到修改意见后按意见优化。随后审查分层、接口、文件范围、资源并发、生成边界、验证路径和提交里程碑；发现事实缺口或越出 `spec.md` 时阻塞并回传对应 Skill。
 7. 读取 [`references/capability-index.md`](./references/capability-index.md) 和 [`references/cross-plugin-capability-index.md`](./references/cross-plugin-capability-index.md)，为各阶段查找适配的专业 Skill，按下方能力基线记录未匹配项。调用前核验来源路径、插件版本和当前可用性；失效或不匹配时刷新索引/改选，不凭名称分配。
 8. 标准模式按 [`plan-template.md`](./references/plan-template.md) 生成 `<project_root>/.ai/spec-workflow-docs/PLAN-YYYYMMDD-<short-name>.md`。Spec、Plan、Task 和相关工作流交付物统一存放于 `.ai/spec-workflow-docs/`。日期和短需求名沿用上游 Spec 文件名中的日期与短名称；同一需求的 Plan 版本更新沿用原路径。使用上游 Spec 的实际路径和版本，声明最小时间目标、阶段 Agent/Skill、预期文件范围、里程碑提交点及修改既有行为前的用户等待门禁。
-9. 将 Spec 和已审查 Plan 交给 `workflow-task-breakdown` 生成有序、可验证的 Task，并按依赖交给 Task Execution。逐 Task 记录实际时间和代码变更；关键节点按已批准计划交 `them-delivery/tools-git` 本地提交。
+9. 将 Spec 和已审查 Plan 交给 `workflow-task-breakdown` 生成有序、可验证的 Task，并按依赖交给 Task Execution。逐 Task 记录实际时间和代码变更；关键节点按已批准计划交 `them-project-management/git-change-commit` 本地提交。
 10. 全部任务完成且代码产物就绪后，先对照 Spec 执行最终 Verify，再交给 Final Review；Review 通过后生成验收反馈文档。Verify 偏差回到 Spec。不得因时限目标跳过必要的用户决策或质量门禁。
 
 ## 规划能力基线

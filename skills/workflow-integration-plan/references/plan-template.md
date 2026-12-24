@@ -193,7 +193,7 @@ App → Service → Platform ← Impl → Vendor
 
 ## 8B. 本地里程碑提交点
 
-仅列出单一目标、范围明确且可独立回滚的本地提交切片。用户批准 Plan 即授权这些切片在声明范围内调用 `them-delivery/tools-git` 创建本地提交；不授权 push、merge、rebase、tag 或超范围暂存/提交。
+仅列出单一目标、范围明确且可独立回滚的本地提交切片。用户批准 Plan 即授权这些切片在声明范围内调用 `them-project-management/git-change-commit` 创建本地提交；不授权 push、merge、rebase、tag 或超范围暂存/提交。
 
 | commit_id | 关联阶段/Task | 目标与实现功能 | 允许文件范围 | 触发条件 | 是否可能影响既有行为/接口 | 用户等待门禁 | 本地提交预授权 |
 |---|---|---|---|---|---|---|---|
