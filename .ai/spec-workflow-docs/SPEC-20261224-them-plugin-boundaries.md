@@ -22,14 +22,14 @@
 |---|---|
 | request_id | `REQ-THEM-PLUGIN-BOUNDARIES-001` |
 | Spec ID | `SPEC-20261224-them-plugin-boundaries` |
-| Spec 版本 | v0.1（2026-12-24） |
+| Spec 版本 | v0.2（2026-12-24） |
 | 规则版 | `2.1.1` |
 | delivery_mode | `standard`（用户原请求 FAST，因跨仓与公共接口升级） |
 | spec_rigor | `full` |
 | spec_overlays | `[versioned]` |
 | 审查状态 | H-01 已确认；四清单已生成；代码阶段阻塞，待 H-02 |
 | 创建时间 | 2026-12-24 Asia/Shanghai |
-| 项目路径与提交 | `/agent/repos/them-workflow` @ `1b7e5563f5ecb232cbccd1cdc24ac743466817f7` / `main` |
+| 项目路径与提交 | `/agent/repos/them-workflow` @ `9ded8b8324f428152af4bf1d7dfcb1480a67e218` / `develop` |
 | 协同仓库提交 | Delivery `c563fa82ce3483995c0077b0cf53d366ee61267d`；PM `ae41ad1c3650277f063723cdaf8b742240a81a12`；Architecture `6ecf1e45f3721609a229fff1b3c72cf1ca5eff0d`；Hardware `c2d35a04871d6528eef7be636e392ec4af6abec9`；Verification `257bb9eaa67699569b5652075c97e9eec757a94b` |
 | 输入 RCP | 本对话边界访谈与 H-01 摘要；无独立 RCP 文件 |
 | 已读工程证据 | 六仓 `skill-map.json`、`plugin.json`、README/docs、Delivery `embed-ai-tool`、Workflow 跨插件能力索引 |
@@ -74,7 +74,7 @@
 
 ```text
 request_id: REQ-THEM-PLUGIN-BOUNDARIES-001
-项目路径与提交: /agent/repos/them-workflow @ 1b7e5563f5ecb232cbccd1cdc24ac743466817f7
+项目路径与提交: /agent/repos/them-workflow @ 9ded8b8324f428152af4bf1d7dfcb1480a67e218
 审查状态: H-01 已确认；代码阶段阻塞
 输入 RCP: 本对话边界访谈与 H-01 摘要
 已读工程证据: 六仓 skill-map.json / plugin.json / docs / 能力索引
@@ -108,7 +108,7 @@ request_id: REQ-THEM-PLUGIN-BOUNDARIES-001
 
 ```text
 request_id: REQ-THEM-PLUGIN-BOUNDARIES-001
-项目路径与提交: /agent/repos/them-workflow @ 1b7e5563f5ecb232cbccd1cdc24ac743466817f7
+项目路径与提交: /agent/repos/them-workflow @ 9ded8b8324f428152af4bf1d7dfcb1480a67e218
 审查状态: 施工项阻塞，待 H-02
 输入 RCP: 本对话边界访谈与 H-01 摘要
 已读工程证据: 见第 1 章
@@ -132,7 +132,7 @@ request_id: REQ-THEM-PLUGIN-BOUNDARIES-001
 
 ```text
 request_id: REQ-THEM-PLUGIN-BOUNDARIES-001
-项目路径与提交: /agent/repos/them-workflow @ 1b7e5563f5ecb232cbccd1cdc24ac743466817f7
+项目路径与提交: /agent/repos/them-workflow @ 9ded8b8324f428152af4bf1d7dfcb1480a67e218
 审查状态: 约束已确认；实施阻塞待 H-02
 输入 RCP: 本对话边界访谈与 H-01 摘要
 已读工程证据: 见第 1 章
@@ -170,7 +170,7 @@ request_id: REQ-THEM-PLUGIN-BOUNDARIES-001
 
 ```text
 request_id: REQ-THEM-PLUGIN-BOUNDARIES-001
-项目路径与提交: /agent/repos/them-workflow @ 1b7e5563f5ecb232cbccd1cdc24ac743466817f7
+项目路径与提交: /agent/repos/them-workflow @ 9ded8b8324f428152af4bf1d7dfcb1480a67e218
 审查状态: Spec 静态回读通过；实施验收未跑
 输入 RCP: 本对话边界访谈与 H-01 摘要
 已读工程证据: 见第 1 章
@@ -252,6 +252,7 @@ request_id: REQ-THEM-PLUGIN-BOUNDARIES-001
 | 项目键及对象版本 | 来源与目标摘要 | 变化种类及受影响 ID、下游 | 保留项与回审入口 | 主体、动作、允许路径 | 用户原话、有效期及撤销 | 资格缺口与独立复核 | 操作权及停点 |
 |---|---|---|---|---|---|---|---|
 | `REQ-THEM-PLUGIN-BOUNDARIES-001` / Spec v0.1 | H-01 摘要与本文一致 | 首次生成 Spec；无需求变更 | 访谈确认项全部保留 | 仅允许写入本 Spec 文档 | 「确定」；H-01 有效；未撤销 | H-02 未批准；无实施授权 | 未授权改插件代码 |
+| `REQ-THEM-PLUGIN-BOUNDARIES-001` / Spec v0.2 | 需求正文未变 | 文档基线改为 `develop`；PR 目标从 `main` 改为开发分支 | H-01 确认项全部保留 | 仅允许更新本 Spec 文档基线记录 | 无新需求回复 | H-02 仍未批准 | 未授权改插件代码 |
 
 ## 7. 下游交接
 
